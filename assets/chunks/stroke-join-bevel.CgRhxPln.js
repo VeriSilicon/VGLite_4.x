@@ -1,0 +1,1 @@
+const s="/VGLite_4.x/images/stroke-watch-face.png",t="/VGLite_4.x/images/stroke-join-miter.png",e="/VGLite_4.x/images/stroke-join-round.png",o="/VGLite_4.x/images/stroke-join-bevel.png";export{s as _,t as a,e as b,o as c};
