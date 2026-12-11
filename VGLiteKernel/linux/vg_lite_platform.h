@@ -58,73 +58,74 @@
 #define VG_SYSTEM_RESERVE_COUNT 1         /* Set according to the reserved memory number */
 
 /* Struct definitions. */
-struct heap_node {
-    struct list_head list;
-    uint32_t offset;
-    unsigned long size;
-    int32_t status;
+struct heap_node
+{
+    struct list_head      list;
+    uint32_t              offset;
+    unsigned long         size;
+    int32_t               status;
     vg_lite_vidmem_pool_t pool;
 };
 
-struct memory_heap {
-    uint32_t free;
+struct memory_heap
+{
+    uint32_t         free;
     struct list_head list;
 };
 
-struct vg_lite_device {
-    void *register_base_mapped;             /* Register memory base */
-    ulong register_mem_base;
-    uint register_mem_size;
-    ulong contiguous_base;
-    uint contiguous_size;
-    ulong contiguous_bases[VG_SYSTEM_RESERVE_COUNT];
-    void *contiguous_bases_logical[VG_SYSTEM_RESERVE_COUNT];
-    uint contiguous_sizes[VG_SYSTEM_RESERVE_COUNT];
-    uint irq_line;
-    struct page *pages;
+struct vg_lite_device
+{
+    void*        register_base_mapped; /* Register memory base */
+    ulong        register_mem_base;
+    uint         register_mem_size;
+    ulong        contiguous_base;
+    uint         contiguous_size;
+    ulong        contiguous_bases[VG_SYSTEM_RESERVE_COUNT];
+    void*        contiguous_bases_logical[VG_SYSTEM_RESERVE_COUNT];
+    uint         contiguous_sizes[VG_SYSTEM_RESERVE_COUNT];
+    uint         irq_line;
+    struct page* pages;
     unsigned int order;
-    void *virtual[VG_SYSTEM_RESERVE_COUNT];
-    uint64_t physical[VG_SYSTEM_RESERVE_COUNT];
-    uint32_t size[VG_SYSTEM_RESERVE_COUNT];
-    struct memory_heap heap[VG_SYSTEM_RESERVE_COUNT];
-    int irq_enabled;
-    volatile uint32_t int_flags;
-    wait_queue_head_t int_queue;
-    void *device;
-    struct device *dev;
-    struct platform_device *pdev;
-    int registered;
-    int major;
-    struct class *class;
+    void* virtual[VG_SYSTEM_RESERVE_COUNT];
+    uint64_t                physical[VG_SYSTEM_RESERVE_COUNT];
+    uint32_t                size[VG_SYSTEM_RESERVE_COUNT];
+    struct memory_heap      heap[VG_SYSTEM_RESERVE_COUNT];
+    int                     irq_enabled;
+    volatile uint32_t       int_flags;
+    wait_queue_head_t       int_queue;
+    void*                   device;
+    struct device*          dev;
+    struct platform_device* pdev;
+    int                     registered;
+    int                     major;
+    struct class* class;
     int created;
 #ifdef ENABLE_PCIE
-    struct pci_dev *p_dev;
-    int pci_registered;
+    struct pci_dev* p_dev;
+    int             pci_registered;
 #endif
 #ifdef CONFIG_DEBUG_FS
-    struct dentry *root;
-    uint32_t start_pm;
+    struct dentry* root;
+    uint32_t       start_pm;
 #endif
-    struct rtc_device *rtc;
-    uint32_t pm_count;
+    struct rtc_device*          rtc;
+    uint32_t                    pm_count;
     vg_lite_gpu_execute_state_t gpu_execute_state;
 };
 
 typedef struct vg_module_parameters
 {
-    uint     irq_line;
+    uint irq_line;
 
-    ulong    register_mem_base;
-    uint     register_mem_size;
+    ulong register_mem_base;
+    uint  register_mem_size;
 
-    ulong    contiguous_base;
-    uint     contiguous_size;
+    ulong contiguous_base;
+    uint  contiguous_size;
 
-    ulong    contiguous_bases[VG_SYSTEM_RESERVE_COUNT];
-    uint     contiguous_sizes[VG_SYSTEM_RESERVE_COUNT];
-}
-vg_module_parameters_t;
-
+    ulong contiguous_bases[VG_SYSTEM_RESERVE_COUNT];
+    uint  contiguous_sizes[VG_SYSTEM_RESERVE_COUNT];
+} vg_module_parameters_t;
 
 typedef struct vg_platform vg_platform_t;
 
@@ -137,11 +138,7 @@ typedef struct vg_linux_operations
     **  Override content of arguments, if a argument is not changed here, it will
     **  keep as default value or value set by insmod command line.
     */
-    int
-    (*adjust_param)(
-        vg_platform_t *platform,
-        vg_module_parameters_t *args
-        );
+    int (*adjust_param)(vg_platform_t* platform, vg_module_parameters_t* args);
 
     /*******************************************************************************
     **
@@ -149,10 +146,7 @@ typedef struct vg_linux_operations
     **
     **  Prepare power and clock operation.
     */
-    int
-    (*get_power)(
-        vg_platform_t *platform
-        );
+    int (*get_power)(vg_platform_t* platform);
 
     /*******************************************************************************
     **
@@ -168,30 +162,23 @@ typedef struct vg_linux_operations
     **      gceBOOL Enable
     **          Enable or disable power.
     */
-    int
-    (*set_power)(
-        vg_platform_t *platform,
-        vg_lite_bool_t enable
-        );
+    int (*set_power)(vg_platform_t* platform, vg_lite_bool_t enable);
 
-        /*******************************************************************************
-    **
-    **  put_power
-    **
-    **  Put power of specified GPU.
-    **
-    **  INPUT:
-    **
-    **      n2d_int32_t GPU
-    **          GPU neeed to config.
-    **
-    **      gceBOOL Enable
-    **          Enable or disable power.
-    */
-    int
-    (*put_power)(
-        vg_platform_t *platform
-        );
+    /*******************************************************************************
+     **
+     **  put_power
+     **
+     **  Put power of specified GPU.
+     **
+     **  INPUT:
+     **
+     **      n2d_int32_t GPU
+     **          GPU neeed to config.
+     **
+     **      gceBOOL Enable
+     **          Enable or disable power.
+     */
+    int (*put_power)(vg_platform_t* platform);
 
     /*******************************************************************************
     **
@@ -207,11 +194,7 @@ typedef struct vg_linux_operations
     **      gceBOOL Enable
     **          Enable or disable clock.
     */
-    int
-    (*set_clock)(
-        vg_platform_t *platform,
-        vg_lite_bool_t enable
-        );
+    int (*set_clock)(vg_platform_t* platform, vg_lite_bool_t enable);
 
     /*******************************************************************************
     **
@@ -219,24 +202,21 @@ typedef struct vg_linux_operations
     **
     **  Override content of platform_driver which will be registered.
     */
-    int
-    (*adjust_driver)(
-        vg_platform_t *platform);
-}
-vg_linux_operations_t;
+    int (*adjust_driver)(vg_platform_t* platform);
+} vg_linux_operations_t;
 
 struct vg_platform
 {
-    struct platform_device *device;
-    struct platform_driver *driver;
-    struct vg_lite_device  *vg_device;
+    struct platform_device* device;
+    struct platform_driver* driver;
+    struct vg_lite_device*  vg_device;
 
-    const char             *name;
-    vg_linux_operations_t  *ops;
-    void                   *priv;
+    const char*            name;
+    vg_linux_operations_t* ops;
+    void*                  priv;
 };
 
-int vg_kernel_platform_init(struct platform_driver *pdrv, vg_platform_t **platform);
-int vg_kernel_platform_terminate(vg_platform_t *platform);
+int vg_kernel_platform_init(struct platform_driver* pdrv, vg_platform_t** platform);
+int vg_kernel_platform_terminate(vg_platform_t* platform);
 
 #endif

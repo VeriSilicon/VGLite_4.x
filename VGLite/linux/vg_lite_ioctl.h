@@ -34,9 +34,9 @@
 struct ioctl_data
 {
     vg_lite_kernel_command_t command;
-    vg_lite_error_t error;
-    unsigned long bytes;
-    void * buffer;
+    vg_lite_error_t          error;
+    unsigned long            bytes;
+    void*                    buffer;
 };
 
 #endif /* _vg_lite_ioctl_h_ */

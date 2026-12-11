@@ -24,7 +24,6 @@
 #
 ##############################################################################
 
-
 OBJS = linux/vg_lite_hal.o vg_lite_kernel.o linux/platform/$(PLATFORM).o
 
 ifeq ($(DEBUG), 1)
@@ -38,7 +37,7 @@ ccflags-y += -DENABLE_PCIE
 endif
 
 ifeq ($(ENABLE_PCIE_EMU), 1)
-EXTRA_CFLAGS += -DUSE_LINUX_PCIE_EMU
+ccflags-y += -DUSE_LINUX_PCIE_EMU
 endif
 
 ifeq ($(gcdIRQ_SHARED), 1)

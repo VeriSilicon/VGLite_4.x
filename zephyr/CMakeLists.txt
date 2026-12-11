@@ -17,4 +17,3 @@ if(CONFIG_VGLITE)
 	zephyr_library_link_libraries(vglite)
 
 endif()
-

@@ -9,14 +9,14 @@
 #include <kernel.h>
 #include <fs/fs.h>
 
-extern void * vg_lite_os_malloc(size_t size);
-extern void vg_lite_os_free(void *memory);
+extern void* vg_lite_os_malloc(size_t size);
+extern void  vg_lite_os_free(void* memory);
 
-void * vg_lite_os_fopen(const char *__restrict path, const char *__restrict mode)
+void* vg_lite_os_fopen(const char* __restrict path, const char* __restrict mode)
 {
-    struct fs_file_t *zfp = NULL;
-    fs_mode_t flags = 0;
-    int rc;
+    struct fs_file_t* zfp = NULL;
+    fs_mode_t         flags = 0;
+    int               rc;
 
     for (; *mode != 0; mode++) {
         switch (*mode) {
@@ -58,7 +58,7 @@ void * vg_lite_os_fopen(const char *__restrict path, const char *__restrict mode
     return zfp;
 }
 
-int vg_lite_os_fclose(void * fp)
+int vg_lite_os_fclose(void* fp)
 {
     int rc = -EINVAL;
 
@@ -71,7 +71,7 @@ int vg_lite_os_fclose(void * fp)
     return rc;
 }
 
-size_t vg_lite_os_fread(void *__restrict ptr, size_t size, size_t nmemb, void *__restrict fp)
+size_t vg_lite_os_fread(void* __restrict ptr, size_t size, size_t nmemb, void* __restrict fp)
 {
     ssize_t num = 0;
 
@@ -82,7 +82,7 @@ size_t vg_lite_os_fread(void *__restrict ptr, size_t size, size_t nmemb, void *_
     return (num <= 0) ? 0 : (num / size);
 }
 
-size_t vg_lite_os_fwrite(const void *__restrict ptr, size_t size, size_t nmemb, void * fp)
+size_t vg_lite_os_fwrite(const void* __restrict ptr, size_t size, size_t nmemb, void* fp)
 {
     ssize_t num = 0;
 
@@ -93,7 +93,7 @@ size_t vg_lite_os_fwrite(const void *__restrict ptr, size_t size, size_t nmemb, 
     return (num <= 0) ? 0 : (num / size);
 }
 
-int vg_lite_os_fseek(void * fp, long offset, int whence)
+int vg_lite_os_fseek(void* fp, long offset, int whence)
 {
     if (fp == NULL)
         return -EINVAL;
@@ -115,17 +115,17 @@ int vg_lite_os_fseek(void * fp, long offset, int whence)
     return fs_seek(fp, offset, whence);
 }
 
-int vg_lite_os_fflush(void *fp)
+int vg_lite_os_fflush(void* fp)
 {
     return fs_sync(fp);
 }
 
-int vg_lite_os_fprintf(void *__restrict fp, const char *__restrict format, ...)
+int vg_lite_os_fprintf(void* __restrict fp, const char* __restrict format, ...)
 {
     static char buffer[1024];
 
     va_list ap;
-    int len;
+    int     len;
 
     if (fp == NULL)
         return -EINVAL;

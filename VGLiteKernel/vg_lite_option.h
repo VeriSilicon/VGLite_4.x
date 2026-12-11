@@ -34,87 +34,111 @@ extern "C" {
 /*
  * Set gcdVG_ENABLE_WRITEBUFFER to 1 for Linux Write Combined memory access
  * Set gcdVG_ENABLE_WRITEBUFFER to 0 for Linux Uncacheable memory access
-*/
+ */
 #ifndef gcdVG_ENABLE_WRITEBUFFER
-    #define gcdVG_ENABLE_WRITEBUFFER                     1
+#define gcdVG_ENABLE_WRITEBUFFER                     1
 #endif
 
 /*
  * Backup state command, only support Linux and RTOS
-*/
+ */
 #ifndef gcdVG_ENABLE_BACKUP_COMMAND
-    #define gcdVG_ENABLE_BACKUP_COMMAND                  0
+#define gcdVG_ENABLE_BACKUP_COMMAND                  0
 #endif
 
 /*
  * Backup command buffer by user
-*/
+ */
 #ifndef gcdVG_ENABLE_COMMAND_BUFFER_CACHE
-    #define gcdVG_ENABLE_COMMAND_BUFFER_CACHE            0
+#define gcdVG_ENABLE_COMMAND_BUFFER_CACHE            0
 #endif
 
 /*
  * Power management, only support Linux and RTOS
-*/
+ */
 #ifndef gcdVG_ENABLE_POWER_MANAGEMENT
-    #define gcdVG_ENABLE_POWER_MANAGEMENT                0
+#define gcdVG_ENABLE_POWER_MANAGEMENT                0
 #endif
 
 /*
  * when set to 1, vg_lite_hal_trace can use to print message
-*/
+ */
 #ifndef gcdVG_ENABLE_DEBUG
-    #define gcdVG_ENABLE_DEBUG                           1
+#define gcdVG_ENABLE_DEBUG                           1
 #endif
 
 /*
  * when set to 1, dump last submit command from kernel
-*/
+ */
 #ifndef gcdVG_ENABLE_DUMP_COMMAND
-    #define gcdVG_ENABLE_DUMP_COMMAND                    0
+#define gcdVG_ENABLE_DUMP_COMMAND                    0
 #endif
 
 /*
  * when gpu hang, set 1 to open gpu reset function
-*/
+ */
 #ifndef gcdVG_ENABLE_GPU_RESET
-    #define gcdVG_ENABLE_GPU_RESET                       0
+#define gcdVG_ENABLE_GPU_RESET                       0
 #endif
 
 /*
  * Set 1 to open gpu auto clock gating feature
-*/
+ */
 #ifndef gcdVG_ENABLE_AUTO_CLOCK_GATING
-    #define gcdVG_ENABLE_AUTO_CLOCK_GATING               0
+#define gcdVG_ENABLE_AUTO_CLOCK_GATING               0
 #endif
 
 /*
- * Set 1 to open dump debug register
-*/
+ * Set 1 to enable debug register bank access at GPU power-on
+ * (clear debug_registers bit of VG_LITE_HW_CLOCK_CONTROL).
+ * For print the info, set gcdVG_DUMP_DEBUG_REGISTER to 1 or use the user-space
+ * scripts/dump-gpu-debug-registers.sh tool.
+ */
+#ifndef gcdVG_ENABLE_DEBUG_REGISTER
+#define gcdVG_ENABLE_DEBUG_REGISTER                 0
+#endif
+
+/*
+ * Set 1 to dump and print debug registers when wait interrupt timeout.
+ * This also enables gcdVG_ENABLE_DEBUG_REGISTER.
+ */
 #ifndef gcdVG_DUMP_DEBUG_REGISTER
-    #define gcdVG_DUMP_DEBUG_REGISTER                    0
+#define gcdVG_DUMP_DEBUG_REGISTER                    0
+#endif
+
+#if gcdVG_DUMP_DEBUG_REGISTER && !gcdVG_ENABLE_DEBUG_REGISTER
+#undef gcdVG_ENABLE_DEBUG_REGISTER
+#define gcdVG_ENABLE_DEBUG_REGISTER                  1
 #endif
 
 /*
  * For zephyr system
  * Set gcdVG_ENABLE_DELAY_RESUME to 1 to open delay resume feature.
-*/
+ */
 #ifndef gcdVG_ENABLE_DELAY_RESUME
-    #define gcdVG_ENABLE_DELAY_RESUME                    0
+#define gcdVG_ENABLE_DELAY_RESUME                    0
 #endif
 
 /*
  * Set 1 to record GPU hardware running time.
-*/
+ */
 #ifndef gcdVG_RECORD_HARDWARE_RUNNING_TIME
-    #define gcdVG_RECORD_HARDWARE_RUNNING_TIME           0
+#define gcdVG_RECORD_HARDWARE_RUNNING_TIME           0
 #endif
 
 /*
  * Set 1 to dump AHB register
-*/
+ */
 #ifndef gcdVG_ENABLE_DUMP_AHB_REGISTER
-    #define gcdVG_ENABLE_DUMP_AHB_REGISTER               1
+#define gcdVG_ENABLE_DUMP_AHB_REGISTER               1
+#endif
+
+/*
+ * For internal Cortex-M33 FreeRTOS platform
+ * Set 1 to enable the M33 HAL adaptation  in vg_lite_hal.c
+ */
+#ifndef gcdVG_VIV_M33_FREERTOS
+#define gcdVG_VIV_M33_FREERTOS                    0
 #endif
 
 #ifdef __cplusplus

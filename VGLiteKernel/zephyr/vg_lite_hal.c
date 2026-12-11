@@ -22,7 +22,7 @@
 #include <vg_lite_hw.h>
 #include <vg_lite.h>
 
-#define VGLITE_GPU_NODE         DT_NODELABEL(gpu)
+#define VGLITE_GPU_NODE         DT_NODELABEL(gpu2d)
 #define VGLITE_GPU_BASE         DT_REG_ADDR(VGLITE_GPU_NODE)
 #define VGLITE_GPU_IRQN         DT_IRQN(VGLITE_GPU_NODE)
 #define CLOCK_ID_GPU            DT_CLOCKS_CELL_BY_IDX(VGLITE_GPU_NODE, 0, name)
@@ -44,43 +44,37 @@ LOG_MODULE_REGISTER(GPU, LOG_LEVEL_INF);
 #define VGLITE_MEM_ALIGNMENT 64
 #define VGLITE_ATTRIBUTE_MEM_ALIGN __aligned(VGLITE_MEM_ALIGNMENT)
 
-static void *g_cmd_buf_addr = NULL;
-static size_t g_cmd_buf_size = 0;
-static struct k_spinlock g_cmd_lock;
+static char __nocache vg_lite_heap_mem[CONFIG_VG_LITE_K_MEM_POOL_SIZE] VGLITE_ATTRIBUTE_MEM_ALIGN ATTRIBUTE_VG_LITE_HEAP;
 
-static char __nocache vg_lite_heap_mem[CONFIG_VG_LITE_K_MEM_POOL_SIZE]
-  VGLITE_ATTRIBUTE_MEM_ALIGN
-  ATTRIBUTE_VG_LITE_HEAP;
-
-struct vg_lite_dev_data {
-    struct sys_heap heap;
+struct vg_lite_dev_data
+{
+    struct sys_heap   heap;
     struct k_spinlock heap_lock;
-    struct k_sem wait_sem;
+    struct k_sem      wait_sem;
 
     volatile uint32_t int_flags;
 
     vg_lite_gpu_execute_state_t gpu_execute_state;
-    int8_t gpu_clken_cnt;
+    int8_t                      gpu_clken_cnt;
 
     uint32_t register_base;
-    void *device;
+    void*    device;
 };
 
+static struct vg_lite_dev_data* gp_dev_data = NULL;
 
-static struct vg_lite_dev_data * gp_dev_data = NULL;
+void        vg_lite_set_gpu_clock_state(int enabled);
+extern void clear_cache_op(void);
 
-void vg_lite_set_gpu_clock_state(int enabled);
-extern void gpu_cache_flush_range(void *addr, size_t size);
-
-void *vg_lite_os_malloc(size_t size)
+void* vg_lite_os_malloc(size_t size)
 {
     if (!gp_dev_data)
         return NULL;
 
     k_spinlock_key_t key;
 
-    key = k_spin_lock(&gp_dev_data->heap_lock);
-    void *ptr = sys_heap_alloc(&gp_dev_data->heap, size);
+    key       = k_spin_lock(&gp_dev_data->heap_lock);
+    void* ptr = sys_heap_alloc(&gp_dev_data->heap, size);
     k_spin_unlock(&gp_dev_data->heap_lock, key);
     if (!ptr) {
         printk("VG Lite heap out of memory! Requested %zu bytes\n", size);
@@ -89,7 +83,7 @@ void *vg_lite_os_malloc(size_t size)
     return ptr;
 }
 
-void vg_lite_os_free(void *memory)
+void vg_lite_os_free(void* memory)
 {
     k_spinlock_key_t key;
 
@@ -112,11 +106,8 @@ void vg_lite_hal_delay(uint32_t milliseconds)
 
 void vg_lite_hal_barrier(void)
 {
-    k_spinlock_key_t key = k_spin_lock(&g_cmd_lock);
-    void *logical = g_cmd_buf_addr;
-    size_t size = g_cmd_buf_size;
-    k_spin_unlock(&g_cmd_lock, key);
-    gpu_cache_flush_range(logical, size);
+    /* flush the write buffer for uncache and write through memory */
+    clear_cache_op();
 }
 
 void vg_lite_hal_initialize(void)
@@ -150,7 +141,7 @@ void vg_lite_hal_deinitialize(void)
     vg_lite_hal_print("power off\n");
 }
 
-void vg_lite_hal_print(char *format, ...)
+void vg_lite_hal_print(char* format, ...)
 {
 #if gcdVG_ENABLE_DEBUG
     va_list args;
@@ -164,7 +155,7 @@ void vg_lite_hal_print(char *format, ...)
 #endif
 }
 
-void vg_lite_hal_trace(char *format, ...)
+void vg_lite_hal_trace(char* format, ...)
 {
 #if gcdVG_ENABLE_DEBUG
     va_list args;
@@ -178,7 +169,7 @@ void vg_lite_hal_trace(char *format, ...)
 #endif
 }
 
-const char *vg_lite_hal_Status2Name(vg_lite_error_t status)
+const char* vg_lite_hal_Status2Name(vg_lite_error_t status)
 {
     switch (status) {
     case VG_LITE_SUCCESS:
@@ -212,11 +203,11 @@ const char *vg_lite_hal_Status2Name(vg_lite_error_t status)
     }
 }
 
-vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void **memory)
+vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void** memory)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    k_spinlock_key_t key;
+    struct vg_lite_dev_data* data  = gp_dev_data;
+    vg_lite_error_t          error = VG_LITE_SUCCESS;
+    k_spinlock_key_t         key;
 
     assert(data != NULL);
 
@@ -224,7 +215,7 @@ vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void **memory)
         ONERROR(VG_LITE_INVALID_ARGUMENT);
     }
 
-    key = k_spin_lock(&data->heap_lock);
+    key     = k_spin_lock(&data->heap_lock);
     *memory = sys_heap_alloc(&data->heap, size);
     k_spin_unlock(&data->heap_lock, key);
 
@@ -236,11 +227,11 @@ on_error:
     return error;
 }
 
-vg_lite_error_t vg_lite_hal_free(void *memory)
+vg_lite_error_t vg_lite_hal_free(void* memory)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    k_spinlock_key_t key;
+    struct vg_lite_dev_data* data  = gp_dev_data;
+    vg_lite_error_t          error = VG_LITE_SUCCESS;
+    k_spinlock_key_t         key;
 
     assert(data != NULL);
 
@@ -253,11 +244,12 @@ vg_lite_error_t vg_lite_hal_free(void *memory)
     return error;
 }
 
-vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidmem_pool_t pool, void **logical, void **klogical, uint32_t *physical, void **node)
+vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidmem_pool_t pool, void** logical,
+                                                void** klogical, uint32_t* physical, void** node)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
-    unsigned long aligned_size;
-    k_spinlock_key_t key;
+    struct vg_lite_dev_data* data = gp_dev_data;
+    unsigned long            aligned_size;
+    k_spinlock_key_t         key;
     assert(data != NULL);
     ARG_UNUSED(pool);
     ARG_UNUSED(node);
@@ -265,30 +257,30 @@ vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidm
     /* Align the size to 64 bytes. */
     aligned_size = VG_LITE_ALIGN(size, VGLITE_MEM_ALIGNMENT);
 
-    key = k_spin_lock(&data->heap_lock);
+    key      = k_spin_lock(&data->heap_lock);
     *logical = sys_heap_aligned_alloc(&data->heap, VGLITE_MEM_ALIGNMENT, aligned_size);
     k_spin_unlock(&data->heap_lock, key);
 
     if (*logical == NULL) {
-      LOG_ERR("gpu alloc %lu bytes failed!\n", size);
-      return VG_LITE_OUT_OF_MEMORY;
+        LOG_ERR("gpu alloc %lu bytes failed!\n", size);
+        return VG_LITE_OUT_OF_MEMORY;
     }
 
     *klogical = *logical;
     /*
-    * i.MX RT series uses Cortex-M7/M4 with MPU (not MMU), so there is
-    * no virtual memory address translation. CPU logical address equals
-    * physical address which equals GPU address.
-    */
+     * i.MX RT series uses Cortex-M7/M4 with MPU (not MMU), so there is
+     * no virtual memory address translation. CPU logical address equals
+     * physical address which equals GPU address.
+     */
     *physical = (uint32_t)(uintptr_t)(*logical);
 
     return VG_LITE_SUCCESS;
 }
 
-void vg_lite_hal_free_contiguous(void *memory_handle)
+void vg_lite_hal_free_contiguous(void* memory_handle)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
-    k_spinlock_key_t key;
+    struct vg_lite_dev_data* data = gp_dev_data;
+    k_spinlock_key_t         key;
 
     assert(data != NULL);
 
@@ -312,40 +304,30 @@ void vg_lite_hal_poke(uint32_t address, uint32_t data)
 {
     /* Write data to the GPU register. */
     sys_write32(data, VGLITE_GPU_BASE + address);
-
-    /* Capture command buffer info for cache operations */
-    if (address == VG_LITE_HW_CMDBUF_ADDRESS) {
-        k_spinlock_key_t key = k_spin_lock(&g_cmd_lock);
-        g_cmd_buf_addr = (void *)(uintptr_t)data;
-        k_spin_unlock(&g_cmd_lock, key);
-    } else if (address == VG_LITE_HW_CMDBUF_SIZE) {
-        k_spinlock_key_t key = k_spin_lock(&g_cmd_lock);
-        g_cmd_buf_size = data * 8;  /* Size is in 8-byte units */
-        k_spin_unlock(&g_cmd_lock, key);
-    }
 }
 
-vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t *mem)
+vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t* mem)
 {
     mem->bytes = 0;
     return VG_LITE_NOT_SUPPORT;
 }
 
-vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t *node)
+vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t* node)
 {
-    node->logical = (void *)(uintptr_t)node->physical;
+    node->logical = (void*)(uintptr_t)node->physical;
 
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t *node)
+vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t* node)
 {
     ARG_UNUSED(node);
 
     return VG_LITE_SUCCESS;
 }
 
-void * vg_lite_hal_map(uint32_t flags, uint32_t bytes, void *logical, uint32_t physical, int32_t dma_buf_fd, uint32_t *gpu)
+void* vg_lite_hal_map(uint32_t flags, uint32_t bytes, void* logical, uint32_t physical, int32_t dma_buf_fd,
+                      uint32_t* gpu)
 {
     ARG_UNUSED(flags);
     ARG_UNUSED(bytes);
@@ -354,15 +336,15 @@ void * vg_lite_hal_map(uint32_t flags, uint32_t bytes, void *logical, uint32_t p
     ARG_UNUSED(dma_buf_fd);
     ARG_UNUSED(gpu);
 
-    return (void *)0;
+    return (void*)0;
 }
 
-void vg_lite_hal_unmap(void *handle)
+void vg_lite_hal_unmap(void* handle)
 {
     ARG_UNUSED(handle);
 }
 
-vg_lite_error_t vg_lite_hal_operation_cache(void *handle, vg_lite_cache_op_t cache_op)
+vg_lite_error_t vg_lite_hal_operation_cache(void* handle, vg_lite_cache_op_t cache_op)
 {
     ARG_UNUSED(handle);
     ARG_UNUSED(cache_op);
@@ -370,14 +352,14 @@ vg_lite_error_t vg_lite_hal_operation_cache(void *handle, vg_lite_cache_op_t cac
     return VG_LITE_NOT_SUPPORT;
 }
 
-vg_lite_error_t vg_lite_hal_memory_export(int32_t *fd)
+vg_lite_error_t vg_lite_hal_memory_export(int32_t* fd)
 {
     return VG_LITE_SUCCESS;
 }
 
 void vg_lite_set_gpu_execute_state(vg_lite_gpu_execute_state_t state)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
+    struct vg_lite_dev_data* data = gp_dev_data;
     assert(data != NULL);
 
     if (state != data->gpu_execute_state) {
@@ -388,7 +370,7 @@ void vg_lite_set_gpu_execute_state(vg_lite_gpu_execute_state_t state)
 
 void vg_lite_set_gpu_clock_state(int enabled)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
+    struct vg_lite_dev_data* data = gp_dev_data;
     assert(data != NULL);
 
     if (enabled) {
@@ -401,7 +383,8 @@ void vg_lite_set_gpu_clock_state(int enabled)
              * k_busy_wait(10);
              */
         }
-    } else {
+    }
+    else {
         if (--data->gpu_clken_cnt == 0) {
             vg_lite_hal_trace("clk disabled\n");
             CLOCK_DisableClock(CLOCK_ID_GPU);
@@ -411,49 +394,48 @@ void vg_lite_set_gpu_clock_state(int enabled)
     assert(data->gpu_clken_cnt >= 0);
 }
 
-
-int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t * value)
+int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t* value)
 {
-    struct vg_lite_dev_data *data = gp_dev_data;
+    struct vg_lite_dev_data* data = gp_dev_data;
     assert(data != NULL);
 
-    int result = k_sem_take(&data->wait_sem,
-            (timeout == VG_LITE_INFINITE) ? K_FOREVER : K_MSEC(timeout));
+    int result = k_sem_take(&data->wait_sem, (timeout == VG_LITE_INFINITE) ? K_FOREVER : K_MSEC(timeout));
 
     if (!result) {
-      k_spinlock_key_t key = k_spin_lock(&data->heap_lock);
-      if (value != NULL) {
-        *value = data->int_flags & mask;
-      }
+        k_spinlock_key_t key = k_spin_lock(&data->heap_lock);
+        if (value != NULL) {
+            *value = data->int_flags & mask;
+        }
 
-      data->int_flags = 0U;
-      k_spin_unlock(&data->heap_lock, key);
+        data->int_flags = 0U;
+        k_spin_unlock(&data->heap_lock, key);
 
-      return 1;
+        return 1;
     }
 
     return 0;
 }
 
-static void vg_lite_dev_isr(const void *arg)
+static void vg_lite_dev_isr(const void* arg)
 {
-    const struct device *dev = arg;
-    struct vg_lite_dev_data *data = dev->data;
+    const struct device*     dev  = arg;
+    struct vg_lite_dev_data* data = dev->data;
 
     /* Read interrupt status. */
     uint32_t flags = sys_read32(VGLITE_GPU_BASE + VG_LITE_INTR_STATUS);
 
     if (flags) {
+#if gcdVG_RECORD_HARDWARE_RUNNING_TIME
+        if (flags == 1 || flags == VGLITE_EVENT_FRAME_END)
+            record_running_time();
+#endif
+
         k_spinlock_key_t key = k_spin_lock(&data->heap_lock);
         /* Combine with current interrupt flags. */
         data->int_flags |= flags;
         k_spin_unlock(&data->heap_lock, key);
         /* Wake up any waiters. */
         k_sem_give(&data->wait_sem);
-#if gcdVG_RECORD_HARDWARE_RUNNING_TIME
-        record_running_time();
-#endif
-
     }
 
 #if 0
@@ -467,10 +449,10 @@ static void vg_lite_dev_isr(const void *arg)
 
 DEVICE_DECLARE(gpu);
 
-static int vg_lite_dev_init(const struct device *dev)
+static int vg_lite_dev_init(const struct device* dev)
 {
-    vg_lite_error_t err;
-    struct vg_lite_dev_data *data = dev->data;
+    vg_lite_error_t          err;
+    struct vg_lite_dev_data* data = dev->data;
 
     data->gpu_execute_state = VG_LITE_GPU_STOP;
 
@@ -479,7 +461,7 @@ static int vg_lite_dev_init(const struct device *dev)
 
     data->register_base = VGLITE_GPU_BASE;
     k_sem_init(&data->wait_sem, 0, 1);
-    data->int_flags = 0U;
+    data->int_flags     = 0U;
     data->gpu_clken_cnt = 0;
 
     IRQ_CONNECT(VGLITE_GPU_IRQN, 0, vg_lite_dev_isr, DEVICE_GET(gpu), 0);
@@ -488,21 +470,21 @@ static int vg_lite_dev_init(const struct device *dev)
 
     err = vg_lite_init(VGLITE_TESS_W, VGLITE_TESS_H);
     if (err != VG_LITE_SUCCESS) {
-      return -ENODEV;
+        return -ENODEV;
     }
 
     err = vg_lite_set_command_buffer_size(VGLITE_COMMAND_BUF_SIZE);
     if (err != VG_LITE_SUCCESS) {
-      return -ENODEV;
+        return -ENODEV;
     }
 
     return 0;
 }
 
 #ifdef CONFIG_PM_DEVICE
-static int vg_lite_dev_suspend(const struct device *dev)
+static int vg_lite_dev_suspend(const struct device* dev)
 {
-    struct vg_lite_dev_data *data = dev->data;
+    struct vg_lite_dev_data* data = dev->data;
 
     if (data->gpu_execute_state == VG_LITE_GPU_RUN) {
         vg_lite_hal_print("suspend fail!\n");
@@ -522,7 +504,7 @@ static int vg_lite_dev_suspend(const struct device *dev)
     return 0;
 }
 
-static int vg_lite_dev_resume(const struct device *dev)
+static int vg_lite_dev_resume(const struct device* dev)
 {
 #if !gcdVG_ENABLE_DELAY_RESUME
     vg_lite_hal_initialize();
@@ -542,7 +524,7 @@ static int vg_lite_dev_resume(const struct device *dev)
     return 0;
 }
 
-static int vg_lite_dev_pm_control(const struct device *dev, enum pm_device_action action)
+static int vg_lite_dev_pm_control(const struct device* dev, enum pm_device_action action)
 {
     int ret = 0;
 
@@ -567,13 +549,11 @@ static struct vg_lite_dev_data vg_lite_dev_data;
 #ifdef CONFIG_PM_DEVICE
 PM_DEVICE_DEFINE(gpu, vg_lite_dev_pm_control);
 
-DEVICE_DEFINE(gpu, CONFIG_GPU_DEV_NAME, vg_lite_dev_init,
-        PM_DEVICE_GET(gpu), &vg_lite_dev_data, NULL, POST_KERNEL,
-        CONFIG_KERNEL_INIT_PRIORITY_DEVICE, NULL);
+DEVICE_DEFINE(gpu, CONFIG_GPU_DEV_NAME, vg_lite_dev_init, PM_DEVICE_GET(gpu), &vg_lite_dev_data, NULL, POST_KERNEL,
+              CONFIG_KERNEL_INIT_PRIORITY_DEVICE, NULL);
 #else
-DEVICE_DEFINE(gpu, CONFIG_GPU_DEV_NAME, vg_lite_dev_init,
-        NULL, &vg_lite_dev_data, NULL, POST_KERNEL,
-        CONFIG_KERNEL_INIT_PRIORITY_DEVICE, NULL);
+DEVICE_DEFINE(gpu, CONFIG_GPU_DEV_NAME, vg_lite_dev_init, NULL, &vg_lite_dev_data, NULL, POST_KERNEL,
+              CONFIG_KERNEL_INIT_PRIORITY_DEVICE, NULL);
 #endif /* CONFIG_PM_DEVICE */
 
 #endif /* CONFIG_GPU_DEV */

@@ -87,12 +87,12 @@
 
 typedef struct vg_lite_control_coord
 {
-    vg_lite_float_t                     startX;
-    vg_lite_float_t                     startY;
-    vg_lite_float_t                     lastX;
-    vg_lite_float_t                     lastY;
-    vg_lite_float_t                     controlX;
-    vg_lite_float_t                     controlY;
+    vg_lite_float_t startX;
+    vg_lite_float_t startY;
+    vg_lite_float_t lastX;
+    vg_lite_float_t lastY;
+    vg_lite_float_t controlX;
+    vg_lite_float_t controlY;
 } vg_lite_control_coord_t;
 
 /* Command size calculation shortcuts. */
@@ -101,74 +101,71 @@ typedef struct vg_lite_control_coord
 
 extern vg_lite_int32_t get_data_size(vg_lite_format_t format);
 
-static vg_lite_uint32_t _commandSize_vg_lite_float_t[] =
-{
-    COMMANDSIZE(0, vg_lite_float_t),              /*   0: END             */
-    COMMANDSIZE(0, vg_lite_float_t),              /*   1: CLOSE           */
-    COMMANDSIZE(2, vg_lite_float_t),              /*   2: MOVE            */
-    COMMANDSIZE(2, vg_lite_float_t),              /*   3: MOVE_REL        */
-    COMMANDSIZE(2, vg_lite_float_t),              /*   4: LINE            */
-    COMMANDSIZE(2, vg_lite_float_t),              /*   5: LINE_REL        */
-    COMMANDSIZE(4, vg_lite_float_t),              /*   6: QUAD            */
-    COMMANDSIZE(4, vg_lite_float_t),              /*   7: QUAD_REL        */
-    COMMANDSIZE(6, vg_lite_float_t),              /*   8: CUBIC           */
-    COMMANDSIZE(6, vg_lite_float_t),              /*   9: CUBIC_REL       */
-    COMMANDSIZE(0, vg_lite_float_t),              /*   10: BREAK          */
-    COMMANDSIZE(1, vg_lite_float_t),              /*   11: HLINE          */
-    COMMANDSIZE(1, vg_lite_float_t),              /*   12: HLINE_REL      */
-    COMMANDSIZE(1, vg_lite_float_t),              /*   13: VLINE          */
-    COMMANDSIZE(1, vg_lite_float_t),              /*   14: VLINE_REL      */
-    COMMANDSIZE(2, vg_lite_float_t),              /*   15: SQUAD          */
-    COMMANDSIZE(2, vg_lite_float_t),              /*   16: SQUAD_REL      */
-    COMMANDSIZE(4, vg_lite_float_t),              /*   17: SCUBIC         */
-    COMMANDSIZE(4, vg_lite_float_t),              /*   18: SCUBIC_REL     */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   19: SCCWARC        */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   20: SCCWARC_REL    */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   21: SCWARC         */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   22: SCWARC_REL     */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   23: LCCWARC        */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   24: LCCWARC_REL    */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   25: LCWARC         */
-    COMMANDSIZE(5, vg_lite_float_t),              /*   26: LCWARC_REL     */
+static vg_lite_uint32_t _commandSize_vg_lite_float_t[] = {
+    COMMANDSIZE(0, vg_lite_float_t), /*   0: END             */
+    COMMANDSIZE(0, vg_lite_float_t), /*   1: CLOSE           */
+    COMMANDSIZE(2, vg_lite_float_t), /*   2: MOVE            */
+    COMMANDSIZE(2, vg_lite_float_t), /*   3: MOVE_REL        */
+    COMMANDSIZE(2, vg_lite_float_t), /*   4: LINE            */
+    COMMANDSIZE(2, vg_lite_float_t), /*   5: LINE_REL        */
+    COMMANDSIZE(4, vg_lite_float_t), /*   6: QUAD            */
+    COMMANDSIZE(4, vg_lite_float_t), /*   7: QUAD_REL        */
+    COMMANDSIZE(6, vg_lite_float_t), /*   8: CUBIC           */
+    COMMANDSIZE(6, vg_lite_float_t), /*   9: CUBIC_REL       */
+    COMMANDSIZE(0, vg_lite_float_t), /*   10: BREAK          */
+    COMMANDSIZE(1, vg_lite_float_t), /*   11: HLINE          */
+    COMMANDSIZE(1, vg_lite_float_t), /*   12: HLINE_REL      */
+    COMMANDSIZE(1, vg_lite_float_t), /*   13: VLINE          */
+    COMMANDSIZE(1, vg_lite_float_t), /*   14: VLINE_REL      */
+    COMMANDSIZE(2, vg_lite_float_t), /*   15: SQUAD          */
+    COMMANDSIZE(2, vg_lite_float_t), /*   16: SQUAD_REL      */
+    COMMANDSIZE(4, vg_lite_float_t), /*   17: SCUBIC         */
+    COMMANDSIZE(4, vg_lite_float_t), /*   18: SCUBIC_REL     */
+    COMMANDSIZE(5, vg_lite_float_t), /*   19: SCCWARC        */
+    COMMANDSIZE(5, vg_lite_float_t), /*   20: SCCWARC_REL    */
+    COMMANDSIZE(5, vg_lite_float_t), /*   21: SCWARC         */
+    COMMANDSIZE(5, vg_lite_float_t), /*   22: SCWARC_REL     */
+    COMMANDSIZE(5, vg_lite_float_t), /*   23: LCCWARC        */
+    COMMANDSIZE(5, vg_lite_float_t), /*   24: LCCWARC_REL    */
+    COMMANDSIZE(5, vg_lite_float_t), /*   25: LCWARC         */
+    COMMANDSIZE(5, vg_lite_float_t), /*   26: LCWARC_REL     */
 };
 
 #if gcFEATURE_VG_STROKE_PATH
 
-static vg_lite_float_t _GetS8_NS_NB(int8_t * Data)
+static vg_lite_float_t _GetS8_NS_NB(vg_lite_int8_t* Data)
 {
-    int8_t x0 = *((int8_t *) Data);
-    vg_lite_float_t x = (vg_lite_float_t) x0;
+    vg_lite_int8_t  x0 = *((vg_lite_int8_t*)Data);
+    vg_lite_float_t x  = (vg_lite_float_t)x0;
 
     return x;
 }
 
-static vg_lite_float_t _GetS16_NS_NB(int8_t * Data)
+static vg_lite_float_t _GetS16_NS_NB(vg_lite_int8_t* Data)
 {
-    int16_t x0 = *((int16_t *) Data);
-    vg_lite_float_t x = (vg_lite_float_t) x0;
+    vg_lite_int16_t x0 = *((vg_lite_int16_t*)Data);
+    vg_lite_float_t x  = (vg_lite_float_t)x0;
 
     return x;
 }
 
-static vg_lite_float_t _GetS32_NS_NB(int8_t * Data)
+static vg_lite_float_t _GetS32_NS_NB(vg_lite_int8_t* Data)
 {
-    vg_lite_int32_t x0 = *((vg_lite_int32_t *) Data);
-    vg_lite_float_t x = (vg_lite_float_t) x0;
+    vg_lite_int32_t x0 = *((vg_lite_int32_t*)Data);
+    vg_lite_float_t x  = (vg_lite_float_t)x0;
 
     return x;
 }
 
-static vg_lite_float_t _GetF_NS_NB(int8_t * Data)
+static vg_lite_float_t _GetF_NS_NB(vg_lite_int8_t* Data)
 {
-    vg_lite_float_t x = *((vg_lite_float_t *) Data);
+    vg_lite_float_t x = *((vg_lite_float_t*)Data);
 
     return x;
 }
 
 /* Special sqrt(1.0f + x) for quick calculation when 0 <= x <= 1. */
-static vg_lite_float_t _Sqrt(
-    vg_lite_float_t X
-    )
+static vg_lite_float_t _Sqrt(vg_lite_float_t X)
 {
     vg_lite_float_t x = X;
     vg_lite_float_t s = 1.0f;
@@ -186,62 +183,47 @@ static vg_lite_float_t _Sqrt(
     return s;
 }
 
-static vg_lite_error_t _set_point_tangent(
-    vg_lite_path_point_ptr Point,
-    vg_lite_float_t Dx,
-    vg_lite_float_t Dy
-    )
+static vg_lite_error_t _set_point_tangent(vg_lite_path_point_ptr Point, vg_lite_float_t Dx, vg_lite_float_t Dy)
 {
     VG_LITE_CHECK_NULL_POINTER(Point);
 
-    if (Dx == 0.0f)
-    {
-        if (Dy == 0.0f)
-        {
-            if (Point->prev)
-            {
-                Point->length = 0.0f;
+    if (Dx == 0.0f) {
+        if (Dy == 0.0f) {
+            if (Point->prev) {
+                Point->length   = 0.0f;
                 Point->tangentX = Point->prev->tangentX;
                 Point->tangentY = Point->prev->tangentY;
             }
-            else
-            {
-                Point->length = 0.0f;
+            else {
+                Point->length   = 0.0f;
                 Point->tangentX = 0.0f;
                 Point->tangentY = 0.0f;
             }
         }
-        else
-        {
+        else {
             Point->tangentX = 0.0f;
-            if (Dy > 0.0f)
-            {
-                Point->length = Dy;
+            if (Dy > 0.0f) {
+                Point->length   = Dy;
                 Point->tangentY = 1.0f;
             }
-            else
-            {
-                Point->length = -Dy;
+            else {
+                Point->length   = -Dy;
                 Point->tangentY = -1.0f;
             }
         }
     }
-    else if (Dy == 0.0f)
-    {
+    else if (Dy == 0.0f) {
         Point->tangentY = 0.0f;
-        if (Dx > 0.0f)
-        {
-            Point->length = Dx;
+        if (Dx > 0.0f) {
+            Point->length   = Dx;
             Point->tangentX = 1.0f;
         }
-        else
-        {
-            Point->length = -Dx;
+        else {
+            Point->length   = -Dx;
             Point->tangentX = -1.0f;
         }
     }
-    else
-    {
+    else {
         vg_lite_float_t l, tx, ty;
 
         vg_lite_float_t dx, dy;
@@ -249,31 +231,31 @@ static vg_lite_error_t _set_point_tangent(
 
         dx = (Dx >= 0.0f ? Dx : -Dx);
         dy = (Dy >= 0.0f ? Dy : -Dy);
-        if (dx >= dy)
-        {
-            t = dy / dx;
-            t2 = t * t;
-            l = _Sqrt(t2);
+        if (dx >= dy) {
+            t             = dy / dx;
+            t2            = t * t;
+            l             = _Sqrt(t2);
             Point->length = l * dx;
 
             tx = 1.0f / l;
             ty = tx * t;
         }
-        else
-        {
-            t = dx / dy;
-            t2 = t * t;
-            l = _Sqrt(t2);
+        else {
+            t             = dx / dy;
+            t2            = t * t;
+            l             = _Sqrt(t2);
             Point->length = l * dy;
 
             ty = 1.0f / l;
             tx = ty * t;
         }
-        if (Dx < 0.0f) tx = -tx;
-        if (Dy < 0.0f) ty = -ty;
+        if (Dx < 0.0f)
+            tx = -tx;
+        if (Dy < 0.0f)
+            ty = -ty;
 
-        tx = CLAMP(tx, -1.0f, 1.0f);
-        ty = CLAMP(ty, -1.0f, 1.0f);
+        tx              = CLAMP(tx, -1.0f, 1.0f);
+        ty              = CLAMP(ty, -1.0f, 1.0f);
         Point->tangentX = tx;
         Point->tangentY = ty;
     }
@@ -281,38 +263,33 @@ static vg_lite_error_t _set_point_tangent(
     return VG_LITE_SUCCESS;
 }
 
-static vg_lite_error_t _add_point_to_point_list_wdelta(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_float_t DX,
-    vg_lite_float_t DY,
-    vg_lite_uint8_t flatten_flag
-    )
+static vg_lite_error_t _add_point_to_point_list_wdelta(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X,
+                                                       vg_lite_float_t Y, vg_lite_float_t DX, vg_lite_float_t DY,
+                                                       vg_lite_uint8_t flatten_flag)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS; 
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
     vg_lite_path_point_ptr last_point;
     vg_lite_path_point_ptr point;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     last_point = stroke_conversion->path_end;
-    point = (vg_lite_path_point_ptr)vg_lite_os_malloc(sizeof(*point));
+    point      = (vg_lite_path_point_ptr)vg_lite_os_malloc(sizeof(*point));
     if (!point)
         return VG_LITE_OUT_OF_RESOURCES;
 
     memset(point, 0, sizeof(*point));
 
-    point->x = X;
-    point->y = Y;
+    point->x            = X;
+    point->y            = Y;
     point->flatten_flag = flatten_flag;
 
     /* Calculate tangent for last_point. */
     VG_LITE_ERROR_HANDLER(_set_point_tangent(last_point, DX, DY));
 
-    last_point->next = point;
+    last_point->next            = point;
     stroke_conversion->path_end = point;
-    point->prev = last_point;
+    point->prev                 = last_point;
     stroke_conversion->point_count++;
 
     stroke_conversion->cur_list->path_end = point;
@@ -326,16 +303,12 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t _create_new_point_list(
-    vg_lite_stroke_t* stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_uint8_t flatten_flag
-)
+static vg_lite_error_t _create_new_point_list(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X, vg_lite_float_t Y,
+                                              vg_lite_uint8_t flatten_flag)
 {
-    vg_lite_error_t status = VG_LITE_SUCCESS;
+    vg_lite_error_t        status = VG_LITE_SUCCESS;
     vg_lite_path_point_ptr point;
-    vg_lite_path_list_ptr path_list_divide;
+    vg_lite_path_list_ptr  path_list_divide;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
@@ -344,10 +317,10 @@ static vg_lite_error_t _create_new_point_list(
         return VG_LITE_OUT_OF_RESOURCES;
     memset(point, 0, sizeof(*point));
 
-    point->x = X;
-    point->y = Y;
-    point->flatten_flag = flatten_flag;
-    point->prev = NULL;
+    point->x                       = X;
+    point->y                       = Y;
+    point->flatten_flag            = flatten_flag;
+    point->prev                    = NULL;
     stroke_conversion->point_count = 0;
 
     stroke_conversion->path_end = stroke_conversion->path_points = point;
@@ -361,95 +334,80 @@ static vg_lite_error_t _create_new_point_list(
     path_list_divide->path_end = path_list_divide->path_points = point;
     path_list_divide->point_count++;
 
-    if (stroke_conversion->cur_list == NULL)
-    {
-        stroke_conversion->cur_list = path_list_divide;
+    if (stroke_conversion->cur_list == NULL) {
+        stroke_conversion->cur_list         = path_list_divide;
         stroke_conversion->path_list_divide = path_list_divide;
     }
-    else
-    {
+    else {
         stroke_conversion->cur_list->next = path_list_divide;
-        stroke_conversion->cur_list = stroke_conversion->cur_list->next;
+        stroke_conversion->cur_list       = stroke_conversion->cur_list->next;
     }
 
     return status;
 }
 
-static vg_lite_error_t _add_point_to_point_list(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_uint8_t flatten_flag
-    )
+static vg_lite_error_t _add_point_to_point_list(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X,
+                                                vg_lite_float_t Y, vg_lite_uint8_t flatten_flag)
 {
-    vg_lite_error_t status = VG_LITE_SUCCESS;
+    vg_lite_error_t        status = VG_LITE_SUCCESS;
     vg_lite_path_point_ptr last_point;
     vg_lite_path_point_ptr point;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     last_point = stroke_conversion->path_end;
-    if (last_point == NULL)
-    {
+    if (last_point == NULL) {
         point = (vg_lite_path_point_ptr)vg_lite_os_malloc(sizeof(*point));
         if (!point)
             return VG_LITE_OUT_OF_RESOURCES;
         memset(point, 0, sizeof(*point));
 
-        point->x = X;
-        point->y = Y;
-        point->flatten_flag = flatten_flag;
-        point->prev = NULL;
+        point->x                    = X;
+        point->y                    = Y;
+        point->flatten_flag         = flatten_flag;
+        point->prev                 = NULL;
         stroke_conversion->path_end = stroke_conversion->path_points = point;
         stroke_conversion->point_count++;
         status = VG_LITE_SUCCESS;
     }
-    else
-    {
-        vg_lite_float_t dX = X - last_point->x;
-        vg_lite_float_t dY = Y - last_point->y;
+    else {
+        vg_lite_float_t dX     = X - last_point->x;
+        vg_lite_float_t dY     = Y - last_point->y;
         vg_lite_float_t deltaX = (dX >= 0.0f ? dX : -dX);
         vg_lite_float_t deltaY = (dY >= 0.0f ? dY : -dY);
 
         /* Check for degenerated line. */
-        if (deltaX == 0.0f && deltaY == 0.0f)
-        {
+        if (deltaX == 0.0f && deltaY == 0.0f) {
             /* Skip degenerated line. */
             status = VG_LITE_SUCCESS;
             goto ErrorHandler;
         }
-        if (deltaX < FLOAT_EPSILON && deltaY < FLOAT_EPSILON)
-        {
+        if (deltaX < FLOAT_EPSILON && deltaY < FLOAT_EPSILON) {
             vg_lite_float_t ratioX, ratioY;
 
-            if (deltaX == 0.0f)
-            {
+            if (deltaX == 0.0f) {
                 ratioX = 0.0f;
             }
-            else if (X == 0.0f)
-            {
+            else if (X == 0.0f) {
                 ratioX = deltaX;
             }
-            else
-            {
+            else {
                 ratioX = deltaX / X;
-                if (ratioX < 0.0f) ratioX = -ratioX;
+                if (ratioX < 0.0f)
+                    ratioX = -ratioX;
             }
-            if (deltaY == 0.0f)
-            {
+            if (deltaY == 0.0f) {
                 ratioY = 0.0f;
             }
-            else if (Y == 0.0f)
-            {
+            else if (Y == 0.0f) {
                 ratioY = deltaY;
             }
-            else
-            {
+            else {
                 ratioY = deltaY / Y;
-                if (ratioY < 0.0f) ratioY = -ratioY;
+                if (ratioY < 0.0f)
+                    ratioY = -ratioY;
             }
-            if (ratioX < 1.0e-6f && ratioY < 1.0e-6f)
-            {
+            if (ratioX < 1.0e-6f && ratioY < 1.0e-6f) {
                 /* Skip degenerated line. */
                 status = VG_LITE_SUCCESS;
                 goto ErrorHandler;
@@ -466,16 +424,17 @@ ErrorHandler:
 #define gcFEATURE_VG_SIMPLYFIED_BEZIER  1
 
 #if gcFEATURE_VG_SIMPLYFIED_BEZIER
-vg_lite_void quad_bezier(vg_lite_float_t* x, vg_lite_float_t* y, const vg_lite_float_t curve[6], vg_lite_float_t t) {
-    const vg_lite_float_t* v0, * v1, * v2;
-    vg_lite_float_t mt, t2, mt2, res[2];
+vg_lite_void quad_bezier(vg_lite_float_t* x, vg_lite_float_t* y, const vg_lite_float_t curve[6], vg_lite_float_t t)
+{
+    const vg_lite_float_t *v0, *v1, *v2;
+    vg_lite_float_t        mt, t2, mt2, res[2];
 
     v0 = &curve[0];
     v1 = &curve[2];
     v2 = &curve[4];
 
-    mt = 1 - t;
-    t2 = t * t;
+    mt  = 1 - t;
+    t2  = t * t;
     mt2 = mt * mt;
 
     for (vg_lite_uint8_t i = 0; i < 2; ++i) {
@@ -486,18 +445,19 @@ vg_lite_void quad_bezier(vg_lite_float_t* x, vg_lite_float_t* y, const vg_lite_f
     *y = res[1];
 }
 
-vg_lite_void cubic_bezier(vg_lite_float_t* x, vg_lite_float_t* y, const vg_lite_float_t curve[8], vg_lite_float_t t) {
-    const vg_lite_float_t* v0, * v1, * v2, * v3;
-    vg_lite_float_t mt, t2, mt2, t3, mt3, res[2];
+vg_lite_void cubic_bezier(vg_lite_float_t* x, vg_lite_float_t* y, const vg_lite_float_t curve[8], vg_lite_float_t t)
+{
+    const vg_lite_float_t *v0, *v1, *v2, *v3;
+    vg_lite_float_t        mt, t2, mt2, t3, mt3, res[2];
 
     v0 = &curve[0];
     v1 = &curve[2];
     v2 = &curve[4];
     v3 = &curve[6];
 
-    mt = 1 - t;
-    t2 = t * t;
-    t3 = t2 * t;
+    mt  = 1 - t;
+    t2  = t * t;
+    t3  = t2 * t;
     mt2 = mt * mt;
     mt3 = mt2 * mt;
 
@@ -509,7 +469,8 @@ vg_lite_void cubic_bezier(vg_lite_float_t* x, vg_lite_float_t* y, const vg_lite_
     *y = res[1];
 }
 
-vg_lite_void pointer_warp_affine(vg_lite_float_t out[2], vg_lite_float_t pt[2], vg_lite_matrix_t* matrix) {
+vg_lite_void pointer_warp_affine(vg_lite_float_t out[2], vg_lite_float_t pt[2], vg_lite_matrix_t* matrix)
+{
     vg_lite_float_t x, y;
 
     x = pt[0];
@@ -519,9 +480,10 @@ vg_lite_void pointer_warp_affine(vg_lite_float_t out[2], vg_lite_float_t pt[2], 
     out[1] = matrix->m[0][1] * x + matrix->m[1][1] * y + matrix->m[2][1];
 }
 
-vg_lite_void get_aligned_quad(vg_lite_float_t out[6], vg_lite_float_t curve[6]) {
-    vg_lite_float_t* v0, * v1, * v2;
-    vg_lite_float_t angle, dx, dy;
+vg_lite_void get_aligned_quad(vg_lite_float_t out[6], vg_lite_float_t curve[6])
+{
+    vg_lite_float_t *v0, *v1, *v2;
+    vg_lite_float_t  angle, dx, dy;
     vg_lite_matrix_t matrix;
 
     v0 = &curve[0];
@@ -530,7 +492,8 @@ vg_lite_void get_aligned_quad(vg_lite_float_t out[6], vg_lite_float_t curve[6]) 
 
     dx = v2[0] - v0[0];
     dy = v2[1] - v0[1];
-    angle = (dy >= 0) ? acosf(dx / sqrtf(dx * dx + dy * dy)) : (2 * 3.1415926535f - acosf(dx / sqrtf(dx * dx + dy * dy)));
+    angle =
+        (dy >= 0) ? acosf(dx / sqrtf(dx * dx + dy * dy)) : (2 * 3.1415926535f - acosf(dx / sqrtf(dx * dx + dy * dy)));
 
     vg_lite_identity(&matrix);
     vg_lite_translate(-v0[0], -v0[1], &matrix);
@@ -541,9 +504,10 @@ vg_lite_void get_aligned_quad(vg_lite_float_t out[6], vg_lite_float_t curve[6]) 
     pointer_warp_affine(&out[4], v2, &matrix);
 }
 
-vg_lite_void get_aligned_cubic(vg_lite_float_t out[8], vg_lite_float_t curve[8]) {
-    vg_lite_float_t* v0, * v1, * v2, * v3;
-    vg_lite_float_t angle, dx, dy;
+vg_lite_void get_aligned_cubic(vg_lite_float_t out[8], vg_lite_float_t curve[8])
+{
+    vg_lite_float_t *v0, *v1, *v2, *v3;
+    vg_lite_float_t  angle, dx, dy;
     vg_lite_matrix_t matrix;
 
     v0 = &curve[0];
@@ -553,7 +517,8 @@ vg_lite_void get_aligned_cubic(vg_lite_float_t out[8], vg_lite_float_t curve[8])
 
     dx = v3[0] - v0[0];
     dy = v3[1] - v0[1];
-    angle = (dy >= 0) ? acosf(dx / sqrtf(dx * dx + dy * dy)) : (2 * 3.1415926535f - acosf(dx / sqrtf(dx * dx + dy * dy)));
+    angle =
+        (dy >= 0) ? acosf(dx / sqrtf(dx * dx + dy * dy)) : (2 * 3.1415926535f - acosf(dx / sqrtf(dx * dx + dy * dy)));
 
     vg_lite_identity(&matrix);
     vg_lite_translate(-v0[0], -v0[1], &matrix);
@@ -565,32 +530,30 @@ vg_lite_void get_aligned_cubic(vg_lite_float_t out[8], vg_lite_float_t curve[8])
     pointer_warp_affine(&out[6], v3, &matrix);
 }
 
-vg_lite_void split_quad(vg_lite_float_t out1[6], vg_lite_float_t out2[6], vg_lite_float_t curve[6], vg_lite_float_t split) {
-    vg_lite_float_t* v0, * v1, * v2;
-    vg_lite_float_t s, s2, ms, ms2;
+vg_lite_void split_quad(vg_lite_float_t out1[6], vg_lite_float_t out2[6], vg_lite_float_t curve[6],
+                        vg_lite_float_t split)
+{
+    vg_lite_float_t *v0, *v1, *v2;
+    vg_lite_float_t  s, s2, ms, ms2;
 
     v0 = &curve[0];
     v1 = &curve[2];
     v2 = &curve[4];
 
-    s = split;
-    ms = 1 - split;
-    s2 = s * s;
+    s   = split;
+    ms  = 1 - split;
+    s2  = s * s;
     ms2 = ms * ms;
 
     vg_lite_float_t B[2][3] = {
-        {v0[0], v1[0], v2[0]},
-        {v0[1], v1[1], v2[1]}
+        { v0[0], v1[0], v2[0] },
+        { v0[1], v1[1], v2[1] }
     };
 
     /* First curve */
     {
-        vg_lite_float_t C[2][3] = { {0} };
-        vg_lite_float_t A[9] = {
-            1, 0, 0,
-            ms, s, 0,
-            ms2, 2 * ms * s, s2
-        };
+        vg_lite_float_t C[2][3] = { { 0 } };
+        vg_lite_float_t A[9]    = { 1, 0, 0, ms, s, 0, ms2, 2 * ms * s, s2 };
         /* C = A ?? B */
         for (vg_lite_uint8_t i = 0; i < 2; ++i) {
             for (size_t y = 0; y < 3; ++y)
@@ -600,19 +563,18 @@ vg_lite_void split_quad(vg_lite_float_t out1[6], vg_lite_float_t out2[6], vg_lit
                     }
         }
 
-        out1[0] = C[0][0]; out1[1] = C[1][0];
-        out1[2] = C[0][1]; out1[3] = C[1][1];
-        out1[4] = C[0][2]; out1[5] = C[1][2];
+        out1[0] = C[0][0];
+        out1[1] = C[1][0];
+        out1[2] = C[0][1];
+        out1[3] = C[1][1];
+        out1[4] = C[0][2];
+        out1[5] = C[1][2];
     }
 
     /* Second curve */
     {
-        vg_lite_float_t C[2][3] = { {0} };
-        vg_lite_float_t A[9] = {
-            ms2, 2 * s * ms, s2,
-            0, ms, s,
-            0, 0, 1
-        };
+        vg_lite_float_t C[2][3] = { { 0 } };
+        vg_lite_float_t A[9]    = { ms2, 2 * s * ms, s2, 0, ms, s, 0, 0, 1 };
         /* C = A ?? B */
         for (vg_lite_uint8_t i = 0; i < 2; ++i) {
             for (size_t y = 0; y < 3; ++y)
@@ -622,42 +584,42 @@ vg_lite_void split_quad(vg_lite_float_t out1[6], vg_lite_float_t out2[6], vg_lit
                     }
         }
 
-        out2[0] = C[0][0]; out2[1] = C[1][0];
-        out2[2] = C[0][1]; out2[3] = C[1][1];
-        out2[4] = C[0][2]; out2[5] = C[1][2];
+        out2[0] = C[0][0];
+        out2[1] = C[1][0];
+        out2[2] = C[0][1];
+        out2[3] = C[1][1];
+        out2[4] = C[0][2];
+        out2[5] = C[1][2];
     }
 }
 
-vg_lite_void split_cubic(vg_lite_float_t out1[8], vg_lite_float_t out2[8], vg_lite_float_t curve[8], vg_lite_float_t split) {
-    vg_lite_float_t* v0, * v1, * v2, * v3;
-    vg_lite_float_t s, s2, s3, ms, ms2, ms3;
+vg_lite_void split_cubic(vg_lite_float_t out1[8], vg_lite_float_t out2[8], vg_lite_float_t curve[8],
+                         vg_lite_float_t split)
+{
+    vg_lite_float_t *v0, *v1, *v2, *v3;
+    vg_lite_float_t  s, s2, s3, ms, ms2, ms3;
 
     v0 = &curve[0];
     v1 = &curve[2];
     v2 = &curve[4];
     v3 = &curve[6];
 
-    s = split;
-    ms = 1 - split;
-    s2 = s * s;
+    s   = split;
+    ms  = 1 - split;
+    s2  = s * s;
     ms2 = ms * ms;
-    s3 = s2 * s;
+    s3  = s2 * s;
     ms3 = ms2 * ms;
 
     vg_lite_float_t B[2][4] = {
-        {v0[0], v1[0], v2[0], v3[0]},
-        {v0[1], v1[1], v2[1], v3[1]}
+        { v0[0], v1[0], v2[0], v3[0] },
+        { v0[1], v1[1], v2[1], v3[1] }
     };
 
     /* First curve */
     {
-        vg_lite_float_t C[2][4] = { {0} };
-        vg_lite_float_t A[16] = {
-            1, 0, 0, 0,
-            ms, s, 0, 0,
-            ms2, 2 * ms * s, s2, 0,
-            ms3, 3 * s * ms2, 3 * s2 * ms, s3
-        };
+        vg_lite_float_t C[2][4] = { { 0 } };
+        vg_lite_float_t A[16] = { 1, 0, 0, 0, ms, s, 0, 0, ms2, 2 * ms * s, s2, 0, ms3, 3 * s * ms2, 3 * s2 * ms, s3 };
         /* C = A ?? B */
         for (vg_lite_uint8_t i = 0; i < 2; ++i) {
             for (size_t y = 0; y < 4; ++y)
@@ -667,21 +629,20 @@ vg_lite_void split_cubic(vg_lite_float_t out1[8], vg_lite_float_t out2[8], vg_li
                     }
         }
 
-        out1[0] = C[0][0]; out1[1] = C[1][0];
-        out1[2] = C[0][1]; out1[3] = C[1][1];
-        out1[4] = C[0][2]; out1[5] = C[1][2];
-        out1[6] = C[0][3]; out1[7] = C[1][3];
+        out1[0] = C[0][0];
+        out1[1] = C[1][0];
+        out1[2] = C[0][1];
+        out1[3] = C[1][1];
+        out1[4] = C[0][2];
+        out1[5] = C[1][2];
+        out1[6] = C[0][3];
+        out1[7] = C[1][3];
     }
 
     /* Second curve */
     {
-        vg_lite_float_t C[2][4] = { {0} };
-        vg_lite_float_t A[16] = {
-            ms3, 3 * s * ms2, 3 * s2 * ms, s3,
-            0, ms2, 2 * ms * s, s2,
-            0, 0, ms, s,
-            0, 0, 0, 1
-        };
+        vg_lite_float_t C[2][4] = { { 0 } };
+        vg_lite_float_t A[16] = { ms3, 3 * s * ms2, 3 * s2 * ms, s3, 0, ms2, 2 * ms * s, s2, 0, 0, ms, s, 0, 0, 0, 1 };
         /* C = A ?? B */
         for (vg_lite_uint8_t i = 0; i < 2; ++i) {
             for (size_t y = 0; y < 4; ++y)
@@ -691,29 +652,31 @@ vg_lite_void split_cubic(vg_lite_float_t out1[8], vg_lite_float_t out2[8], vg_li
                     }
         }
 
-        out2[0] = C[0][0]; out2[1] = C[1][0];
-        out2[2] = C[0][1]; out2[3] = C[1][1];
-        out2[4] = C[0][2]; out2[5] = C[1][2];
-        out2[6] = C[0][3]; out2[7] = C[1][3];
+        out2[0] = C[0][0];
+        out2[1] = C[1][0];
+        out2[2] = C[0][1];
+        out2[3] = C[1][1];
+        out2[4] = C[0][2];
+        out2[5] = C[1][2];
+        out2[6] = C[0][3];
+        out2[7] = C[1][3];
     }
 }
-#if (CHIPID != 0x265)
-static vg_lite_error_t _flatten_quad_bezier(
-    vg_lite_stroke_t* stroke_conversion,
-    vg_lite_float_t rootCurve[6],
-    vg_lite_float_t subCurve[6],
-    vg_lite_uint8_t level)
+#if (CHIPID == 0x255 || CHIPID == 0x355 || CHIPID == 0x555)
+static vg_lite_error_t _flatten_quad_bezier(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t rootCurve[6],
+                                            vg_lite_float_t subCurve[6], vg_lite_uint8_t level)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_float_t* v0, * v1, * v2;
-    vg_lite_float_t dx2, dy2, d1;
-    vg_lite_float_t subCurve1[6], subCurve2[6];
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_float_t *      v0, *v1, *v2;
+    vg_lite_float_t        dx2, dy2, d1;
+    vg_lite_float_t        subCurve1[6], subCurve2[6];
     vg_lite_path_point_ptr point0, point1;
-    vg_lite_float_t* curve;
+    vg_lite_float_t*       curve;
     curve = (level == 0) ? rootCurve : subCurve;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
-    if (level > 10) return error;
+    if (level > 10)
+        return error;
 
     v0 = &curve[0];
     v1 = &curve[2];
@@ -727,14 +690,14 @@ static vg_lite_error_t _flatten_quad_bezier(
 
         point1 = stroke_conversion->path_end;
         /* Change the point1's coordinates back to P0. */
-        point1->x = v0[0];
-        point1->y = v0[1];
+        point1->x      = v0[0];
+        point1->y      = v0[1];
         point0->length = 0.0f;
     }
 
     dx2 = v2[0] - v0[0];
     dy2 = v2[1] - v0[1];
-    d1 = fabsf((v1[0] - v2[0]) * dy2 - (v1[1] - v2[1]) * dx2);
+    d1  = fabsf((v1[0] - v2[0]) * dy2 - (v1[1] - v2[1]) * dx2);
 
     if (d1 * d1 < 0.25f * (dx2 * dx2 + dy2 * dy2)) {
         vg_lite_float_t bound[4];
@@ -761,7 +724,7 @@ static vg_lite_error_t _flatten_quad_bezier(
                 }
             }
         }
-        else if(level == 0) {
+        else if (level == 0) {
             vg_lite_float_t pt[2];
             vg_lite_uint8_t n = 16;
             for (vg_lite_uint8_t i = 1; i < n; i++) {
@@ -770,18 +733,16 @@ static vg_lite_error_t _flatten_quad_bezier(
                 VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, pt[0], pt[1], vgcFLATTEN_MIDDLE));
             }
         }
-        if (level == 0)
-        {
+        if (level == 0) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v2[0], v2[1], vgcFLATTEN_END));
         }
-        else if((v2[0] != rootCurve[4]) || (v2[1] != rootCurve[5]))
-        {
+        else if ((v2[0] != rootCurve[4]) || (v2[1] != rootCurve[5])) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v2[0], v2[1], vgcFLATTEN_MIDDLE));
         }
         if (level == 0) {
             /* Add extra P2 for outgoing tangent. */
             /* First change P2(point0)'s coordinates to P1. */
-            point0 = stroke_conversion->path_end;
+            point0    = stroke_conversion->path_end;
             point0->x = v1[0];
             point0->y = v1[1];
 
@@ -791,8 +752,8 @@ static vg_lite_error_t _flatten_quad_bezier(
             point1 = stroke_conversion->path_end;
 
             /* Change point0's coordinates back to P2. */
-            point0->x = v2[0];
-            point0->y = v2[1];
+            point0->x      = v2[0];
+            point0->y      = v2[1];
             point0->length = 0.0f;
         }
         return error;
@@ -807,7 +768,7 @@ static vg_lite_error_t _flatten_quad_bezier(
 
         /* Add extra P2 for outgoing tangent. */
         /* First change P2(point0)'s coordinates to P1. */
-        point0 = stroke_conversion->path_end;
+        point0    = stroke_conversion->path_end;
         point0->x = v1[0];
         point0->y = v1[1];
 
@@ -817,30 +778,28 @@ static vg_lite_error_t _flatten_quad_bezier(
         point1 = stroke_conversion->path_end;
 
         /* Change point0's coordinates back to P2. */
-        point0->x = v2[0];
-        point0->y = v2[1];
+        point0->x      = v2[0];
+        point0->y      = v2[1];
         point0->length = 0.0f;
     }
 ErrorHandler:
     return error;
 }
 #else
-static vg_lite_error_t _flatten_quad_bezier(
-    vg_lite_stroke_t* stroke_conversion,
-    vg_lite_float_t curve[6],
-    vg_lite_float_t subCurve[6],
-    vg_lite_uint8_t level)
+static vg_lite_error_t _flatten_quad_bezier(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t curve[6],
+                                            vg_lite_float_t subCurve[6], vg_lite_uint8_t level)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_float_t* v0, * v1, * v2;
-    vg_lite_float_t dx2, dy2, d1;
-    vg_lite_float_t subCurve1[6], subCurve2[6];
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_float_t *      v0, *v1, *v2;
+    vg_lite_float_t        dx2, dy2, d1;
+    vg_lite_float_t        subCurve1[6], subCurve2[6];
     vg_lite_path_point_ptr point0, point1;
 
-    (vg_lite_void)subCurve;
+    (vg_lite_void) subCurve;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
-    if (level > 10) return error;
+    if (level > 10)
+        return error;
 
     v0 = &curve[0];
     v1 = &curve[2];
@@ -854,16 +813,16 @@ static vg_lite_error_t _flatten_quad_bezier(
 
         point1 = stroke_conversion->path_end;
         /* Change the point1's coordinates back to P0. */
-        point1->x = v0[0];
-        point1->y = v0[1];
+        point1->x      = v0[0];
+        point1->y      = v0[1];
         point0->length = 0.0f;
     }
 
     dx2 = v2[0] - v0[0];
     dy2 = v2[1] - v0[1];
-    d1 = fabsf((v1[0] - v2[0]) * dy2 - (v1[1] - v2[1]) * dx2);
+    d1  = fabsf((v1[0] - v2[0]) * dy2 - (v1[1] - v2[1]) * dx2);
 
-    if (d1 * d1 < 0.25 * (dx2 * dx2 + dy2 * dy2)) {
+    if (d1 * d1 < 0.25f * (dx2 * dx2 + dy2 * dy2)) {
         vg_lite_float_t bound[4];
 
         bound[0] = MIN(v0[0], v2[0]);
@@ -901,7 +860,7 @@ static vg_lite_error_t _flatten_quad_bezier(
 
         /* Add extra P2 for outgoing tangent. */
         /* First change P2(point0)'s coordinates to P1. */
-        point0 = stroke_conversion->path_end;
+        point0    = stroke_conversion->path_end;
         point0->x = v1[0];
         point0->y = v1[1];
 
@@ -911,8 +870,8 @@ static vg_lite_error_t _flatten_quad_bezier(
         point1 = stroke_conversion->path_end;
 
         /* Change point0's coordinates back to P2. */
-        point0->x = v2[0];
-        point0->y = v2[1];
+        point0->x      = v2[0];
+        point0->y      = v2[1];
         point0->length = 0.0f;
     }
 ErrorHandler:
@@ -920,56 +879,51 @@ ErrorHandler:
 }
 #endif
 
-#if (CHIPID != 0x265)
-static vg_lite_error_t _flatten_cubic_bezier(
-    vg_lite_stroke_t* stroke_conversion, 
-    vg_lite_float_t rootCurve[8],
-    vg_lite_float_t subCurve[8],
-    vg_lite_uint8_t level)
+#if (CHIPID == 0x255 || CHIPID == 0x355 || CHIPID == 0x555)
+static vg_lite_error_t _flatten_cubic_bezier(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t rootCurve[8],
+                                             vg_lite_float_t subCurve[8], vg_lite_uint8_t level)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_float_t* v0, * v1, * v2, * v3;
-    vg_lite_float_t dx3, dy3, d1, d2;
-    vg_lite_float_t subCurve1[8], subCurve2[8];
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_float_t *      v0, *v1, *v2, *v3;
+    vg_lite_float_t        dx3, dy3, d1, d2;
+    vg_lite_float_t        subCurve1[8], subCurve2[8];
     vg_lite_path_point_ptr point0, point1;
-    vg_lite_float_t* curve;
+    vg_lite_float_t*       curve;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
-    if (level > 10) return error;
+    if (level > 10)
+        return error;
 
     curve = (level == 0) ? rootCurve : subCurve;
-    v0 = &curve[0];
-    v1 = &curve[2];
-    v2 = &curve[4];
-    v3 = &curve[6];
+    v0    = &curve[0];
+    v1    = &curve[2];
+    v2    = &curve[4];
+    v3    = &curve[6];
 
     if (level == 0) {
         /* Add extra P0 for incoming tangent. */
         point0 = stroke_conversion->path_end;
         /* First add P1/P2/P3 to calculate incoming tangent, which is saved in P0. */
-        if (v0[0] != v1[0] || v0[1] != v1[1])
-        {
+        if (v0[0] != v1[0] || v0[1] != v1[1]) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v1[0], v1[1], vgcFLATTEN_START));
         }
-        else if (v0[0] != v2[0] || v0[1] != v2[1])
-        {
+        else if (v0[0] != v2[0] || v0[1] != v2[1]) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v2[0], v2[1], vgcFLATTEN_START));
         }
-        else
-        {
+        else {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v3[0], v3[1], vgcFLATTEN_START));
         }
         point1 = stroke_conversion->path_end;
         /* Change the point1's coordinates back to P0. */
-        point1->x = v0[0];
-        point1->y = v0[1];
+        point1->x      = v0[0];
+        point1->y      = v0[1];
         point0->length = 0.0f;
     }
 
     dx3 = v3[0] - v0[0];
     dy3 = v3[1] - v0[1];
-    d1 = fabsf((v1[0] - v3[0]) * dy3 - (v1[1] - v3[1]) * dx3);
-    d2 = fabsf((v2[0] - v3[0]) * dy3 - (v2[1] - v3[1]) * dx3);
+    d1  = fabsf((v1[0] - v3[0]) * dy3 - (v1[1] - v3[1]) * dx3);
+    d2  = fabsf((v2[0] - v3[0]) * dy3 - (v2[1] - v3[1]) * dx3);
 
     if ((d1 + d2) * (d1 + d2) < 0.25f * (dx3 * dx3 + dy3 * dy3)) {
         vg_lite_float_t bound[4];
@@ -978,8 +932,8 @@ static vg_lite_error_t _flatten_cubic_bezier(
         bound[1] = MIN(v0[1], v3[1]);
         bound[2] = MAX(v0[0], v3[0]);
         bound[3] = MAX(v0[1], v3[1]);
-        if (!(v1[0] >= bound[0] && v1[0] <= bound[2] && v1[1] >= bound[1] && v1[1] <= bound[3]) ||
-            !(v2[0] >= bound[0] && v2[0] <= bound[2] && v2[1] >= bound[1] && v2[1] <= bound[3])) {
+        if (!(v1[0] >= bound[0] && v1[0] <= bound[2] && v1[1] >= bound[1] && v1[1] <= bound[3])
+            || !(v2[0] >= bound[0] && v2[0] <= bound[2] && v2[1] >= bound[1] && v2[1] <= bound[3])) {
             /* Compute root. */
             vg_lite_float_t alignedCurve[8];
             vg_lite_float_t a, b, c, b2ac, root[2], t, pt[2];
@@ -987,22 +941,22 @@ static vg_lite_error_t _flatten_cubic_bezier(
 
             get_aligned_cubic(alignedCurve, curve);
 
-            a = -3.f * alignedCurve[0] + 9.f * alignedCurve[2] - 9.f * alignedCurve[4] + 3.f * alignedCurve[6];
-            b = 6.f * alignedCurve[0] - 12.f * alignedCurve[2] + 6.f * alignedCurve[4];
-            c = -3.f * alignedCurve[0] + 3.f * alignedCurve[2];
+            a       = -3.f * alignedCurve[0] + 9.f * alignedCurve[2] - 9.f * alignedCurve[4] + 3.f * alignedCurve[6];
+            b       = 6.f * alignedCurve[0] - 12.f * alignedCurve[2] + 6.f * alignedCurve[4];
+            c       = -3.f * alignedCurve[0] + 3.f * alignedCurve[2];
             rootNum = 0;
-            if (fabs((vg_lite_double_t)a) < 1e-12f) {  // linear solution
+            if (fabs(a) < 1e-12f) {  // linear solution
                 t = -c / b;
                 if (t > 1e-12f && t < 1.f - 1e-12f)
                     root[rootNum++] = t;
             }
-            else {   // quadtratic solution
+            else {  // quadtratic solution
                 b2ac = b * b - 4.f * a * c;
                 if (b2ac > 1e-12f) {
-                    t = (-b + (vg_lite_float_t)(sqrt((vg_lite_double_t)b2ac))) / (2.f * a);
+                    t = (-b + (vg_lite_float_t)(sqrtf(b2ac))) / (2.f * a);
                     if (t > 1e-12f && t < 1.f - 1e-12f)
                         root[rootNum++] = t;
-                    t = (-b - (vg_lite_float_t)(sqrt((vg_lite_double_t)b2ac))) / (2.f * a);
+                    t = (-b - (vg_lite_float_t)(sqrtf(b2ac))) / (2.f * a);
                     if (t > 1e-12f && t < 1.f - 1e-12f)
                         root[rootNum++] = t;
                 }
@@ -1010,30 +964,29 @@ static vg_lite_error_t _flatten_cubic_bezier(
             if (rootNum == 2 && root[0] > root[1]) {
                 /* Exchange root. */
                 vg_lite_float_t tmp;
-                tmp = root[0];
+                tmp     = root[0];
                 root[0] = root[1];
                 root[1] = tmp;
             }
             if (level == 0) {
-                vg_lite_float_t  pt[2];
+                vg_lite_float_t pt[2];
                 vg_lite_uint8_t n = 8;
-                if (rootNum == 2)
-                {
+                if (rootNum == 2) {
                     vg_lite_float_t step = (root[1] - root[0]) / 8;
-                    vg_lite_float_t t = root[0];
-                    while (t < root[1])
-                    {
+                    vg_lite_float_t t    = root[0];
+                    while (t < root[1]) {
                         cubic_bezier(&pt[0], &pt[1], curve, t);
-                        VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, pt[0], pt[1], vgcFLATTEN_MIDDLE));
+                        VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, pt[0], pt[1],
+                                                                       vgcFLATTEN_MIDDLE));
                         t += step;
                     }
                 }
-                else
-                {
+                else {
                     for (vg_lite_uint8_t i = 1; i < n; i++) {
                         vg_lite_float_t t = (vg_lite_float_t)i / (vg_lite_float_t)n;
                         cubic_bezier(&pt[0], &pt[1], curve, t);
-                        VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, pt[0], pt[1], vgcFLATTEN_MIDDLE));
+                        VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, pt[0], pt[1],
+                                                                       vgcFLATTEN_MIDDLE));
                     }
                 }
             }
@@ -1045,31 +998,29 @@ static vg_lite_error_t _flatten_cubic_bezier(
             }
         }
         else if (level == 0) {
-            vg_lite_float_t a1x, a1y, a2x, a2y;
-            vg_lite_float_t ddf0, ddf1, t1, t2, upper_bound;
+            vg_lite_float_t  a1x, a1y, a2x, a2y;
+            vg_lite_float_t  ddf0, ddf1, t1, t2, upper_bound;
             vg_lite_uint32_t n;
-            vg_lite_float_t pt[2];
+            vg_lite_float_t  pt[2];
             a1x = 3 * (v0[0] - v1[0] - v1[0] + v2[0]);
             a1y = 3 * (v0[1] - v1[1] - v1[1] + v2[1]);
             a2x = 3 * (v1[0] - v2[0]) + v3[0] - v0[0];
             a2y = 3 * (v1[1] - v2[1]) + v3[1] - v0[1];
 
-            ddf0 = a1x * a1x + a1y * a1y;
-            t1 = a1x + a2x + a2x + a2x;
-            t2 = a1y + a2y + a2y + a2y;
-            ddf1 = t1 * t1 + t2 * t2;
+            ddf0        = a1x * a1x + a1y * a1y;
+            t1          = a1x + a2x + a2x + a2x;
+            t2          = a1y + a2y + a2y + a2y;
+            ddf1        = t1 * t1 + t2 * t2;
             upper_bound = ddf0 > ddf1 ? ddf0 : ddf1;
             upper_bound = SQRTF(upper_bound);
             upper_bound += upper_bound;
             upper_bound = SQRTF(upper_bound);
-            if (stroke_conversion->fattened)
-            {
+            if (stroke_conversion->fattened) {
                 upper_bound *= stroke_conversion->line_width;
             }
             n = (vg_lite_uint32_t)ceil(upper_bound);
 
-            if (n == 0 || n > 64)
-            {
+            if (n == 0 || n > 64) {
                 n = (vg_lite_uint8_t)(64 / (level + 1));
             }
             for (vg_lite_uint32_t i = 1; i < n; i++) {
@@ -1082,17 +1033,14 @@ static vg_lite_error_t _flatten_cubic_bezier(
         if (level == 0) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v3[0], v3[1], vgcFLATTEN_END));
         }
-        else
-        {
+        else {
             vg_lite_float_t pt[2], t;
-            for (vg_lite_int32_t i = 1; i < 4; i++)
-            {
+            for (vg_lite_int32_t i = 1; i < 4; i++) {
                 t = (vg_lite_float_t)i / 4;
                 cubic_bezier(&pt[0], &pt[1], curve, t);
                 VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, pt[0], pt[1], vgcFLATTEN_MIDDLE));
             }
-            if ((v3[0] != rootCurve[6]) || (v3[1] != rootCurve[7]))
-            {
+            if ((v3[0] != rootCurve[6]) || (v3[1] != rootCurve[7])) {
                 VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v3[0], v3[1], vgcFLATTEN_MIDDLE));
             }
         }
@@ -1101,18 +1049,15 @@ static vg_lite_error_t _flatten_cubic_bezier(
         /* First change P3(point0)'s coordinates to P0/P1/P2. */
         if (level == 0) {
             point0 = stroke_conversion->path_end;
-            if (v3[0] != v2[0] || v3[1] != v2[1])
-            {
+            if (v3[0] != v2[0] || v3[1] != v2[1]) {
                 point0->x = v2[0];
                 point0->y = v2[1];
             }
-            else if (v3[0] != v1[0] || v3[1] != v1[1])
-            {
+            else if (v3[0] != v1[0] || v3[1] != v1[1]) {
                 point0->x = v1[0];
                 point0->y = v1[1];
             }
-            else
-            {
+            else {
                 point0->x = v0[0];
                 point0->y = v0[1];
             }
@@ -1123,8 +1068,8 @@ static vg_lite_error_t _flatten_cubic_bezier(
             point1 = stroke_conversion->path_end;
 
             /* Change point0's coordinates back to P3. */
-            point0->x = v3[0];
-            point0->y = v3[1];
+            point0->x      = v3[0];
+            point0->y      = v3[1];
             point0->length = 0.0f;
         }
         return error;
@@ -1140,18 +1085,15 @@ static vg_lite_error_t _flatten_cubic_bezier(
         /* Add extra P3 for outgoing tangent. */
         /* First change P3(point0)'s coordinates to P0/P1/P2. */
         point0 = stroke_conversion->path_end;
-        if (v3[0] != v2[0] || v3[1] != v2[1])
-        {
+        if (v3[0] != v2[0] || v3[1] != v2[1]) {
             point0->x = v2[0];
             point0->y = v2[1];
         }
-        else if (v3[0] != v1[0] || v3[1] != v1[1])
-        {
+        else if (v3[0] != v1[0] || v3[1] != v1[1]) {
             point0->x = v1[0];
             point0->y = v1[1];
         }
-        else
-        {
+        else {
             point0->x = v0[0];
             point0->y = v0[1];
         }
@@ -1162,30 +1104,28 @@ static vg_lite_error_t _flatten_cubic_bezier(
         point1 = stroke_conversion->path_end;
 
         /* Change point0's coordinates back to P3. */
-        point0->x = v3[0];
-        point0->y = v3[1];
+        point0->x      = v3[0];
+        point0->y      = v3[1];
         point0->length = 0.0f;
     }
 ErrorHandler:
     return error;
 }
 #else
-static vg_lite_error_t _flatten_cubic_bezier(
-    vg_lite_stroke_t* stroke_conversion,
-    vg_lite_float_t curve[8],
-    vg_lite_float_t subCurve[8],
-    vg_lite_uint8_t level)
+static vg_lite_error_t _flatten_cubic_bezier(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t curve[8],
+                                             vg_lite_float_t subCurve[8], vg_lite_uint8_t level)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_float_t* v0, * v1, * v2, * v3;
-    vg_lite_float_t dx3, dy3, d1, d2;
-    vg_lite_float_t subCurve1[8], subCurve2[8];
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_float_t *      v0, *v1, *v2, *v3;
+    vg_lite_float_t        dx3, dy3, d1, d2;
+    vg_lite_float_t        subCurve1[8], subCurve2[8];
     vg_lite_path_point_ptr point0, point1;
 
-    (vg_lite_void)subCurve;
+    (vg_lite_void) subCurve;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
-    if (level > 10) return error;
+    if (level > 10)
+        return error;
 
     v0 = &curve[0];
     v1 = &curve[2];
@@ -1196,29 +1136,26 @@ static vg_lite_error_t _flatten_cubic_bezier(
         /* Add extra P0 for incoming tangent. */
         point0 = stroke_conversion->path_end;
         /* First add P1/P2/P3 to calculate incoming tangent, which is saved in P0. */
-        if (v0[0] != v1[0] || v0[1] != v1[1])
-        {
+        if (v0[0] != v1[0] || v0[1] != v1[1]) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v1[0], v1[1], vgcFLATTEN_NO));
         }
-        else if (v0[0] != v2[0] || v0[1] != v2[1])
-        {
+        else if (v0[0] != v2[0] || v0[1] != v2[1]) {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v2[0], v2[1], vgcFLATTEN_NO));
         }
-        else
-        {
+        else {
             VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, v3[0], v3[1], vgcFLATTEN_NO));
         }
         point1 = stroke_conversion->path_end;
         /* Change the point1's coordinates back to P0. */
-        point1->x = v0[0];
-        point1->y = v0[1];
+        point1->x      = v0[0];
+        point1->y      = v0[1];
         point0->length = 0.0f;
     }
 
     dx3 = v3[0] - v0[0];
     dy3 = v3[1] - v0[1];
-    d1 = fabsf((v1[0] - v3[0]) * dy3 - (v1[1] - v3[1]) * dx3);
-    d2 = fabsf((v2[0] - v3[0]) * dy3 - (v2[1] - v3[1]) * dx3);
+    d1  = fabsf((v1[0] - v3[0]) * dy3 - (v1[1] - v3[1]) * dx3);
+    d2  = fabsf((v2[0] - v3[0]) * dy3 - (v2[1] - v3[1]) * dx3);
 
     if ((d1 + d2) * (d1 + d2) < 0.25f * (dx3 * dx3 + dy3 * dy3)) {
         vg_lite_float_t bound[4];
@@ -1227,8 +1164,8 @@ static vg_lite_error_t _flatten_cubic_bezier(
         bound[1] = MIN(v0[1], v3[1]);
         bound[2] = MAX(v0[0], v3[0]);
         bound[3] = MAX(v0[1], v3[1]);
-        if (!(v1[0] >= bound[0] && v1[0] <= bound[2] && v1[1] >= bound[1] && v1[1] <= bound[3]) ||
-            !(v2[0] >= bound[0] && v2[0] <= bound[2] && v2[1] >= bound[1] && v2[1] <= bound[3])) {
+        if (!(v1[0] >= bound[0] && v1[0] <= bound[2] && v1[1] >= bound[1] && v1[1] <= bound[3])
+            || !(v2[0] >= bound[0] && v2[0] <= bound[2] && v2[1] >= bound[1] && v2[1] <= bound[3])) {
             /* Compute root. */
             vg_lite_float_t alignedCurve[8];
             vg_lite_float_t a, b, c, b2ac, root[2], t, pt[2];
@@ -1236,22 +1173,22 @@ static vg_lite_error_t _flatten_cubic_bezier(
 
             get_aligned_cubic(alignedCurve, curve);
 
-            a = -3.f * alignedCurve[0] + 9.f * alignedCurve[2] - 9.f * alignedCurve[4] + 3.f * alignedCurve[6];
-            b = 6.f * alignedCurve[0] - 12.f * alignedCurve[2] + 6.f * alignedCurve[4];
-            c = -3.f * alignedCurve[0] + 3.f * alignedCurve[2];
+            a       = -3.f * alignedCurve[0] + 9.f * alignedCurve[2] - 9.f * alignedCurve[4] + 3.f * alignedCurve[6];
+            b       = 6.f * alignedCurve[0] - 12.f * alignedCurve[2] + 6.f * alignedCurve[4];
+            c       = -3.f * alignedCurve[0] + 3.f * alignedCurve[2];
             rootNum = 0;
-            if (fabs(a) < 1e-12f) {  // linear solution
+            if (fabsf(a) < 1e-12f) {  // linear solution
                 t = -c / b;
                 if (t > 1e-12f && t < 1.f - 1e-12f)
                     root[rootNum++] = t;
             }
-            else {   // quadtratic solution
+            else {  // quadtratic solution
                 b2ac = b * b - 4.f * a * c;
                 if (b2ac > 1e-12f) {
-                    t = (-b + (vg_lite_float_t)sqrt(b2ac)) / (2.f * a);
+                    t = (-b + (vg_lite_float_t)sqrtf(b2ac)) / (2.f * a);
                     if (t > 1e-12f && t < 1.f - 1e-12f)
                         root[rootNum++] = t;
-                    t = (-b - (vg_lite_float_t)sqrt(b2ac)) / (2.f * a);
+                    t = (-b - (vg_lite_float_t)sqrtf(b2ac)) / (2.f * a);
                     if (t > 1e-12f && t < 1.f - 1e-12f)
                         root[rootNum++] = t;
                 }
@@ -1260,7 +1197,7 @@ static vg_lite_error_t _flatten_cubic_bezier(
             if (rootNum == 2 && root[0] > root[1]) {
                 /* Exchange root. */
                 vg_lite_float_t tmp;
-                tmp = root[0];
+                tmp     = root[0];
                 root[0] = root[1];
                 root[1] = tmp;
             }
@@ -1284,18 +1221,15 @@ static vg_lite_error_t _flatten_cubic_bezier(
         /* Add extra P3 for outgoing tangent. */
         /* First change P3(point0)'s coordinates to P0/P1/P2. */
         point0 = stroke_conversion->path_end;
-        if (v3[0] != v2[0] || v3[1] != v2[1])
-        {
+        if (v3[0] != v2[0] || v3[1] != v2[1]) {
             point0->x = v2[0];
             point0->y = v2[1];
         }
-        else if (v3[0] != v1[0] || v3[1] != v1[1])
-        {
+        else if (v3[0] != v1[0] || v3[1] != v1[1]) {
             point0->x = v1[0];
             point0->y = v1[1];
         }
-        else
-        {
+        else {
             point0->x = v0[0];
             point0->y = v0[1];
         }
@@ -1306,8 +1240,8 @@ static vg_lite_error_t _flatten_cubic_bezier(
         point1 = stroke_conversion->path_end;
 
         /* Change point0's coordinates back to P3. */
-        point0->x = v3[0];
-        point0->y = v3[1];
+        point0->x      = v3[0];
+        point0->y      = v3[1];
         point0->length = 0.0f;
     }
 ErrorHandler:
@@ -1315,36 +1249,29 @@ ErrorHandler:
 }
 #endif
 #else
-static vg_lite_error_t
-_flatten_quad_bezier(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_float_t X0,
-    vg_lite_float_t Y0,
-    vg_lite_float_t X1,
-    vg_lite_float_t Y1,
-    vg_lite_float_t X2,
-    vg_lite_float_t Y2
-    )
+static vg_lite_error_t _flatten_quad_bezier(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X0, vg_lite_float_t Y0,
+                                            vg_lite_float_t X1, vg_lite_float_t Y1, vg_lite_float_t X2,
+                                            vg_lite_float_t Y2)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_uint32_t n;
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_uint32_t       n;
     vg_lite_path_point_ptr point0, point1;
-    vg_lite_float_t x, y;
-    vg_lite_float_t a1x, a1y, a2x, a2y;
-    vg_lite_float_t f1, f2, t1, t2, upper_bound;
+    vg_lite_float_t        x, y;
+    vg_lite_float_t        a1x, a1y, a2x, a2y;
+    vg_lite_float_t        f1, f2, t1, t2, upper_bound;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     /* Formula.
-    * f(t) = (1 - t)^2 * p0 + 2 * t * (1 - t) * p1 + t^2 * p2
-    *      = a0 + a1 * t + a2 * t^2
-    *   a0 = p0
-    *   a1 = 2 * (-p0 + p1)
-    *   a2 = p0 - 2 * p1 + p2
-    */
-    x = X1 - X0;
+     * f(t) = (1 - t)^2 * p0 + 2 * t * (1 - t) * p1 + t^2 * p2
+     *      = a0 + a1 * t + a2 * t^2
+     *   a0 = p0
+     *   a1 = 2 * (-p0 + p1)
+     *   a2 = p0 - 2 * p1 + p2
+     */
+    x   = X1 - X0;
     a1x = x + x;
-    y = Y1 - Y0;
+    y   = Y1 - Y0;
     a1y = y + y;
     a2x = X0 - X1 - X1 + X2;
     a2y = Y0 - Y1 - Y1 + Y2;
@@ -1352,133 +1279,125 @@ _flatten_quad_bezier(
     /* Step 1: Calculate N. */
     /* Lefan's method. */
     /* dist(t) = ...
-    * t2 = ...
-    * if 0 <= t2 <= 1
-    *    upper_bound = dist(t2)
-    * else
-    *    upper_bound = max(dist(0), dist(1))
-    * N = ceil(sqrt(upper_bound / epsilon / 8))
-    */
+     * t2 = ...
+     * if 0 <= t2 <= 1
+     *    upper_bound = dist(t2)
+     * else
+     *    upper_bound = max(dist(0), dist(1))
+     * N = ceil(sqrt(upper_bound / epsilon / 8))
+     */
     /* Prepare dist(t). */
     f1 = a1x * a2y - a2x * a1y;
-    if (f1 != 0.0f)
-    {
-        if (f1 < 0.0f) f1 = -f1;
+    if (f1 != 0.0f) {
+        if (f1 < 0.0f)
+            f1 = -f1;
 
         /* Calculate t2. */
         t1 = a2x * a2x + a2y * a2y;
         t2 = -(x * a2x + y * a2y) / t1;
         /* Calculate upper_bound. */
-        if (t2 >= 0.0f && t2 <= 1.0f)
-        {
+        if (t2 >= 0.0f && t2 <= 1.0f) {
             f2 = x + a2x * t2;
             f2 *= f2;
             t1 = y + a2y * t2;
             t1 *= t1;
             upper_bound = t1 + f2;
         }
-        else
-        {
+        else {
             f2 = x + a2x;
             f2 *= f2;
             t1 = y + a2y;
             t1 *= t1;
-            t2 = t1 + f2;
-            t1 = x * x + y * y;
+            t2          = t1 + f2;
+            t1          = x * x + y * y;
             upper_bound = t1 < t2 ? t1 : t2;
         }
         /* Calculate n. */
         upper_bound = f1 / SQRTF(upper_bound);
         upper_bound = SQRTF(upper_bound);
-        if (stroke_conversion->fattened)
-        {
+        if (stroke_conversion->fattened) {
             upper_bound *= stroke_conversion->line_width;
         }
-        n = (vg_lite_uint32_t) ceil(upper_bound);
+        n = (vg_lite_uint32_t)ceil(upper_bound);
     }
-    else
-    {
+    else {
         /* n = 0 => n = 256. */
         n = 256;
     }
 
-    if (n == 0 || n > 256)
-    {
+    if (n == 0 || n > 256) {
         n = 256;
     }
 
     /* Add extra P0 for incoming tangent. */
     point0 = stroke_conversion->path_end;
     /* First add P1 to calculate incoming tangent, which is saved in P0. */
-    VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X1, Y1, vgcFLATTEN_START)); 
+    VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X1, Y1, vgcFLATTEN_START));
 
     point1 = stroke_conversion->path_end;
     /* Change the point1's coordinates back to P0. */
-    point1->x = X0;
-    point1->y = Y0;
+    point1->x      = X0;
+    point1->y      = Y0;
     point0->length = 0.0f;
 
-    if (n > 1)
-    {
-        vg_lite_float_t d, dsquare, dx, dy, ddx, ddy;
-        vg_lite_float_t ratioX, ratioY;
+    if (n > 1) {
+        vg_lite_float_t  d, dsquare, dx, dy, ddx, ddy;
+        vg_lite_float_t  ratioX, ratioY;
         vg_lite_uint32_t i;
 
         /* Step 2: Calculate deltas. */
         /*   Df(t) = f(t + d) - f(t)
-        *         = a1 * d + a2 * d^2 + 2 * a2 * d * t
-        *  DDf(t) = Df(t + d) - Df(t)
-        *         = 2 * a2 * d^2
-        *    f(0) = a0
-        *   Df(0) = a1 * d + a2 * d^2
-        *  DDf(0) = 2 * a2 * d^2
-        */
-        d = 1.0f / (vg_lite_float_t) n;
+         *         = a1 * d + a2 * d^2 + 2 * a2 * d * t
+         *  DDf(t) = Df(t + d) - Df(t)
+         *         = 2 * a2 * d^2
+         *    f(0) = a0
+         *   Df(0) = a1 * d + a2 * d^2
+         *  DDf(0) = 2 * a2 * d^2
+         */
+        d       = 1.0f / (vg_lite_float_t)n;
         dsquare = d * d;
-        ddx = a2x * dsquare;
-        ddy = a2y * dsquare;
-        dx  = a1x * d + ddx;
-        dy  = a1y * d + ddy;
+        ddx     = a2x * dsquare;
+        ddy     = a2y * dsquare;
+        dx      = a1x * d + ddx;
+        dy      = a1y * d + ddy;
         ddx += ddx;
         ddy += ddy;
 
         /* Step 3: Add points. */
         ratioX = dx / X0;
-        if (ratioX < 0.0f) ratioX = -ratioX;
+        if (ratioX < 0.0f)
+            ratioX = -ratioX;
         ratioY = dy / Y0;
-        if (ratioY < 0.0f) ratioY = -ratioY;
-        if (ratioX > 1.0e-6f && ratioY > 1.0e-6f)
-        {
+        if (ratioY < 0.0f)
+            ratioY = -ratioY;
+        if (ratioX > 1.0e-6f && ratioY > 1.0e-6f) {
             x = X0;
             y = Y0;
-            for (i = 1; i < n; i++)
-            {
+            for (i = 1; i < n; i++) {
                 x += dx;
                 y += dy;
 
                 /* Add a point to subpath. */
-                VG_LITE_ERROR_HANDLER(_add_point_to_point_list_wdelta(stroke_conversion, x, y, dx, dy, vgcFLATTEN_MIDDLE));             
+                VG_LITE_ERROR_HANDLER(_add_point_to_point_list_wdelta(stroke_conversion, x, y, dx, dy,
+                                                                      vgcFLATTEN_MIDDLE));
 
                 dx += ddx;
                 dy += ddy;
             }
-
         }
-        else
-        {
-            for (i = 1; i < n; i++)
-            {
-                vg_lite_float_t t = (vg_lite_float_t) i / (vg_lite_float_t) n;
-                vg_lite_float_t u = 1.0f - t;
+        else {
+            for (i = 1; i < n; i++) {
+                vg_lite_float_t t  = (vg_lite_float_t)i / (vg_lite_float_t)n;
+                vg_lite_float_t u  = 1.0f - t;
                 vg_lite_float_t a0 = u * u;
                 vg_lite_float_t a1 = 2.0f * t * u;
                 vg_lite_float_t a2 = t * t;
 
-                x  = a0 * X0 + a1 * X1 + a2 * X2;
-                y  = a0 * Y0 + a1 * Y1 + a2 * Y2;
+                x = a0 * X0 + a1 * X1 + a2 * X2;
+                y = a0 * Y0 + a1 * Y1 + a2 * Y2;
 
                 /* Add a point to subpath. */
-                VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, x, y, vgcFLATTEN_MIDDLE));                
+                VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, x, y, vgcFLATTEN_MIDDLE));
             }
         }
     }
@@ -1488,175 +1407,161 @@ _flatten_quad_bezier(
 
     /* Add extra P2 for outgoing tangent. */
     /* First change P2(point0)'s coordinates to P1. */
-    point0 = stroke_conversion->path_end;
+    point0    = stroke_conversion->path_end;
     point0->x = X1;
     point0->y = Y1;
 
     /* Add P2 to calculate outgoing tangent. */
-    VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X2, Y2, vgcFLATTEN_NO)); 
+    VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X2, Y2, vgcFLATTEN_NO));
 
     point1 = stroke_conversion->path_end;
 
     /* Change point0's coordinates back to P2. */
-    point0->x = X2;
-    point0->y = Y2;
+    point0->x      = X2;
+    point0->y      = Y2;
     point0->length = 0.0f;
 
 ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t
-_flatten_cubic_bezier(
-    vg_lite_stroke_t *  stroke_conversion,
-    vg_lite_float_t X0,
-    vg_lite_float_t Y0,
-    vg_lite_float_t X1,
-    vg_lite_float_t Y1,
-    vg_lite_float_t X2,
-    vg_lite_float_t Y2,
-    vg_lite_float_t X3,
-    vg_lite_float_t Y3
-    )
+static vg_lite_error_t _flatten_cubic_bezier(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X0, vg_lite_float_t Y0,
+                                             vg_lite_float_t X1, vg_lite_float_t Y1, vg_lite_float_t X2,
+                                             vg_lite_float_t Y2, vg_lite_float_t X3, vg_lite_float_t Y3)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_uint32_t n;
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_uint32_t       n;
     vg_lite_path_point_ptr point0, point1;
-    vg_lite_float_t x, y;
-    vg_lite_float_t a1x, a1y, a2x, a2y, a3x, a3y;
-    vg_lite_float_t ddf0, ddf1, t1, t2, upper_bound;
+    vg_lite_float_t        x, y;
+    vg_lite_float_t        a1x, a1y, a2x, a2y, a3x, a3y;
+    vg_lite_float_t        ddf0, ddf1, t1, t2, upper_bound;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     /* Formula.
-    * f(t) = (1 - t)^3 * p0 + 3 * t * (1 - t)^2 * p1 + 3 * t^2 * (1 - t) * p2 + t^3 * p3
-    *      = a0 + a1 * t + a2 * t^2 + a3 * t^3
-    */
-    x = X1 - X0;
+     * f(t) = (1 - t)^3 * p0 + 3 * t * (1 - t)^2 * p1 + 3 * t^2 * (1 - t) * p2 + t^3 * p3
+     *      = a0 + a1 * t + a2 * t^2 + a3 * t^3
+     */
+    x   = X1 - X0;
     a1x = x + x + x;
-    y = Y1 - Y0;
+    y   = Y1 - Y0;
     a1y = y + y + y;
-    x = X0 - X1 - X1 + X2;
+    x   = X0 - X1 - X1 + X2;
     a2x = x + x + x;
-    y = Y0 - Y1 - Y1 + Y2;
+    y   = Y0 - Y1 - Y1 + Y2;
     a2y = y + y + y;
-    x = X1 - X2;
+    x   = X1 - X2;
     a3x = x + x + x + X3 - X0;
-    y = Y1 - Y2;
+    y   = Y1 - Y2;
     a3y = y + y + y + Y3 - Y0;
 
     /* Step 1: Calculate N. */
     /* Lefan's method. */
     /*  df(t)/dt  = a1 + 2 * a2 * t + 3 * a3 * t^2
-    * d2f(t)/dt2 = 2 * a2 + 6 * a3 * t
-    * N = ceil(sqrt(max(ddfx(0)^2 + ddfy(0)^2, ddfx(1)^2 + ddyf(1)^2) / epsilon / 8))
-    */
+     * d2f(t)/dt2 = 2 * a2 + 6 * a3 * t
+     * N = ceil(sqrt(max(ddfx(0)^2 + ddfy(0)^2, ddfx(1)^2 + ddyf(1)^2) / epsilon / 8))
+     */
 
-    ddf0 = a2x * a2x + a2y * a2y;
-    t1 = a2x + a3x + a3x + a3x;
-    t2 = a2y + a3y + a3y + a3y;
-    ddf1 = t1 * t1 + t2 * t2;
-    upper_bound = ddf0 > ddf1 ? ddf0: ddf1;
+    ddf0        = a2x * a2x + a2y * a2y;
+    t1          = a2x + a3x + a3x + a3x;
+    t2          = a2y + a3y + a3y + a3y;
+    ddf1        = t1 * t1 + t2 * t2;
+    upper_bound = ddf0 > ddf1 ? ddf0 : ddf1;
     upper_bound = SQRTF(upper_bound);
     upper_bound += upper_bound;
     upper_bound = SQRTF(upper_bound);
-    if (stroke_conversion->fattened)
-    {
+    if (stroke_conversion->fattened) {
         upper_bound *= stroke_conversion->line_width;
     }
-    n = (vg_lite_uint32_t) ceil(upper_bound);
+    n = (vg_lite_uint32_t)ceil(upper_bound);
 
-    if (n == 0 || n > 256)
-    {
+    if (n == 0 || n > 256) {
         n = 256;
     }
 
     /* Add extra P0 for incoming tangent. */
     point0 = stroke_conversion->path_end;
     /* First add P1/P2/P3 to calculate incoming tangent, which is saved in P0. */
-    if (X0 != X1 || Y0 != Y1)
-    {
+    if (X0 != X1 || Y0 != Y1) {
         VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X1, Y1, vgcFLATTEN_START));
     }
-    else if (X0 != X2 || Y0 != Y2)
-    {
+    else if (X0 != X2 || Y0 != Y2) {
         VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X2, Y2, vgcFLATTEN_START));
     }
-    else
-    {
+    else {
         VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, X3, Y3, vgcFLATTEN_START));
     }
     point1 = stroke_conversion->path_end;
     /* Change the point1's coordinates back to P0. */
-    point1->x = X0;
-    point1->y = Y0;
+    point1->x      = X0;
+    point1->y      = Y0;
     point0->length = 0.0f;
 
-    if (n > 1)
-    {
-        vg_lite_float_t d, dsquare, dcube, dx, dy, ddx, ddy, dddx, dddy;
-        vg_lite_float_t ratioX, ratioY;
+    if (n > 1) {
+        vg_lite_float_t  d, dsquare, dcube, dx, dy, ddx, ddy, dddx, dddy;
+        vg_lite_float_t  ratioX, ratioY;
         vg_lite_uint32_t i;
 
         /* Step 2: Calculate deltas */
         /*   Df(t) = f(t + d) - f(t)
-        *  DDf(t) = Df(t + d) - Df(t)
-        * DDDf(t) = DDf(t + d) - DDf(t)
-        *    f(0) = a0
-        *   Df(0) = a1 * d + a2 * d^2 + a3 * d^3
-        *  DDf(0) = 2 * a2 * d^2 + 6 * a3 * d^3
-        * DDDf(0) = 6 * a3 * d^3
-        */
-        d = 1.0f / (vg_lite_float_t) n;
-        dsquare   = d * d;
-        dcube     = dsquare * d;
-        ddx  = a2x * dsquare;
-        ddy  = a2y * dsquare;
-        dddx = a3x * dcube;
-        dddy = a3y * dcube;
-        dx   = a1x * d + ddx + dddx;
-        dy   = a1y * d + ddy + dddy;
-        ddx  += ddx;
-        ddy  += ddy;
+         *  DDf(t) = Df(t + d) - Df(t)
+         * DDDf(t) = DDf(t + d) - DDf(t)
+         *    f(0) = a0
+         *   Df(0) = a1 * d + a2 * d^2 + a3 * d^3
+         *  DDf(0) = 2 * a2 * d^2 + 6 * a3 * d^3
+         * DDDf(0) = 6 * a3 * d^3
+         */
+        d       = 1.0f / (vg_lite_float_t)n;
+        dsquare = d * d;
+        dcube   = dsquare * d;
+        ddx     = a2x * dsquare;
+        ddy     = a2y * dsquare;
+        dddx    = a3x * dcube;
+        dddy    = a3y * dcube;
+        dx      = a1x * d + ddx + dddx;
+        dy      = a1y * d + ddy + dddy;
+        ddx += ddx;
+        ddy += ddy;
         dddx *= 6.0f;
         dddy *= 6.0f;
-        ddx  += dddx;
-        ddy  += dddy;
+        ddx += dddx;
+        ddy += dddy;
 
         /* Step 3: Add points. */
         ratioX = dx / X0;
-        if (ratioX < 0.0f) ratioX = -ratioX;
+        if (ratioX < 0.0f)
+            ratioX = -ratioX;
         ratioY = dy / Y0;
-        if (ratioY < 0.0f) ratioY = -ratioY;
-        if (ratioX > 1.0e-6f && ratioY > 1.0e-6f)
-        {
+        if (ratioY < 0.0f)
+            ratioY = -ratioY;
+        if (ratioX > 1.0e-6f && ratioY > 1.0e-6f) {
             x = X0;
             y = Y0;
-            for (i = 1; i < n; i++)
-            {
+            for (i = 1; i < n; i++) {
                 x += dx;
                 y += dy;
 
                 /* Add a point to subpath. */
-                VG_LITE_ERROR_HANDLER(_add_point_to_point_list_wdelta(stroke_conversion, x, y, dx, dy, vgcFLATTEN_MIDDLE));
-                dx += ddx; ddx += dddx;
-                dy += ddy; ddy += dddy;
+                VG_LITE_ERROR_HANDLER(_add_point_to_point_list_wdelta(stroke_conversion, x, y, dx, dy,
+                                                                      vgcFLATTEN_MIDDLE));
+                dx += ddx;
+                ddx += dddx;
+                dy += ddy;
+                ddy += dddy;
             }
         }
-        else
-        {
-            for (i = 1; i < n; i++)
-            {
-                vg_lite_float_t t = (vg_lite_float_t) i / (vg_lite_float_t) n;
+        else {
+            for (i = 1; i < n; i++) {
+                vg_lite_float_t t       = (vg_lite_float_t)i / (vg_lite_float_t)n;
                 vg_lite_float_t tSquare = t * t;
-                vg_lite_float_t tCube = tSquare * t;
-                vg_lite_float_t a0 =  1.0f -  3.0f * t + 3.0f * tSquare -        tCube;
-                vg_lite_float_t a1 =          3.0f * t - 6.0f * tSquare + 3.0f * tCube;
-                vg_lite_float_t a2 =                     3.0f * tSquare - 3.0f * tCube;
-                vg_lite_float_t a3 =                                             tCube;
+                vg_lite_float_t tCube   = tSquare * t;
+                vg_lite_float_t a0      = 1.0f - 3.0f * t + 3.0f * tSquare - tCube;
+                vg_lite_float_t a1      = 3.0f * t - 6.0f * tSquare + 3.0f * tCube;
+                vg_lite_float_t a2      = 3.0f * tSquare - 3.0f * tCube;
+                vg_lite_float_t a3      = tCube;
 
-                x  = a0 * X0 + a1 * X1 + a2 * X2 + a3 * X3;
-                y  = a0 * Y0 + a1 * Y1 + a2 * Y2 + a3 * Y3;
+                x = a0 * X0 + a1 * X1 + a2 * X2 + a3 * X3;
+                y = a0 * Y0 + a1 * Y1 + a2 * Y2 + a3 * Y3;
 
                 /* Add a point to subpath. */
                 VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, x, y, vgcFLATTEN_MIDDLE));
@@ -1670,18 +1575,15 @@ _flatten_cubic_bezier(
     /* Add extra P3 for outgoing tangent. */
     /* First change P3(point0)'s coordinates to P0/P1/P2. */
     point0 = stroke_conversion->path_end;
-    if (X3 != X2 || Y3 != Y2)
-    {
+    if (X3 != X2 || Y3 != Y2) {
         point0->x = X2;
         point0->y = Y2;
     }
-    else if (X3 != X1 || Y3 != Y1)
-    {
+    else if (X3 != X1 || Y3 != Y1) {
         point0->x = X1;
         point0->y = Y1;
     }
-    else
-    {
+    else {
         point0->x = X0;
         point0->y = Y0;
     }
@@ -1692,8 +1594,8 @@ _flatten_cubic_bezier(
     point1 = stroke_conversion->path_end;
 
     /* Change point0's coordinates back to P3. */
-    point0->x = X3;
-    point0->y = Y3;
+    point0->x      = X3;
+    point0->y      = Y3;
     point0->length = 0.0f;
 
 ErrorHandler:
@@ -1721,55 +1623,109 @@ ErrorHandler:
     VGSL_GETVALUE(Y); \
     if (is_relative) { X += ox; Y += oy; }
 
-typedef vg_lite_float_t(*vg_value_getter)(int8_t* Data);
+typedef vg_lite_float_t (*vg_value_getter)(vg_lite_int8_t* Data);
 
-static vg_lite_error_t _flatten_path(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_path_t *path
-    )
+static void _free_path_point_chain(vg_lite_path_point_ptr path_points)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_path_point_ptr point;
+    vg_lite_path_point_ptr next_point;
+
+    for (point = path_points; point; point = next_point) {
+        next_point = point->next;
+        vg_lite_os_free(point);
+    }
+}
+
+static void _free_path_list_divide(vg_lite_stroke_t* stroke_conversion)
+{
+    vg_lite_path_list_ptr cur_list;
+    vg_lite_path_list_ptr next_list;
+
+    if (!stroke_conversion)
+        return;
+
+    for (cur_list = stroke_conversion->path_list_divide; cur_list; cur_list = next_list) {
+        next_list = cur_list->next;
+        _free_path_point_chain(cur_list->path_points);
+        vg_lite_os_free(cur_list);
+    }
+
+    stroke_conversion->path_list_divide = NULL;
+    stroke_conversion->cur_list         = NULL;
+    stroke_conversion->path_points      = NULL;
+    stroke_conversion->path_end         = NULL;
+    stroke_conversion->point_count      = 0;
+    stroke_conversion->closed           = 0;
+}
+
+static void _free_stroke_sub_paths(vg_lite_stroke_t* stroke_conversion)
+{
+    vg_lite_sub_path_ptr sub_path;
+    vg_lite_sub_path_ptr next_sub_path;
+
+    if (!stroke_conversion)
+        return;
+
+    for (sub_path = stroke_conversion->stroke_paths; sub_path; sub_path = next_sub_path) {
+        next_sub_path = sub_path->next;
+        _free_path_point_chain(sub_path->point_list);
+        vg_lite_os_free(sub_path);
+    }
+
+    stroke_conversion->stroke_paths  = NULL;
+    stroke_conversion->last_stroke   = NULL;
+    stroke_conversion->stroke_count  = 0;
+    stroke_conversion->right_point   = NULL;
+    stroke_conversion->left_point    = NULL;
+    stroke_conversion->stroke_points = NULL;
+    stroke_conversion->stroke_end    = NULL;
+}
+
+static vg_lite_error_t _flatten_path(vg_lite_stroke_t* stroke_conversion, vg_lite_path_t* path)
+{
+    vg_lite_error_t  error = VG_LITE_SUCCESS;
     vg_lite_uint32_t increment;
-    vg_lite_uint8_t is_relative;
+    vg_lite_uint8_t  is_relative;
     vg_lite_uint32_t size;
     vg_lite_uint32_t path_command;
     vg_lite_uint32_t prev_command;
-    vg_lite_uint8_t data_type_size;
-    int8_t* data_pointer = NULL;
-    int8_t* data_pointer_use = NULL;
-    vg_lite_float_t sx, sy;
-    vg_lite_float_t ox, oy;
-    vg_lite_float_t px, py;
-    vg_lite_float_t x0, y0, x1, y1, x2, y2;
-    vg_value_getter get_value = NULL;
+    vg_lite_uint8_t  data_type_size;
+    vg_lite_int8_t*  data_pointer     = NULL;
+    vg_lite_int8_t*  data_pointer_use = NULL;
+    vg_lite_float_t  sx, sy;
+    vg_lite_float_t  ox, oy;
+    vg_lite_float_t  px, py;
+    vg_lite_float_t  x0, y0, x1, y1, x2, y2;
+    vg_value_getter  get_value = NULL;
 
     VG_LITE_CHECK_NULL_POINTER2(stroke_conversion, path);
+
+    _free_path_list_divide(stroke_conversion);
 
     sx = sy = ox = oy = px = py = 0.0f;
 
     prev_command = 0xFF;
 
     /* Select the data picker. */
-    switch (path->format)
-    {
+    switch (path->format) {
     case VG_LITE_S8:
         data_type_size = 1;
-        get_value = _GetS8_NS_NB;
+        get_value      = _GetS8_NS_NB;
         break;
 
     case VG_LITE_S16:
         data_type_size = 2;
-        get_value = _GetS16_NS_NB;
+        get_value      = _GetS16_NS_NB;
         break;
 
     case VG_LITE_S32:
         data_type_size = 4;
-        get_value = _GetS32_NS_NB;
+        get_value      = _GetS32_NS_NB;
         break;
 
     case VG_LITE_FP32:
         data_type_size = 4;
-        get_value = _GetF_NS_NB;
+        get_value      = _GetF_NS_NB;
         break;
 
     default:
@@ -1777,61 +1733,61 @@ static vg_lite_error_t _flatten_path(
         goto ErrorHandler;
     }
 
-    if ((path->path_type == VG_LITE_DRAW_FILL_PATH) || (path->path_type == VG_LITE_DRAW_FILL_STROKE_PATH))
-    {
-        if (path->path_length % (3 * data_type_size) == 0)
-        {
-            /* add END_PATH if path_data have no END_PATH */
-            stroke_conversion->add_end = 1;
-            path->path_length = path->path_length + data_type_size;
-            data_pointer_use = (int8_t*)vg_lite_os_malloc(path->path_length);
-            if (!data_pointer_use)
-                return VG_LITE_OUT_OF_RESOURCES;
-            memset(data_pointer_use, 0, path->path_length);
-            memcpy((int8_t*)data_pointer_use, (int8_t*)path->path, path->path_length - data_type_size);
-            vg_lite_os_free(path->path);
-            path->path = data_pointer_use;
-            path->pdata_internal = 1;
+    if ((path->path_type == VG_LITE_DRAW_FILL_PATH) || (path->path_type == VG_LITE_DRAW_FILL_STROKE_PATH)) {
+        if (!path->append_path_flag && !path->end_flag && path->path && path->path_length >= data_type_size) {
+            vg_lite_uint8_t last_cmd = *((vg_lite_uint8_t*)path->path + path->path_length - data_type_size) & 0x1F;
+
+            if (last_cmd == VLC_OP_END) {
+                path->end_flag = 1;
+            }
+            else {
+                vg_lite_uint32_t new_length = path->path_length + data_type_size;
+
+                data_pointer_use = (vg_lite_int8_t*)vg_lite_os_malloc(new_length);
+                if (!data_pointer_use)
+                    return VG_LITE_OUT_OF_RESOURCES;
+                memset(data_pointer_use, 0, new_length);
+                memcpy(data_pointer_use, path->path, path->path_length);
+                if (path->pdata_internal) {
+                    printf("The end is not 'VLC_OP_END'\n");
+                    vg_lite_os_free(path->path);
+                }
+
+                path->path           = data_pointer_use;
+                path->path_length    = new_length;
+                path->pdata_internal = 1;
+                path->end_flag       = 1; /*memset to 0*/
+            }
         }
-        if (path->add_end == 1)
-        {
-            stroke_conversion->add_end = 1;
-        }
-        else
-        {
-            stroke_conversion->add_end = 0;
-        }
+
+        stroke_conversion->add_end = 0;
     }
 
     /* Determine the data size. */
     size = path->path_length;
 
     /* Determine the beginning of the path data. */
-    data_pointer = (int8_t*)path->path;
+    data_pointer = (vg_lite_int8_t*)path->path;
 
     /* Add an extra gcvVGCMD_MOVE 0.0 0.0 to handle the case the first command is not gcvVGCMD_MOVE. */
-    if ((*data_pointer & 0xfe) != VLC_OP_MOVE)
-    {
+    if ((*data_pointer & 0xfe) != VLC_OP_MOVE) {
         /* Add first point to subpath. */
         VG_LITE_ERROR_HANDLER(_create_new_point_list(stroke_conversion, 0.f, 0.f, vgcFLATTEN_NO));
     }
 
-    while (size > 0)
-    {
+    while (size > 0) {
         /* Get the command. */
         path_command = *data_pointer & 0x1F;
 
         /* Assume absolute. */
         is_relative = VGL_FALSE;
 
-        switch (path_command)
-        {
+        switch (path_command) {
         case VLC_OP_END:
             /* Skip the command. */
             size -= 1;
 
-            if (prev_command == VLC_OP_END)
-            {
+            if (prev_command == VLC_OP_END) {
                 /* Continuous gcvVGCMD_CLOSE - do nothing. */
                 break;
             }
@@ -1841,54 +1797,51 @@ static vg_lite_error_t _flatten_path(
                 vg_lite_path_list_ptr path_list_divide = stroke_conversion->cur_list;
                 if (path_list_divide == NULL)
                     break;
-                vg_lite_os_free(path_list_divide->path_points);
+                _free_path_point_chain(path_list_divide->path_points);
+                path_list_divide->path_points = NULL;
+                path_list_divide->path_end    = NULL;
                 vg_lite_os_free(path_list_divide);
                 if (stroke_conversion->cur_list == stroke_conversion->path_list_divide) {
                     stroke_conversion->cur_list = stroke_conversion->path_list_divide = NULL;
-                    stroke_conversion->path_end = NULL;
-                    stroke_conversion->path_points = NULL;
-                    stroke_conversion->point_count = 0;
+                    stroke_conversion->path_end                                       = NULL;
+                    stroke_conversion->path_points                                    = NULL;
+                    stroke_conversion->point_count                                    = 0;
                 }
                 else {
                     stroke_conversion->cur_list = stroke_conversion->path_list_divide;
                     while (stroke_conversion->cur_list->next != path_list_divide)
                         stroke_conversion->cur_list = stroke_conversion->cur_list->next;
-                    stroke_conversion->path_end = stroke_conversion->cur_list->path_end;
-                    stroke_conversion->point_count = stroke_conversion->cur_list->point_count;
+                    stroke_conversion->path_end       = stroke_conversion->cur_list->path_end;
+                    stroke_conversion->point_count    = stroke_conversion->cur_list->point_count;
                     stroke_conversion->cur_list->next = NULL;
                 }
                 break;
             }
 
-            if (!stroke_conversion->add_end)
-            {
+            if (!stroke_conversion->add_end) {
                 /* Check if subPath is already closed. */
-                if (ox != sx || oy != sy)
-                {
+                if (ox != sx || oy != sy) {
                     /* Add a line from current point to the first point of current subpath. */
                     VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, sx, sy, vgcFLATTEN_NO));
                 }
-                if (stroke_conversion->path_points != NULL &&
-                    stroke_conversion->path_end != NULL &&
-                    stroke_conversion->path_points != stroke_conversion->path_end)
-                {
+                if (stroke_conversion->path_points != NULL && stroke_conversion->path_end != NULL
+                    && stroke_conversion->path_points != stroke_conversion->path_end) {
                     /* Copy tangent data from first point to last_point. */
                     vg_lite_path_point_ptr first_point = stroke_conversion->path_points;
-                    vg_lite_path_point_ptr last_point = stroke_conversion->path_end;
-                    last_point->length = first_point->length;
-                    last_point->tangentX = first_point->tangentX;
-                    last_point->tangentY = first_point->tangentY;
+                    vg_lite_path_point_ptr last_point  = stroke_conversion->path_end;
+                    last_point->length                 = first_point->length;
+                    last_point->tangentX               = first_point->tangentX;
+                    last_point->tangentY               = first_point->tangentY;
                 }
-                else if (stroke_conversion->path_points != NULL)
-                {
+                else if (stroke_conversion->path_points != NULL) {
                     /* Single point path. */
                     vg_lite_path_point_ptr point = stroke_conversion->path_points;
-                    point->tangentX = 0.0f;
-                    point->tangentY = 0.0f;
-                    point->length = 0.0f;
+                    point->tangentX              = 0.0f;
+                    point->tangentY              = 0.0f;
+                    point->length                = 0.0f;
                 }
                 stroke_conversion->cur_list->closed = 1;
-                stroke_conversion->closed = 1;
+                stroke_conversion->closed           = 1;
                 if (stroke_conversion->path_end != NULL)
                     stroke_conversion->path_end->next = NULL;
             }
@@ -1898,37 +1851,32 @@ static vg_lite_error_t _flatten_path(
             /* Skip the command. */
             SKIPTODATA(data_pointer, data_type_size, size);
 
-            if (prev_command == VLC_OP_CLOSE)
-            {
+            if (prev_command == VLC_OP_CLOSE) {
                 /* Continuous gcvVGCMD_CLOSE - do nothing. */
                 break;
             }
 
             /* Check if subPath is already closed. */
-            if (ox != sx || oy != sy)
-            {
+            if (ox != sx || oy != sy) {
                 /* Add a line from current point to the first point of current subpath. */
                 VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, sx, sy, vgcFLATTEN_NO));
             }
 
-            if (stroke_conversion->path_points != NULL &&
-                stroke_conversion->path_end != NULL &&
-                stroke_conversion->path_points != stroke_conversion->path_end)
-            {
+            if (stroke_conversion->path_points != NULL && stroke_conversion->path_end != NULL
+                && stroke_conversion->path_points != stroke_conversion->path_end) {
                 /* Copy tangent data from first point to last_point. */
                 vg_lite_path_point_ptr first_point = stroke_conversion->path_points;
-                vg_lite_path_point_ptr last_point = stroke_conversion->path_end;
-                last_point->length = first_point->length;
-                last_point->tangentX = first_point->tangentX;
-                last_point->tangentY = first_point->tangentY;
+                vg_lite_path_point_ptr last_point  = stroke_conversion->path_end;
+                last_point->length                 = first_point->length;
+                last_point->tangentX               = first_point->tangentX;
+                last_point->tangentY               = first_point->tangentY;
             }
-            else if (stroke_conversion->path_points != NULL)
-            {
+            else if (stroke_conversion->path_points != NULL) {
                 /* Single point path. */
                 vg_lite_path_point_ptr point = stroke_conversion->path_points;
-                point->tangentX = 0.0f;
-                point->tangentY = 0.0f;
-                point->length = 0.0f;
+                point->tangentX              = 0.0f;
+                point->tangentY              = 0.0f;
+                point->length                = 0.0f;
             }
 
             px = ox = sx;
@@ -1936,14 +1884,14 @@ static vg_lite_error_t _flatten_path(
 
             if (stroke_conversion->cur_list != NULL) {
                 stroke_conversion->cur_list->closed = 1;
-                stroke_conversion->closed = 1;
+                stroke_conversion->closed           = 1;
             }
             break;
 
         case VLC_OP_MOVE_REL:
             is_relative = 1;
 
-        case VLC_OP_MOVE:        /* Indicate the beginning of a new sub-path. */
+        case VLC_OP_MOVE: /* Indicate the beginning of a new sub-path. */
             /* Skip to the data. */
             SKIPTODATA(data_pointer, data_type_size, size);
             VGSL_GETCOORDXY(x0, y0);
@@ -1989,23 +1937,20 @@ static vg_lite_error_t _flatten_path(
             VGSL_GETCOORDXY(x0, y0);
             VGSL_GETCOORDXY(x1, y1);
 
-            if ((ox == x0 && oy == y0) && (ox == x1 && oy == y1))
-            {
+            if ((ox == x0 && oy == y0) && (ox == x1 && oy == y1)) {
                 /* Degenerated Bezier curve.  Becomes a point. */
                 /* Discard zero-length segments. */
             }
-            else if ((ox == x0 && oy == y0) || (x0 == x1 && y0 == y1))
-            {
+            else if ((ox == x0 && oy == y0) || (x0 == x1 && y0 == y1)) {
                 /* Degenerated Bezier curve.  Becomes a line. */
                 /* Add a point to subpath. */
-                VG_LITE_ERROR_HANDLER(_add_point_to_point_list( stroke_conversion, x1, y1, vgcFLATTEN_NO));
+                VG_LITE_ERROR_HANDLER(_add_point_to_point_list(stroke_conversion, x1, y1, vgcFLATTEN_NO));
             }
-            else
-            {
+            else {
 #if gcFEATURE_VG_SIMPLYFIED_BEZIER
                 vg_lite_float_t curve[6] = { ox, oy, x0, y0, x1, y1 };
-#if (CHIPID != 0x265)
-                vg_lite_float_t subCurve[6] = { 0, 0, 0, 0, 0, 0};
+#if (CHIPID == 0x255 || CHIPID == 0x355 || CHIPID == 0x555)
+                vg_lite_float_t subCurve[6] = { 0, 0, 0, 0, 0, 0 };
                 VG_LITE_ERROR_HANDLER(_flatten_quad_bezier(stroke_conversion, curve, subCurve, 0));
 #else
                 VG_LITE_ERROR_HANDLER(_flatten_quad_bezier(stroke_conversion, curve, NULL, 0));
@@ -2031,16 +1976,14 @@ static vg_lite_error_t _flatten_path(
             VGSL_GETCOORDXY(x1, y1);
             VGSL_GETCOORDXY(x2, y2);
 
-            if ((ox == x0 && oy == y0) && (ox == x1 && oy == y1) && (ox == x2 && oy == y2))
-            {
+            if ((ox == x0 && oy == y0) && (ox == x1 && oy == y1) && (ox == x2 && oy == y2)) {
                 /* Degenerated Bezier curve.  Becomes a point. */
                 /* Discard zero-length segments. */
             }
-            else
-            {
+            else {
 #if gcFEATURE_VG_SIMPLYFIED_BEZIER
                 vg_lite_float_t curve[8] = { ox, oy, x0, y0, x1, y1, x2, y2 };
-#if (CHIPID != 0x265)
+#if (CHIPID == 0x255 || CHIPID == 0x355 || CHIPID == 0x555)
                 vg_lite_float_t subCurve[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };
                 VG_LITE_ERROR_HANDLER(_flatten_cubic_bezier(stroke_conversion, curve, subCurve, 0));
 #else
@@ -2063,19 +2006,17 @@ static vg_lite_error_t _flatten_path(
         prev_command = path_command;
     }
 
-    if ((prev_command != VLC_OP_END) && stroke_conversion->cur_list != NULL)
-    {
+    if ((prev_command != VLC_OP_END) && stroke_conversion->cur_list != NULL) {
         if (stroke_conversion->cur_list->path_end != NULL)
             stroke_conversion->cur_list->path_end->next = NULL;
         if (stroke_conversion->path_end != NULL)
             stroke_conversion->path_end->next = NULL;
-        if (stroke_conversion->point_count == 1 && stroke_conversion->path_points != NULL)
-        {
+        if (stroke_conversion->point_count == 1 && stroke_conversion->path_points != NULL) {
             /* Single point path. */
             vg_lite_path_point_ptr point = stroke_conversion->path_points;
-            point->tangentX = 0.0f;
-            point->tangentY = 0.0f;
-            point->length = 0.0f;
+            point->tangentX              = 0.0f;
+            point->tangentY              = 0.0f;
+            point->length                = 0.0f;
         }
     }
 
@@ -2083,14 +2024,10 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t
-_add_point_to_right_stroke_point_list_tail(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y
-    )
+static vg_lite_error_t _add_point_to_right_stroke_point_list_tail(vg_lite_stroke_t* stroke_conversion,
+                                                                  vg_lite_float_t X, vg_lite_float_t Y)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
     vg_lite_path_point_ptr point;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
@@ -2101,13 +2038,13 @@ _add_point_to_right_stroke_point_list_tail(
 
     memset(point, 0, sizeof(*point));
 
-    point->x = X;
-    point->y = Y;
-    point->curve_type = CURVE_LINE;
-    point->prev = stroke_conversion->right_point;
-    point->next = NULL;
+    point->x                             = X;
+    point->y                             = Y;
+    point->curve_type                    = CURVE_LINE;
+    point->prev                          = stroke_conversion->right_point;
+    point->next                          = NULL;
     stroke_conversion->right_point->next = point;
-    stroke_conversion->right_point = point;
+    stroke_conversion->right_point       = point;
     stroke_conversion->stroke_count++;
 
     stroke_conversion->last_stroke->point_count++;
@@ -2115,14 +2052,10 @@ _add_point_to_right_stroke_point_list_tail(
     return error;
 }
 
-static vg_lite_error_t
-_add_point_to_left_point_list_head(
-    vg_lite_stroke_t *  stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y
-    )
+static vg_lite_error_t _add_point_to_left_point_list_head(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X,
+                                                          vg_lite_float_t Y)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
     vg_lite_path_point_ptr point;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
@@ -2133,13 +2066,13 @@ _add_point_to_left_point_list_head(
 
     memset(point, 0, sizeof(*point));
 
-    point->x = X;
-    point->y = Y;
-    point->curve_type = CURVE_LINE;
-    point->next = stroke_conversion->left_point;
-    point->prev = NULL;
+    point->x                            = X;
+    point->y                            = Y;
+    point->curve_type                   = CURVE_LINE;
+    point->next                         = stroke_conversion->left_point;
+    point->prev                         = NULL;
     stroke_conversion->left_point->prev = point;
-    stroke_conversion->left_point = point;
+    stroke_conversion->left_point       = point;
     stroke_conversion->stroke_count++;
 
     stroke_conversion->last_stroke->point_count++;
@@ -2147,10 +2080,7 @@ _add_point_to_left_point_list_head(
     return error;
 }
 
-static vg_lite_error_t _add_stroke_sub_path(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_sub_path_ptr *sub_path
-    )
+static vg_lite_error_t _add_stroke_sub_path(vg_lite_stroke_t* stroke_conversion, vg_lite_sub_path_ptr* sub_path)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
@@ -2162,36 +2092,30 @@ static vg_lite_error_t _add_stroke_sub_path(
 
     memset(*sub_path, 0, sizeof(**sub_path));
 
-    if (stroke_conversion->last_stroke != NULL)
-    {
+    if (stroke_conversion->last_stroke != NULL) {
         stroke_conversion->last_stroke->next = *sub_path;
-        stroke_conversion->last_stroke = *sub_path;
+        stroke_conversion->last_stroke       = *sub_path;
     }
-    else
-    {
+    else {
         stroke_conversion->last_stroke = stroke_conversion->stroke_paths = *sub_path;
     }
 
     return error;
 }
 
-static vg_lite_error_t
-_add_zero_length_stroke_sub_path(
-    vg_lite_stroke_t *  stroke_conversion,
-    vg_lite_sub_path_ptr *stroke_subpath
-    )
+static vg_lite_error_t _add_zero_length_stroke_sub_path(vg_lite_stroke_t*     stroke_conversion,
+                                                        vg_lite_sub_path_ptr* stroke_subpath)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_path_point_ptr new_point,Point;
-    vg_lite_sub_path_ptr stroke_sub_path;
-    vg_lite_float_t half_width;
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_path_point_ptr new_point, Point;
+    vg_lite_sub_path_ptr   stroke_sub_path;
+    vg_lite_float_t        half_width;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     half_width = stroke_conversion->half_width;
-    Point = stroke_conversion->path_points;
-    if (stroke_conversion->cap_style == VG_LITE_CAP_BUTT)
-    {
+    Point      = stroke_conversion->path_points;
+    if (stroke_conversion->cap_style == VG_LITE_CAP_BUTT) {
         /* No need to draw zero-length subPath for gcvCAP_BUTT. */
         error = VG_LITE_SUCCESS;
         goto ErrorHandler;
@@ -2199,19 +2123,16 @@ _add_zero_length_stroke_sub_path(
 
     VG_LITE_ERROR_HANDLER(_add_stroke_sub_path(stroke_conversion, &stroke_sub_path));
 
-    if (stroke_conversion->cap_style == VG_LITE_CAP_SQUARE)
-    {
+    if (stroke_conversion->cap_style == VG_LITE_CAP_SQUARE) {
         /* Draw a square along the point's direction. */
         vg_lite_float_t dx, dy;
 
-        if (Point->tangentX == 0.0f || Point->tangentY == 0.0f)
-        {
+        if (Point->tangentX == 0.0f || Point->tangentY == 0.0f) {
             dx = half_width;
             dy = 0.0f;
         }
-        else
-        {
-            dx =  Point->tangentY * half_width;
+        else {
+            dx = Point->tangentY * half_width;
             dy = -Point->tangentX * half_width;
         }
 
@@ -2220,53 +2141,52 @@ _add_zero_length_stroke_sub_path(
             return VG_LITE_OUT_OF_RESOURCES;
         memset(new_point, 0, sizeof(*new_point));
 
-        new_point->x = Point->x + dx + dy;
-        new_point->y = Point->y - dx + dy;
-        new_point->curve_type = CURVE_LINE;
+        new_point->x                = Point->x + dx + dy;
+        new_point->y                = Point->y - dx + dy;
+        new_point->curve_type       = CURVE_LINE;
         stroke_sub_path->point_list = stroke_conversion->right_point = new_point;
-        stroke_sub_path->point_count = 1;
+        stroke_sub_path->point_count                                 = 1;
 
-        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-            Point->x + dx - dy, Point->y + dx + dy));
+        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, Point->x + dx - dy,
+                                                                         Point->y + dx + dy));
 
-        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-            Point->x - dx - dy, Point->y + dx - dy));
+        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, Point->x - dx - dy,
+                                                                         Point->y + dx - dy));
 
-        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-            Point->x - dx + dy, Point->y - dx - dy));
+        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, Point->x - dx + dy,
+                                                                         Point->y - dx - dy));
     }
-    else
-    {
+    else {
         /* Draw a circle. */
         new_point = (vg_lite_path_point_ptr)vg_lite_os_malloc(sizeof(*new_point));
         if (!new_point)
             return VG_LITE_OUT_OF_RESOURCES;
         memset(new_point, 0, sizeof(*new_point));
 
-        new_point->x = Point->x + half_width;
-        new_point->y = Point->y;
-        new_point->curve_type = CURVE_LINE;
+        new_point->x                = Point->x + half_width;
+        new_point->y                = Point->y;
+        new_point->curve_type       = CURVE_LINE;
         stroke_sub_path->point_list = stroke_conversion->right_point = new_point;
-        stroke_sub_path->point_count = 1;
+        stroke_sub_path->point_count                                 = 1;
 
         /* Add upper half circle. */
-        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-            Point->x - half_width, Point->y));
+        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, Point->x - half_width,
+                                                                         Point->y));
 
         stroke_conversion->right_point->curve_type = CURVE_ARC_SCCW_HALF;
-        stroke_conversion->right_point->tangentX = Point->x;
-        stroke_conversion->right_point->tangentY = Point->y;
+        stroke_conversion->right_point->tangentX   = Point->x;
+        stroke_conversion->right_point->tangentY   = Point->y;
 
         /* Add lower half circle. */
-        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-            Point->x + half_width, Point->y));
+        VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, Point->x + half_width,
+                                                                         Point->y));
 
         stroke_conversion->right_point->curve_type = CURVE_ARC_SCCW_HALF;
-        stroke_conversion->right_point->tangentX = Point->x;
-        stroke_conversion->right_point->tangentY = Point->y;
+        stroke_conversion->right_point->tangentX   = Point->x;
+        stroke_conversion->right_point->tangentY   = Point->y;
     }
 
-    stroke_sub_path->end_point = stroke_conversion->right_point;
+    stroke_sub_path->end_point       = stroke_conversion->right_point;
     stroke_sub_path->end_point->next = NULL;
 
 ErrorHandler:
@@ -2274,13 +2194,11 @@ ErrorHandler:
 }
 
 /* Special asin(x) for quick calculation when -sqrt(0.5) <= x <= sqrt(0.5). */
-static vg_lite_float_t _Asin(
-    vg_lite_float_t X
-    )
+static vg_lite_float_t _Asin(vg_lite_float_t X)
 {
-    vg_lite_float_t x = X;
+    vg_lite_float_t x  = X;
     vg_lite_float_t x2 = X * X;
-    vg_lite_float_t s = X;
+    vg_lite_float_t s  = X;
 
     x *= x2;
     s += x * 0.1660510562575219f;
@@ -2295,13 +2213,11 @@ static vg_lite_float_t _Asin(
 }
 
 /* Special cos(x) for quick calculation when -PI <= x <= PI. */
-static vg_lite_float_t _Cos(
-    vg_lite_float_t X
-    )
+static vg_lite_float_t _Cos(vg_lite_float_t X)
 {
     vg_lite_float_t x2 = X * X;
-    vg_lite_float_t x = x2;
-    vg_lite_float_t s = 1.0f;
+    vg_lite_float_t x  = x2;
+    vg_lite_float_t s  = 1.0f;
 
     s -= x * 0.49985163079668843f;
     x *= x2;
@@ -2315,13 +2231,11 @@ static vg_lite_float_t _Cos(
 }
 
 /* Special sin(x) for quick calculation when -PI <= x <= PI. */
-static vg_lite_float_t _Sine(
-    vg_lite_float_t X
-    )
+static vg_lite_float_t _Sine(vg_lite_float_t X)
 {
-    vg_lite_float_t x = X;
+    vg_lite_float_t x  = X;
     vg_lite_float_t x2 = X * X;
-    vg_lite_float_t s = X;
+    vg_lite_float_t s  = X;
 
     x *= x2;
     s -= x * 0.16664527099620879f;
@@ -2335,55 +2249,41 @@ static vg_lite_float_t _Sine(
     return s;
 }
 
-static vg_lite_float_t
-_Angle(
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_float_t Length
-    )
+static vg_lite_float_t _Angle(vg_lite_float_t X, vg_lite_float_t Y, vg_lite_float_t Length)
 {
     vg_lite_float_t angle;
     vg_lite_float_t ux = (X >= 0.0f ? X : -X);
     vg_lite_float_t uy = (Y >= 0.0f ? Y : -Y);
 
-    if (ux > uy)
-    {
+    if (ux > uy) {
         angle = ((uy > 0.0f && ux < Length) ? _Asin(uy / Length) : 0.0f);
     }
-    else
-    {
+    else {
         angle = ((ux > 0.0f && uy < Length) ? (FLOAT_PI_HALF - _Asin(ux / Length)) : FLOAT_PI_HALF);
     }
 
-    if (X < 0.0f) angle = FLOAT_PI - angle;
-    if (Y < 0.0f) angle = -angle;
+    if (X < 0.0f)
+        angle = FLOAT_PI - angle;
+    if (Y < 0.0f)
+        angle = -angle;
 
     return angle;
 }
 
 /* The arc is always counter clockwise and less than half circle (small). */
-static vg_lite_error_t
-_convert_circle_arc(
-    vg_lite_stroke_t *stroke_conversion,
-    vg_lite_float_t Radius,
-    vg_lite_float_t CenterX,
-    vg_lite_float_t CenterY,
-    vg_lite_float_t StartX,
-    vg_lite_float_t StartY,
-    vg_lite_float_t EndX,
-    vg_lite_float_t EndY,
-    vg_lite_uint8_t Half_circle,
-    vg_lite_path_point_ptr *point_list
-    )
+static vg_lite_error_t _convert_circle_arc(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t Radius,
+                                           vg_lite_float_t CenterX, vg_lite_float_t CenterY, vg_lite_float_t StartX,
+                                           vg_lite_float_t StartY, vg_lite_float_t EndX, vg_lite_float_t EndY,
+                                           vg_lite_uint8_t Half_circle, vg_lite_path_point_ptr* point_list)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
     /*gceVGCMD segmentCommand;*/
-    vg_lite_float_t theta1, theta_span;
+    vg_lite_float_t  theta1, theta_span;
     vg_lite_uint32_t segs;
-    vg_lite_float_t theta, theta_half, theta2;
-    vg_lite_float_t cos_theta_half;
-    vg_lite_float_t control_ratio;
-    vg_lite_float_t controlX, controlY, anchorX, anchorY;
+    vg_lite_float_t  theta, theta_half, theta2;
+    vg_lite_float_t  cos_theta_half;
+    vg_lite_float_t  control_ratio;
+    vg_lite_float_t  controlX, controlY, anchorX, anchorY;
     /*gctFLOAT lastX, lastY;*/
     vg_lite_path_point_ptr point, start_point, last_point;
 
@@ -2391,39 +2291,39 @@ _convert_circle_arc(
 
     /* Converting. */
     theta1 = _Angle(StartX - CenterX, StartY - CenterY, Radius);
-    if (Half_circle)
-    {
-        theta_span = FLOAT_PI;
-        segs = 4;
-        theta = FLOAT_PI_QUARTER;
-        theta_half = FLOAT_PI_EIGHTH;
+    if (Half_circle) {
+        theta_span     = FLOAT_PI;
+        segs           = 4;
+        theta          = FLOAT_PI_QUARTER;
+        theta_half     = FLOAT_PI_EIGHTH;
         cos_theta_half = FLOAT_COS_PI_EIGHTH;
     }
-    else
-    {
+    else {
         theta_span = _Angle(EndX - CenterX, EndY - CenterY, Radius) - theta1;
-        if (theta_span == 0.0f)
-        {
+        if (theta_span == 0.0f) {
             /* Handle specail case for huge scaling. */
             *point_list = NULL;
-            error = VG_LITE_SUCCESS;
+            error       = VG_LITE_SUCCESS;
             return error;
         }
 
-        if ((theta_span < 0))
-        {
+        if ((theta_span < 0)) {
             theta_span += FLOAT_PI_TWO;
         }
 
         /* Calculate the number of quadratic Bezier curves. */
         /* Assumption: most of angles are small angles. */
-        if      (theta_span <= FLOAT_PI_QUARTER)         segs = 1;
-        else if (theta_span <= FLOAT_PI_HALF)            segs = 2;
-        else if (theta_span <= FLOAT_PI_THREE_QUARTER)   segs = 3;
-        else                                            segs = 4;
+        if (theta_span <= FLOAT_PI_QUARTER)
+            segs = 1;
+        else if (theta_span <= FLOAT_PI_HALF)
+            segs = 2;
+        else if (theta_span <= FLOAT_PI_THREE_QUARTER)
+            segs = 3;
+        else
+            segs = 4;
 
-        theta = theta_span / segs;
-        theta_half = theta / 2.0f;
+        theta          = theta_span / segs;
+        theta_half     = theta / 2.0f;
         cos_theta_half = _Cos(theta_half);
     }
 
@@ -2432,23 +2332,23 @@ _convert_circle_arc(
 
     /* Generate quadratic Bezier curves. */
     start_point = last_point = NULL;
-    control_ratio = Radius / cos_theta_half;
-    while (segs-- > 0)
-    {
+    control_ratio            = Radius / cos_theta_half;
+    while (segs-- > 0) {
         theta1 += theta;
 
         theta2 = theta1 - theta_half;
-        if (theta2 > FLOAT_PI) theta2 -= FLOAT_PI_TWO;
-        controlX = CenterX + _Cos(theta2)  * control_ratio;
+        if (theta2 > FLOAT_PI)
+            theta2 -= FLOAT_PI_TWO;
+        controlX = CenterX + _Cos(theta2) * control_ratio;
         controlY = CenterY + _Sine(theta2) * control_ratio;
 
         theta2 = theta1;
-        if (theta2 > FLOAT_PI) theta2 -= FLOAT_PI_TWO;
-        anchorX = CenterX + _Cos(theta2)  * Radius;
+        if (theta2 > FLOAT_PI)
+            theta2 -= FLOAT_PI_TWO;
+        anchorX = CenterX + _Cos(theta2) * Radius;
         anchorY = CenterY + _Sine(theta2) * Radius;
 
-        if (segs == 0)
-        {
+        if (segs == 0) {
             /* Use end point directly to avoid accumulated errors. */
             anchorX = EndX;
             anchorY = EndY;
@@ -2461,16 +2361,14 @@ _convert_circle_arc(
 
         memset(point, 0, sizeof(*point));
 
-        point->x = controlX;
-        point->y = controlY;
+        point->x          = controlX;
+        point->y          = controlY;
         point->curve_type = CURVE_QUAD_CONTROL;
-        if (last_point)
-        {
+        if (last_point) {
             last_point->next = point;
-            last_point = point;
+            last_point       = point;
         }
-        else
-        {
+        else {
             start_point = last_point = point;
         }
 
@@ -2483,15 +2381,15 @@ _convert_circle_arc(
 
         memset(point, 0, sizeof(*point));
 
-        point->x = anchorX;
-        point->y = anchorY;
+        point->x          = anchorX;
+        point->y          = anchorY;
         point->curve_type = CURVE_QUAD_ANCHOR;
-        last_point->next = point;
-        last_point = point;
+        last_point->next  = point;
+        last_point        = point;
     }
 
     last_point->next = NULL;
-    *point_list = start_point;
+    *point_list      = start_point;
 
     return error;
 
@@ -2504,20 +2402,13 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t
-_start_new_stroke_sub_path(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_float_t Dx,
-    vg_lite_float_t Dy,
-    vg_lite_uint8_t add_end_cap,
-    vg_lite_sub_path_ptr *stroke_subpath
-    )
+static vg_lite_error_t _start_new_stroke_sub_path(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X,
+                                                  vg_lite_float_t Y, vg_lite_float_t Dx, vg_lite_float_t Dy,
+                                                  vg_lite_uint8_t add_end_cap, vg_lite_sub_path_ptr* stroke_subpath)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-    vg_lite_sub_path_ptr stroke_sub_path;
+    vg_lite_sub_path_ptr   stroke_sub_path;
     vg_lite_path_point_ptr new_point;
 
     VG_LITE_CHECK_NULL_POINTER2(stroke_conversion, stroke_subpath);
@@ -2529,10 +2420,10 @@ _start_new_stroke_sub_path(
         return VG_LITE_OUT_OF_RESOURCES;
 
     memset(new_point, 0, sizeof(*new_point));
-    new_point->x = X + Dx;
-    new_point->y = Y + Dy;
-    new_point->prev = NULL;
-    new_point->curve_type = CURVE_LINE;
+    new_point->x                     = X + Dx;
+    new_point->y                     = Y + Dy;
+    new_point->prev                  = NULL;
+    new_point->curve_type            = CURVE_LINE;
     stroke_conversion->stroke_points = stroke_conversion->right_point = new_point;
 
     stroke_sub_path->point_list = stroke_conversion->right_point = new_point;
@@ -2542,22 +2433,20 @@ _start_new_stroke_sub_path(
         return VG_LITE_OUT_OF_RESOURCES;
 
     memset(new_point, 0, sizeof(*new_point));
-    new_point->x = X - Dx;
-    new_point->y = Y - Dy;
-    new_point->curve_type = CURVE_LINE;
-    new_point->next = NULL;
+    new_point->x                  = X - Dx;
+    new_point->y                  = Y - Dy;
+    new_point->curve_type         = CURVE_LINE;
+    new_point->next               = NULL;
     stroke_conversion->stroke_end = stroke_conversion->left_point = new_point;
 
     stroke_conversion->stroke_count = 2;
 
     stroke_sub_path->end_point = stroke_conversion->left_point = new_point;
-    stroke_sub_path->point_count = 2;
+    stroke_sub_path->point_count                               = 2;
 
-    if (add_end_cap)
-    {
+    if (add_end_cap) {
         /* Add end cap if the subPath is not closed. */
-        switch (stroke_conversion->cap_style)
-        {
+        switch (stroke_conversion->cap_style) {
         case VG_LITE_CAP_BUTT:
             /* No adjustment needed. */
             break;
@@ -2565,10 +2454,11 @@ _start_new_stroke_sub_path(
             /* Add curve. */
             /* Add the starting point again as arc. */
             VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                stroke_sub_path->point_list->x, stroke_sub_path->point_list->y));
+                                                                             stroke_sub_path->point_list->x,
+                                                                             stroke_sub_path->point_list->y));
             stroke_conversion->right_point->curve_type = CURVE_ARC_SCCW_HALF;
-            stroke_conversion->right_point->tangentX = X;
-            stroke_conversion->right_point->tangentY = Y;
+            stroke_conversion->right_point->tangentX   = X;
+            stroke_conversion->right_point->tangentY   = Y;
             /* Change the starting point to end point. */
             stroke_sub_path->point_list->x = stroke_sub_path->end_point->x;
             stroke_sub_path->point_list->y = stroke_sub_path->end_point->y;
@@ -2588,155 +2478,129 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_void
-_adjust_joint_point(
-    vg_lite_path_point_ptr Point,
-    vg_lite_path_point_ptr join_point,
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_float_t Ratio
-    )
+static vg_lite_void _adjust_joint_point(vg_lite_path_point_ptr Point, vg_lite_path_point_ptr join_point,
+                                        vg_lite_float_t X, vg_lite_float_t Y, vg_lite_float_t Ratio)
 {
     vg_lite_float_t mx = (join_point->x + X) / 2.0f;
     vg_lite_float_t my = (join_point->y + Y) / 2.0f;
     vg_lite_float_t dx = mx - Point->x;
     vg_lite_float_t dy = my - Point->y;
 
-    dx = dx * Ratio;
-    dy = dy * Ratio;
+    dx            = dx * Ratio;
+    dy            = dy * Ratio;
     join_point->x = Point->x + dx;
     join_point->y = Point->y + dy;
 }
 
-static vg_lite_uint8_t
-_is_angle_span_acute(
-    vg_lite_float_t Ux,
-    vg_lite_float_t Uy,
-    vg_lite_float_t Vx,
-    vg_lite_float_t Vy
-    )
+static vg_lite_uint8_t _is_angle_span_acute(vg_lite_float_t Ux, vg_lite_float_t Uy, vg_lite_float_t Vx,
+                                            vg_lite_float_t Vy)
 {
     return ((Ux * Vx + Uy * Vy) > 0.0f ? 1 : 0);
 }
 
-static vg_lite_error_t
-_draw_swing_pie_area(
-    vg_lite_stroke_t *stroke_conversion,
-    vg_lite_path_point_ptr center_point,
-    vg_lite_uint8_t end_at_prev_point
-    )
+static vg_lite_error_t _draw_swing_pie_area(vg_lite_stroke_t* stroke_conversion, vg_lite_path_point_ptr center_point,
+                                            vg_lite_uint8_t end_at_prev_point)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
-    if (stroke_conversion->swing_ccw)
-    {
+    if (stroke_conversion->swing_ccw) {
         vg_lite_path_point_ptr start_point = stroke_conversion->swing_stroke;
         vg_lite_path_point_ptr end_point = NULL, real_end_point = NULL;
         vg_lite_path_point_ptr point, prev_point;
 
         {
-            if (end_at_prev_point)
-            {
+            if (end_at_prev_point) {
                 /* Detach the end point from leftStrokePoint. */
                 /* The end point will be added back later. */
-                real_end_point = stroke_conversion->left_point;
-                stroke_conversion->left_point = real_end_point->next;
+                real_end_point                      = stroke_conversion->left_point;
+                stroke_conversion->left_point       = real_end_point->next;
                 stroke_conversion->left_point->prev = NULL;
             }
 
-            VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion,
-                center_point->x, center_point->y));
+            VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, center_point->x,
+                                                                     center_point->y));
             end_point = stroke_conversion->left_point;
 
             /* Reverse the point list from startPoint to endPoint. */
-            for (point = start_point; point; point = prev_point)
-            {
-                prev_point = point->prev;
+            for (point = start_point; point; point = prev_point) {
+                prev_point  = point->prev;
                 point->prev = point->next;
                 point->next = prev_point;
             }
 
-            if (end_point != NULL && start_point->prev != NULL)
-            {
-                end_point->next = start_point->prev;
-                start_point->prev->prev = end_point;
-                start_point->prev = NULL;
+            if (end_point != NULL && start_point->prev != NULL) {
+                end_point->next               = start_point->prev;
+                start_point->prev->prev       = end_point;
+                start_point->prev             = NULL;
                 stroke_conversion->left_point = start_point;
 
+                VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, center_point->x,
+                                                                         center_point->y));
                 VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion,
-                    center_point->x, center_point->y));
-                VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion,
-                    stroke_conversion->swing_start->x,
-                    stroke_conversion->swing_start->y));
+                                                                         stroke_conversion->swing_start->x,
+                                                                         stroke_conversion->swing_start->y));
                 if (end_point->prev != NULL) {
-                    VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion,
-                        end_point->prev->x, end_point->prev->y));
+                    VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, end_point->prev->x,
+                                                                             end_point->prev->y));
                 }
             }
-            else
-            {
-                start_point->prev = NULL;
+            else {
+                start_point->prev             = NULL;
                 stroke_conversion->left_point = start_point;
             }
 
-            if (end_at_prev_point)
-            {
-                if (real_end_point)
-                {
+            if (end_at_prev_point) {
+                if (real_end_point) {
                     real_end_point->next = stroke_conversion->left_point;
                 }
                 stroke_conversion->left_point->prev = real_end_point;
-                stroke_conversion->left_point = real_end_point;
+                stroke_conversion->left_point       = real_end_point;
             }
         }
     }
-    else
-    {
+    else {
         vg_lite_path_point_ptr start_point = stroke_conversion->swing_stroke;
         vg_lite_path_point_ptr end_point = NULL, real_end_point = NULL;
         vg_lite_path_point_ptr point, next_point;
 
         {
-            if (end_at_prev_point)
-            {
+            if (end_at_prev_point) {
                 /* Detach the end point from leftStrokePoint. */
                 /* The end point will be added back later. */
-                real_end_point = stroke_conversion->right_point;
-                stroke_conversion->right_point = real_end_point->prev;
+                real_end_point                       = stroke_conversion->right_point;
+                stroke_conversion->right_point       = real_end_point->prev;
                 stroke_conversion->right_point->next = NULL;
             }
 
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                center_point->x, center_point->y));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, center_point->x,
+                                                                             center_point->y));
             end_point = stroke_conversion->right_point;
 
             /* Reverse the point list from startPoint to endPoint. */
-            for (point = start_point; point; point = next_point)
-            {
-                next_point = point->next;
+            for (point = start_point; point; point = next_point) {
+                next_point  = point->next;
                 point->next = point->prev;
                 point->prev = next_point;
             }
-            end_point->prev = start_point->next;
-            start_point->next->next = end_point;
-            start_point->next = NULL;
+            end_point->prev                = start_point->next;
+            start_point->next->next        = end_point;
+            start_point->next              = NULL;
             stroke_conversion->right_point = start_point;
 
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, center_point->x,
+                                                                             center_point->y));
             VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                center_point->x, center_point->y));
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                stroke_conversion->swing_start->x,
-                stroke_conversion->swing_start->y));
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                end_point->next->x, end_point->next->y));
+                                                                             stroke_conversion->swing_start->x,
+                                                                             stroke_conversion->swing_start->y));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, end_point->next->x,
+                                                                             end_point->next->y));
 
-            if (end_at_prev_point)
-            {
-                real_end_point->prev = stroke_conversion->right_point;
+            if (end_at_prev_point) {
+                real_end_point->prev                 = stroke_conversion->right_point;
                 stroke_conversion->right_point->next = real_end_point;
-                stroke_conversion->right_point = real_end_point;
+                stroke_conversion->right_point       = real_end_point;
             }
         }
     }
@@ -2747,78 +2611,60 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t
-_process_line_joint(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_path_point_ptr Point,
-    vg_lite_float_t Length,
-    vg_lite_float_t prev_length,
-    vg_lite_uint32_t Swing_handling,
-    vg_lite_float_t X1,
-    vg_lite_float_t Y1,
-    vg_lite_float_t X2,
-    vg_lite_float_t Y2
-    )
+static vg_lite_error_t _process_line_joint(vg_lite_stroke_t* stroke_conversion, vg_lite_path_point_ptr Point,
+                                           vg_lite_float_t Length, vg_lite_float_t prev_length,
+                                           vg_lite_uint32_t Swing_handling, vg_lite_float_t X1, vg_lite_float_t Y1,
+                                           vg_lite_float_t X2, vg_lite_float_t Y2)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_error_t      error = VG_LITE_SUCCESS;
     vg_lite_join_style_t join_style;
-    vg_lite_float_t half_width;
-    vg_lite_float_t ratio;
-    vg_lite_float_t min_length_square;
-    vg_lite_float_t cos_theta;
-    vg_lite_uint8_t counter_clockwise;
-    vg_lite_uint8_t fat_line;
-    vg_lite_uint32_t swing_handling = SWING_NO;
-    vg_lite_uint8_t handle_short_line = 0;
+    vg_lite_float_t      half_width;
+    vg_lite_float_t      ratio;
+    vg_lite_float_t      min_length_square;
+    vg_lite_float_t      cos_theta;
+    vg_lite_uint8_t      counter_clockwise;
+    vg_lite_uint8_t      fat_line;
+    vg_lite_uint32_t     swing_handling    = SWING_NO;
+    vg_lite_uint8_t      handle_short_line = 0;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     join_style = stroke_conversion->join_style;
     half_width = stroke_conversion->half_width;
-    fat_line = stroke_conversion->fattened;
-    if (stroke_conversion->swing_length < half_width)
-    {
-        if (stroke_conversion->need_swing)
-        {
+    fat_line   = stroke_conversion->fattened;
+    if (stroke_conversion->swing_length < half_width) {
+        if (stroke_conversion->need_swing) {
             swing_handling = SWING_OUT;
         }
-        else
-        {
+        else {
             handle_short_line = 1;
         }
     }
-    else if (stroke_conversion->stroke_length - stroke_conversion->swing_length < half_width)
-    {
-        if (stroke_conversion->need_swing)
-        {
+    else if (stroke_conversion->stroke_length - stroke_conversion->swing_length < half_width) {
+        if (stroke_conversion->need_swing) {
             swing_handling = SWING_IN;
         }
-        else
-        {
+        else {
             handle_short_line = 1;
         }
     }
 
-    if (swing_handling != Swing_handling)
-    {
+    if (swing_handling != Swing_handling) {
         error = VG_LITE_INVALID_ARGUMENT;
         goto ErrorHandler;
     }
 
     /* For flattened curves/arcs, the join style is always round. */
-    if ((Point->flatten_flag != vgcFLATTEN_NO) && fat_line)
-    {
+    if ((Point->flatten_flag != vgcFLATTEN_NO) && fat_line) {
         join_style = VG_LITE_JOIN_ROUND;
     }
 
     /* First, determine the turn is clockwise or counter-clockwise. */
     cos_theta = Point->prev->tangentX * Point->tangentX + Point->prev->tangentY * Point->tangentY;
 
-    if (cos_theta > FLOAT_ANGLE_EPSILON_COS)
-    {
+    if (cos_theta > FLOAT_ANGLE_EPSILON_COS) {
         /* Straight line or semi-straight line--no need to handle join. */
-        if (stroke_conversion->swing_handling !=SWING_NO)
-        {
+        if (stroke_conversion->swing_handling != SWING_NO) {
             /* Begin to swing to the opposite direction. */
             /* Draw the swing area (pie area). */
             VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, Point->prev, 1));
@@ -2827,55 +2673,45 @@ _process_line_joint(
         /* Add the new stroke points. */
         VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, X1, Y1));
         VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, X2, Y2));
-        if (stroke_conversion->swing_handling != SWING_NO)
-        {
+        if (stroke_conversion->swing_handling != SWING_NO) {
             stroke_conversion->swing_count++;
         }
 
         goto endCheck;
     }
-    else if (cos_theta < -FLOAT_ANGLE_EPSILON_COS)
-    {
+    else if (cos_theta < -FLOAT_ANGLE_EPSILON_COS) {
         /* Almost 180 degree turn. */
         counter_clockwise = 1;
-        ratio = FLOAT_MAX;
+        ratio             = FLOAT_MAX;
         min_length_square = FLOAT_MAX;
     }
-    else
-    {
+    else {
         vg_lite_float_t angleSign = Point->prev->tangentX * Point->tangentY - Point->prev->tangentY * Point->tangentX;
-        counter_clockwise = (angleSign >= 0.0f ? 1 : 0);
-        ratio = 2.0f / (1.0f + cos_theta);
-        min_length_square = half_width * half_width * (1.0f - cos_theta) / (1.0f + cos_theta) + 0.02f;
+        counter_clockwise         = (angleSign >= 0.0f ? 1 : 0);
+        ratio                     = 2.0f / (1.0f + cos_theta);
+        min_length_square         = half_width * half_width * (1.0f - cos_theta) / (1.0f + cos_theta) + 0.02f;
     }
 
-    if (stroke_conversion->swing_handling != SWING_NO)
-    {
-        if (counter_clockwise != stroke_conversion->swing_ccw)
-        {
+    if (stroke_conversion->swing_handling != SWING_NO) {
+        if (counter_clockwise != stroke_conversion->swing_ccw) {
             /* Swing to the opposite direction. */
             /* Draw the swing area (pie area). */
             VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, Point->prev, 1));
         }
     }
 
-    if (counter_clockwise)
-    {
-        if (stroke_conversion->swing_handling != SWING_NO)
-        {
-            vg_lite_path_point_ptr prev_point = stroke_conversion->left_point->next;   /* Skip the line segment movement. */
+    if (counter_clockwise) {
+        if (stroke_conversion->swing_handling != SWING_NO) {
+            vg_lite_path_point_ptr prev_point =
+                stroke_conversion->left_point->next; /* Skip the line segment movement. */
             vg_lite_float_t deltaX = X2 - prev_point->x;
             vg_lite_float_t deltaY = Y2 - prev_point->y;
-            if (_is_angle_span_acute(stroke_conversion->swing_deltax,
-                stroke_conversion->swing_deltay,
-                deltaX, deltaY))
-            {
+            if (_is_angle_span_acute(stroke_conversion->swing_deltax, stroke_conversion->swing_deltay, deltaX, deltaY)) {
                 /* Continue swinging. */
                 stroke_conversion->swing_deltax = deltaX;
                 stroke_conversion->swing_deltay = deltaY;
             }
-            else
-            {
+            else {
                 /* Swing to the max. */
                 /* Draw the swing area (pie area). */
                 VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, Point->prev, 1));
@@ -2883,39 +2719,32 @@ _process_line_joint(
         }
 
         /* Check if the miter length is too long for inner intersection. */
-        if (stroke_conversion->swing_handling == SWING_NO
-            && ! handle_short_line
-            && min_length_square <= Length * Length
-            && min_length_square <= prev_length * prev_length)
-        {
+        if (stroke_conversion->swing_handling == SWING_NO && !handle_short_line && min_length_square <= Length * Length
+            && min_length_square <= prev_length * prev_length) {
             /* Adjust leftStrokePoint to the intersection point. */
             _adjust_joint_point(Point, stroke_conversion->left_point, X2, Y2, ratio);
         }
-        else if (stroke_conversion->swing_handling == SWING_NO && Point->flatten_flag == vgcFLATTEN_NO)
-        {
+        else if (stroke_conversion->swing_handling == SWING_NO && Point->flatten_flag == vgcFLATTEN_NO) {
             /* Add the point to avoid incorrect sharp angle. */
             VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, Point->x, Point->y));
             /* Add the point to form a loop to avoid out-of-bound problem. */
             VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, X2, Y2));
         }
-        else if (stroke_conversion->swing_handling == SWING_NO && (! fat_line || Swing_handling == SWING_NO))
-        {
+        else if (stroke_conversion->swing_handling == SWING_NO && (!fat_line || Swing_handling == SWING_NO)) {
             /* Flattened line segments should not have sharp angle. */
             /* Add the point to form a loop to avoid out-of-bound problem. */
             VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, X2, Y2));
         }
-        else
-        {
-            if (stroke_conversion->swing_handling == SWING_NO)
-            {
+        else {
+            if (stroke_conversion->swing_handling == SWING_NO) {
                 vg_lite_path_point_ptr prev_point = stroke_conversion->left_point;
 
                 /* Start swing handling. */
                 stroke_conversion->swing_handling = Swing_handling;
-                stroke_conversion->swing_ccw = 1;
-                stroke_conversion->swing_start = Point;
-                stroke_conversion->swing_centlen = 0.0f;
-                stroke_conversion->swing_count= 0;
+                stroke_conversion->swing_ccw      = 1;
+                stroke_conversion->swing_start    = Point;
+                stroke_conversion->swing_centlen  = 0.0f;
+                stroke_conversion->swing_count    = 0;
 
                 /* Save stroking path delta. */
                 stroke_conversion->swing_deltax = X2 - prev_point->x;
@@ -2926,7 +2755,8 @@ _process_line_joint(
                 VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, Point->x, Point->y));
 
                 /* Add extra start stroke point for swing out pie area. */
-                VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, prev_point->x, prev_point->y));
+                VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, prev_point->x,
+                                                                         prev_point->y));
 
                 stroke_conversion->swing_stroke = stroke_conversion->left_point;
             }
@@ -2936,32 +2766,28 @@ _process_line_joint(
             /* Then, left side is in reversed order, so the direction is CCW. */
             VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, X2, Y2));
             stroke_conversion->left_point->curve_type = CURVE_ARC_SCCW;
-            stroke_conversion->left_point->tangentX = Point->x;
-            stroke_conversion->left_point->tangentY = Point->y;
+            stroke_conversion->left_point->tangentX   = Point->x;
+            stroke_conversion->left_point->tangentY   = Point->y;
 
             stroke_conversion->swing_count++;
         }
 
-        switch (join_style)
-        {
+        switch (join_style) {
         case VG_LITE_JOIN_ROUND:
-            if (cos_theta > FLOAT_MIN_ARC_ANGLE_COS)
-            {
+            if (cos_theta > FLOAT_MIN_ARC_ANGLE_COS) {
                 /* Add a point. */
                 VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, X1, Y1));
             }
-            else
-            {
+            else {
                 /* Add curve. */
                 VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, X1, Y1));
                 stroke_conversion->right_point->curve_type = CURVE_ARC_SCCW;
-                stroke_conversion->right_point->tangentX = Point->x;
-                stroke_conversion->right_point->tangentY = Point->y;
+                stroke_conversion->right_point->tangentX   = Point->x;
+                stroke_conversion->right_point->tangentY   = Point->y;
             }
             break;
         case VG_LITE_JOIN_MITER:
-            if (ratio <= stroke_conversion->miter_square)
-            {
+            if (ratio <= stroke_conversion->miter_square) {
                 /* Adjust lastRightStrokePoint to the outer intersection point. */
                 _adjust_joint_point(Point, stroke_conversion->right_point, X1, Y1, ratio);
                 break;
@@ -2972,23 +2798,18 @@ _process_line_joint(
             break;
         }
     }
-    else
-    {
-        if (stroke_conversion->swing_handling != SWING_NO)
-        {
-            vg_lite_path_point_ptr prev_point = stroke_conversion->right_point->prev;  /* Skip the line segment movement. */
+    else {
+        if (stroke_conversion->swing_handling != SWING_NO) {
+            vg_lite_path_point_ptr prev_point =
+                stroke_conversion->right_point->prev; /* Skip the line segment movement. */
             vg_lite_float_t deltaX = X1 - prev_point->x;
             vg_lite_float_t deltaY = Y1 - prev_point->y;
-            if (_is_angle_span_acute(stroke_conversion->swing_deltax,
-                stroke_conversion->swing_deltay,
-                deltaX, deltaY))
-            {
+            if (_is_angle_span_acute(stroke_conversion->swing_deltax, stroke_conversion->swing_deltay, deltaX, deltaY)) {
                 /* Continue swinging. */
                 stroke_conversion->swing_deltax = deltaX;
                 stroke_conversion->swing_deltay = deltaY;
             }
-            else
-            {
+            else {
                 /* Swing to the max. */
                 /* Draw the swing area (pie area). */
                 VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, Point->prev, 1));
@@ -2996,39 +2817,36 @@ _process_line_joint(
         }
 
         /* Check if the miter length is too long for inner intersection. */
-        if (stroke_conversion->swing_handling == SWING_NO
-            && ! handle_short_line
-            && min_length_square <= Length * Length
-            && min_length_square <= prev_length * prev_length)
-        {
+        if (stroke_conversion->swing_handling == SWING_NO && !handle_short_line && min_length_square <= Length * Length
+            && min_length_square <= prev_length * prev_length) {
             /* Adjust lastRightStrokePoint to the intersection point. */
-            _adjust_joint_point(Point, stroke_conversion->right_point, (vg_lite_float_t)X1, (vg_lite_float_t)Y1, (vg_lite_float_t)ratio);
+            _adjust_joint_point(Point, stroke_conversion->right_point, (vg_lite_float_t)X1, (vg_lite_float_t)Y1,
+                                (vg_lite_float_t)ratio);
         }
-        else if (stroke_conversion->swing_handling == SWING_NO && Point->flatten_flag == vgcFLATTEN_NO)
-        {
+        else if (stroke_conversion->swing_handling == SWING_NO && Point->flatten_flag == vgcFLATTEN_NO) {
             /* Add the point to avoid incorrect sharp angle. */
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)Point->x, (vg_lite_float_t)Point->y));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)Point->x,
+                                                                             (vg_lite_float_t)Point->y));
             /* Add the point to form a loop to avoid out-of-bound problem. */
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)X1, (vg_lite_float_t)Y1));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)X1,
+                                                                             (vg_lite_float_t)Y1));
         }
-        else if (stroke_conversion->swing_handling == SWING_NO && (! fat_line || Swing_handling == SWING_NO))
-        {
+        else if (stroke_conversion->swing_handling == SWING_NO && (!fat_line || Swing_handling == SWING_NO)) {
             /* Flattened line segments should not have sharp angle. */
             /* Add the point to form a loop to avoid out-of-bound problem. */
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)X1, (vg_lite_float_t)Y1));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)X1,
+                                                                             (vg_lite_float_t)Y1));
         }
-        else
-        {
-            if (stroke_conversion->swing_handling == SWING_NO)
-            {
+        else {
+            if (stroke_conversion->swing_handling == SWING_NO) {
                 vg_lite_path_point_ptr prev_point = stroke_conversion->right_point;
 
                 /* Start swing handling. */
                 stroke_conversion->swing_handling = Swing_handling;
-                stroke_conversion->swing_ccw = 0;
-                stroke_conversion->swing_start = Point;
-                stroke_conversion->swing_centlen = 0.0f;
-                stroke_conversion->swing_count= 0;
+                stroke_conversion->swing_ccw      = 0;
+                stroke_conversion->swing_start    = Point;
+                stroke_conversion->swing_centlen  = 0.0f;
+                stroke_conversion->swing_count    = 0;
 
                 /* Save stroking path delta. */
                 stroke_conversion->swing_deltax = X1 - prev_point->x;
@@ -3036,51 +2854,49 @@ _process_line_joint(
 
                 /* Add extra center point for swing out pie area. */
                 /* VIV: [todo] Should adjust prev_point, instead of adding new point? */
-                VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)Point->x, (vg_lite_float_t)Point->y));
+                VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
+                                                                                 (vg_lite_float_t)Point->x,
+                                                                                 (vg_lite_float_t)Point->y));
 
                 /* Add extra start stroke point for swing out pie area. */
-                VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, (vg_lite_float_t)prev_point->x, (vg_lite_float_t)prev_point->y));
+                VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
+                                                                                 (vg_lite_float_t)prev_point->x,
+                                                                                 (vg_lite_float_t)prev_point->y));
 
                 stroke_conversion->swing_stroke = stroke_conversion->right_point;
             }
 
-            if (cos_theta > FLOAT_MIN_ARC_ANGLE_COS)
-            {
+            if (cos_theta > FLOAT_MIN_ARC_ANGLE_COS) {
                 /* Add a point. */
                 VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, X1, Y1));
             }
-            else
-            {
+            else {
                 /* Add curve. */
                 /* Note that the curve will be reversed, so the direction is CCW. */
                 stroke_conversion->right_point->curve_type = CURVE_ARC_SCCW;
-                stroke_conversion->right_point->tangentX = Point->x;
-                stroke_conversion->right_point->tangentY = Point->y;
+                stroke_conversion->right_point->tangentX   = Point->x;
+                stroke_conversion->right_point->tangentY   = Point->y;
                 VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, X1, Y1));
             }
             stroke_conversion->swing_count++;
         }
 
-        switch (join_style)
-        {
+        switch (join_style) {
         case VG_LITE_JOIN_ROUND:
-            if (cos_theta > FLOAT_MIN_ARC_ANGLE_COS)
-            {
+            if (cos_theta > FLOAT_MIN_ARC_ANGLE_COS) {
                 /* Add a point. */
                 VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, X2, Y2));
             }
-            else
-            {
+            else {
                 /* Add curve. */
                 stroke_conversion->left_point->curve_type = CURVE_ARC_SCCW;
-                stroke_conversion->left_point->tangentX = Point->x;
-                stroke_conversion->left_point->tangentY = Point->y;
+                stroke_conversion->left_point->tangentX   = Point->x;
+                stroke_conversion->left_point->tangentY   = Point->y;
                 VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, X2, Y2));
             }
             break;
         case VG_LITE_JOIN_MITER:
-            if (ratio <= stroke_conversion->miter_square)
-            {
+            if (ratio <= stroke_conversion->miter_square) {
                 /* Adjust leftStrokePoint to the outer intersection point. */
                 _adjust_joint_point(Point, stroke_conversion->left_point, X2, Y2, ratio);
                 break;
@@ -3093,25 +2909,19 @@ _process_line_joint(
     }
 
 endCheck:
-    if (stroke_conversion->need_swing)
-    {
+    if (stroke_conversion->need_swing) {
         stroke_conversion->swing_length += Point->length;
     }
-    if (stroke_conversion->swing_handling != SWING_NO)
-    {
-        if (Point->flatten_flag == vgcFLATTEN_END ||
-            (stroke_conversion->swing_handling == SWING_OUT &&
-            stroke_conversion->swing_length > half_width))
-        {
+    if (stroke_conversion->swing_handling != SWING_NO) {
+        if (Point->flatten_flag == vgcFLATTEN_END
+            || (stroke_conversion->swing_handling == SWING_OUT && stroke_conversion->swing_length > half_width)) {
             /* Draw the swing area (pie area). */
             VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, Point, 0));
         }
-        else
-        {
+        else {
             /* Check if center line will move too far. */
             stroke_conversion->swing_centlen += Point->length;
-            if (stroke_conversion->swing_centlen > FLOAT_SWING_CENTER_RANGE)
-            {
+            if (stroke_conversion->swing_centlen > FLOAT_SWING_CENTER_RANGE) {
                 /* Draw the swing area (pie area). */
                 VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, Point, 0));
             }
@@ -3122,30 +2932,20 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t
-_close_stroke_sub_path(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_path_point_ptr Point,
-    vg_lite_float_t Length,
-    vg_lite_float_t prev_length,
-    vg_lite_uint8_t Swing_handling,
-    vg_lite_path_point_ptr first_stroke_point,
-    vg_lite_path_point_ptr last_stroke_point
-    )
+static vg_lite_error_t _close_stroke_sub_path(vg_lite_stroke_t* stroke_conversion, vg_lite_path_point_ptr Point,
+                                              vg_lite_float_t Length, vg_lite_float_t prev_length,
+                                              vg_lite_uint8_t Swing_handling, vg_lite_path_point_ptr first_stroke_point,
+                                              vg_lite_path_point_ptr last_stroke_point)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     /* Handle line joint style for the first/last point in closed path. */
-    VG_LITE_ERROR_HANDLER(_process_line_joint(
-        stroke_conversion, Point,
-        Length, prev_length, Swing_handling,
-        first_stroke_point->x, first_stroke_point->y,
-        last_stroke_point->x, last_stroke_point->y
-        ));
+    VG_LITE_ERROR_HANDLER(_process_line_joint(stroke_conversion, Point, Length, prev_length, Swing_handling,
+                                              first_stroke_point->x, first_stroke_point->y, last_stroke_point->x,
+                                              last_stroke_point->y));
 
-    if (stroke_conversion->cap_style == VG_LITE_CAP_SQUARE
-        && stroke_conversion->join_style == VG_LITE_JOIN_MITER
+    if (stroke_conversion->cap_style == VG_LITE_CAP_SQUARE && stroke_conversion->join_style == VG_LITE_JOIN_MITER
         && stroke_conversion->pattern_count > 0) {
         stroke_conversion->left_point->x = last_stroke_point->x;
         stroke_conversion->left_point->y = last_stroke_point->y;
@@ -3154,12 +2954,12 @@ _close_stroke_sub_path(
     /* Adjust the two end ponts of the first point. */
     first_stroke_point->x = stroke_conversion->right_point->x;
     first_stroke_point->y = stroke_conversion->right_point->y;
-    last_stroke_point->x = stroke_conversion->left_point->x;
-    last_stroke_point->y = stroke_conversion->left_point->y;
+    last_stroke_point->x  = stroke_conversion->left_point->x;
+    last_stroke_point->y  = stroke_conversion->left_point->y;
 
     /* Concatnate right and left point lists. */
     stroke_conversion->right_point->next = stroke_conversion->left_point;
-    stroke_conversion->left_point->prev = stroke_conversion->right_point;
+    stroke_conversion->left_point->prev  = stroke_conversion->right_point;
 
     /*gcmERROR_RETURN(_CheckStrokeSubPath(stroke_conversion->lastStrokeSubPath));*/
 
@@ -3167,13 +2967,8 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t _end_stroke_sub_path(
-    vg_lite_stroke_t *stroke_conversion,
-    vg_lite_float_t X,
-    vg_lite_float_t Y,
-    vg_lite_float_t Dx,
-    vg_lite_float_t Dy
-    )
+static vg_lite_error_t _end_stroke_sub_path(vg_lite_stroke_t* stroke_conversion, vg_lite_float_t X, vg_lite_float_t Y,
+                                            vg_lite_float_t Dx, vg_lite_float_t Dy)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
@@ -3184,16 +2979,15 @@ static vg_lite_error_t _end_stroke_sub_path(
     VG_LITE_RETURN_ERROR(_add_point_to_left_point_list_head(stroke_conversion, X - Dx, Y - Dy));
 
     /* Add end cap if the subPath is not closed. */
-    switch (stroke_conversion->cap_style)
-    {
+    switch (stroke_conversion->cap_style) {
     case VG_LITE_CAP_BUTT:
         /* No adjustment needed. */
         break;
     case VG_LITE_CAP_ROUND:
         /* Add curve. */
         stroke_conversion->left_point->curve_type = CURVE_ARC_SCCW_HALF;
-        stroke_conversion->left_point->tangentX = X;
-        stroke_conversion->left_point->tangentY = Y;
+        stroke_conversion->left_point->tangentX   = X;
+        stroke_conversion->left_point->tangentY   = Y;
         break;
     case VG_LITE_CAP_SQUARE:
         stroke_conversion->right_point->x -= Dy;
@@ -3205,23 +2999,19 @@ static vg_lite_error_t _end_stroke_sub_path(
 
     /* Concatnate right and left point lists. */
     stroke_conversion->right_point->next = stroke_conversion->left_point;
-    stroke_conversion->left_point->prev = stroke_conversion->right_point;
+    stroke_conversion->left_point->prev  = stroke_conversion->right_point;
 
     /*gcmERROR_RETURN(_CheckStrokeSubPath(stroke_conversion->lastStrokeSubPath));*/
     return error;
 }
 
-static vg_lite_error_t _get_next_dash_length(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_uint32_t * dash_index,
-    vg_lite_float_t * dash_length
-    )
+static vg_lite_error_t _get_next_dash_length(vg_lite_stroke_t* stroke_conversion, vg_lite_uint32_t* dash_index,
+                                             vg_lite_float_t* dash_length)
 {
     VG_LITE_CHECK_NULL_POINTER3(stroke_conversion, dash_index, dash_length);
 
     (*dash_index)++;
-    if (*dash_index == stroke_conversion->pattern_count)
-    {
+    if (*dash_index == stroke_conversion->pattern_count) {
         *dash_index = 0;
     }
     *dash_length = stroke_conversion->dash_pattern[*dash_index];
@@ -3229,76 +3019,66 @@ static vg_lite_error_t _get_next_dash_length(
     return VG_LITE_SUCCESS;
 }
 
-static vg_lite_error_t
-_create_stroke_path(
-    vg_lite_stroke_t * stroke_conversion
-    )
+static vg_lite_error_t _create_stroke_path(vg_lite_stroke_t* stroke_conversion)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_sub_path_ptr stroke_sub_path = NULL,first_stroke_sub_path = NULL;
+    vg_lite_error_t        error           = VG_LITE_SUCCESS;
+    vg_lite_sub_path_ptr   stroke_sub_path = NULL, first_stroke_sub_path = NULL;
     vg_lite_path_point_ptr point, next_point;
-    vg_lite_float_t half_width;
-    vg_lite_float_t x, y;
-    vg_lite_float_t dx, dy, ux, uy;
-    vg_lite_float_t length, prev_length, first_length;
-    vg_lite_float_t dash_length;
-    vg_lite_uint32_t dash_index;
-    vg_lite_uint8_t dashing;
-    vg_lite_uint8_t add_end_cap;
-    vg_lite_uint8_t need_to_handle_swing = 1 /* (stroke_conversion->strokeCapStyle == gcvCAP_BUTT) */;
-    vg_lite_uint8_t dash_phase_reset;
+    vg_lite_float_t        half_width;
+    vg_lite_float_t        x, y;
+    vg_lite_float_t        dx, dy, ux, uy;
+    vg_lite_float_t        length, prev_length, first_length;
+    vg_lite_float_t        dash_length;
+    vg_lite_uint32_t       dash_index;
+    vg_lite_uint8_t        dashing;
+    vg_lite_uint8_t        add_end_cap;
+    vg_lite_uint8_t        need_to_handle_swing = 1 /* (stroke_conversion->strokeCapStyle == gcvCAP_BUTT) */;
+    vg_lite_uint8_t        dash_phase_reset;
 
     vg_lite_path_point_ptr first_right_point = NULL;
-    vg_lite_path_point_ptr last_left_point = NULL;
-    vg_lite_float_t first_dx = 0.0f, first_dy = 0.0f;
-    vg_lite_uint8_t drawing = 0;
-    vg_lite_float_t total_length = 0.0f;
-    vg_lite_float_t accu_length = 0.0f;
-    vg_lite_uint32_t swing_handling = SWING_NO;
+    vg_lite_path_point_ptr last_left_point   = NULL;
+    vg_lite_float_t        first_dx = 0.0f, first_dy = 0.0f;
+    vg_lite_uint8_t        drawing        = 0;
+    vg_lite_float_t        total_length   = 0.0f;
+    vg_lite_float_t        accu_length    = 0.0f;
+    vg_lite_uint32_t       swing_handling = SWING_NO;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
-    half_width = stroke_conversion->half_width;
-    dashing = stroke_conversion->pattern_count > 0 ? 1 : 0;
-    dash_index = stroke_conversion->dash_index;
-    dash_length = stroke_conversion->dash_length;
+    half_width       = stroke_conversion->half_width;
+    dashing          = stroke_conversion->pattern_count > 0 ? 1 : 0;
+    dash_index       = stroke_conversion->dash_index;
+    dash_length      = stroke_conversion->dash_length;
     dash_phase_reset = stroke_conversion->dash_reset;
 
     /* VIV: [todo] Need to check/debug closed stroke path. */
     need_to_handle_swing = (stroke_conversion->cap_style == VG_LITE_CAP_BUTT || stroke_conversion->closed);
-    if (need_to_handle_swing)
-    {
+    if (need_to_handle_swing) {
         vg_lite_uint8_t reallyneed_to_handle_swing = 0;
 
         /* Calculate the total length. */
-        for (point = stroke_conversion->path_points; point; point = point->next)
-        {
+        for (point = stroke_conversion->path_points; point; point = point->next) {
             total_length += point->length;
 
-            if (point->flatten_flag != vgcFLATTEN_NO)
-            {
+            if (point->flatten_flag != vgcFLATTEN_NO) {
                 reallyneed_to_handle_swing = 1;
             }
         }
         stroke_conversion->stroke_length = total_length;
-        if (reallyneed_to_handle_swing)
-        {
+        if (reallyneed_to_handle_swing) {
             swing_handling = SWING_OUT;
         }
-        else
-        {
+        else {
             need_to_handle_swing = 0;
-            swing_handling = SWING_NO;
+            swing_handling       = SWING_NO;
         }
     }
     stroke_conversion->need_swing = need_to_handle_swing;
 
-    point = stroke_conversion->path_points;
+    point      = stroke_conversion->path_points;
     next_point = point->next;
-    if (next_point == NULL)
-    {
-        if (!dashing || ((dash_index & 0x1) == 0))
-        {
+    if (next_point == NULL) {
+        if (!dashing || ((dash_index & 0x1) == 0)) {
             /* Single point (zero-length) subpath. */
             /* Note that one-MOVE_TO subpaths are removed during parsing. */
             VG_LITE_ERROR_HANDLER(_add_zero_length_stroke_sub_path(stroke_conversion, &stroke_sub_path));
@@ -3307,69 +3087,53 @@ _create_stroke_path(
     }
 
     /* Adjust closed status for dashing. */
-    if (dashing && stroke_conversion->closed && ((dash_index & 0x1) == 1))
-    {
+    if (dashing && stroke_conversion->closed && ((dash_index & 0x1) == 1)) {
         stroke_conversion->closed = VGL_FALSE;
     }
 
     /* Set add_end_cap. */
-    add_end_cap = dashing ? 1: (stroke_conversion->closed ? 0 : 1);
+    add_end_cap = dashing ? 1 : (stroke_conversion->closed ? 0 : 1);
 
     /* Process first line. */
     first_length = point->length;
-    ux = point->tangentX;
-    uy = point->tangentY;
-    dx =  uy * half_width;
-    dy = -ux * half_width;
-    if (need_to_handle_swing)
-    {
+    ux           = point->tangentX;
+    uy           = point->tangentY;
+    dx           = uy * half_width;
+    dy           = -ux * half_width;
+    if (need_to_handle_swing) {
         stroke_conversion->swing_length = first_length;
     }
 
-    if (dashing)
-    {
+    if (dashing) {
         vg_lite_float_t delta_length;
 
         /* Draw dashes. */
         x = point->x;
         y = point->y;
-        do
-        {
-            if ((dash_index & 0x1) == 0)
-            {
-                VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(
-                    stroke_conversion,
-                    x, y,
-                    dx, dy, add_end_cap,
-                    &stroke_sub_path
-                    ));
+        do {
+            if ((dash_index & 0x1) == 0) {
+                VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(stroke_conversion, x, y, dx, dy, add_end_cap,
+                                                                 &stroke_sub_path));
 
-                drawing = 1;
+                drawing     = 1;
                 add_end_cap = 1;
-                if (stroke_conversion->closed && (first_stroke_sub_path == NULL))
-                {
+                if (stroke_conversion->closed && (first_stroke_sub_path == NULL)) {
                     first_stroke_sub_path = stroke_conversion->last_stroke;
-                    first_right_point = stroke_conversion->right_point;
-                    last_left_point = stroke_conversion->left_point;
-                    first_dx = dx;
-                    first_dy = dy;
+                    first_right_point     = stroke_conversion->right_point;
+                    last_left_point       = stroke_conversion->left_point;
+                    first_dx              = dx;
+                    first_dy              = dy;
                 }
             }
 
             delta_length = first_length - dash_length;
-            if (delta_length >= FLOAT_EPSILON)
-            {
+            if (delta_length >= FLOAT_EPSILON) {
                 /* Move (x, y) forward along the line by dash_length. */
                 x += ux * dash_length;
                 y += uy * dash_length;
 
-                if ((dash_index & 0x1) == 0)
-                {
-                    VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(
-                                    stroke_conversion,
-                                    x, y,
-                                    dx, dy
-                                    ));
+                if ((dash_index & 0x1) == 0) {
+                    VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(stroke_conversion, x, y, dx, dy));
 
                     drawing = 0;
                 }
@@ -3377,20 +3141,13 @@ _create_stroke_path(
                 VG_LITE_ERROR_HANDLER(_get_next_dash_length(stroke_conversion, &dash_index, &dash_length));
                 first_length = delta_length;
             }
-            else if (delta_length <= -FLOAT_EPSILON)
-            {
+            else if (delta_length <= -FLOAT_EPSILON) {
                 dash_length = -delta_length;
                 break;
             }
-            else
-            {
-                if (drawing)
-                {
-                    VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(
-                        stroke_conversion,
-                        next_point->x, next_point->y,
-                        dx, dy
-                        ));
+            else {
+                if (drawing) {
+                    VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(stroke_conversion, next_point->x, next_point->y, dx, dy));
 
                     drawing = 0;
                 }
@@ -3399,117 +3156,80 @@ _create_stroke_path(
                 first_length = 0;
                 break;
             }
-        }
-        while (1);
+        } while (1);
     }
-    else
-    {
-        VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(
-                        stroke_conversion,
-                        point->x, point->y,
-                        dx, dy, add_end_cap,
-                        &stroke_sub_path
-                        ));
+    else {
+        VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(stroke_conversion, point->x, point->y, dx, dy, add_end_cap,
+                                                         &stroke_sub_path));
 
-        drawing = 1;
+        drawing     = 1;
         add_end_cap = 1;
     }
 
     /* Process the rest of lines. */
     prev_length = first_length;
-    for (point = next_point, next_point = point->next; next_point;
-            point = next_point, next_point = point->next)
-    {
-        if (!dashing || ((dash_index & 0x1) == 0 && drawing))
-        {
+    for (point = next_point, next_point = point->next; next_point; point = next_point, next_point = point->next) {
+        if (!dashing || ((dash_index & 0x1) == 0 && drawing)) {
             /* Add points for end of line for line join process with next line. */
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                                    point->x + dx, point->y + dy));
-            VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion,
-                                    point->x - dx, point->y - dy));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, point->x + dx,
+                                                                             point->y + dy));
+            VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, point->x - dx, point->y - dy));
         }
 
         length = point->length;
-        ux = point->tangentX;
-        uy = point->tangentY;
-        dx =  uy * half_width;
-        dy = -ux * half_width;
-        if (need_to_handle_swing)
-        {
+        ux     = point->tangentX;
+        uy     = point->tangentY;
+        dx     = uy * half_width;
+        dy     = -ux * half_width;
+        if (need_to_handle_swing) {
             accu_length += point->prev->length;
             stroke_conversion->swing_length = accu_length;
-            if (accu_length < half_width)
-            {
+            if (accu_length < half_width) {
                 swing_handling = SWING_OUT;
             }
-            else if (total_length - accu_length < half_width)
-            {
+            else if (total_length - accu_length < half_width) {
                 swing_handling = SWING_IN;
             }
-            else
-            {
+            else {
                 swing_handling = SWING_NO;
             }
         }
 
-        if (!dashing)
-        {
+        if (!dashing) {
             /* Handle line joint style. */
-            VG_LITE_ERROR_HANDLER(_process_line_joint(
-                stroke_conversion, point,
-                length, prev_length, swing_handling,
-                point->x + dx, point->y + dy,
-                point->x - dx, point->y - dy
-                ));
+            VG_LITE_ERROR_HANDLER(_process_line_joint(stroke_conversion, point, length, prev_length, swing_handling,
+                                                      point->x + dx, point->y + dy, point->x - dx, point->y - dy));
         }
-        else
-        {
+        else {
             vg_lite_float_t delta_length;
 
             /* Draw dashes. */
             x = point->x;
             y = point->y;
-            if ((dash_index & 0x1) == 0)
-            {
-                if (drawing)
-                {
+            if ((dash_index & 0x1) == 0) {
+                if (drawing) {
                     /* Handle line joint style. */
-                    VG_LITE_ERROR_HANDLER(_process_line_joint(
-                        stroke_conversion, point,
-                        dash_length, prev_length, swing_handling,
-                        x + dx, y + dy,
-                        x - dx, y - dy
-                        ));
+                    VG_LITE_ERROR_HANDLER(_process_line_joint(stroke_conversion, point, dash_length, prev_length,
+                                                              swing_handling, x + dx, y + dy, x - dx, y - dy));
                 }
-                else
-                {
+                else {
                     /* Start a new sub path. */
-                    VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(
-                        stroke_conversion,
-                        x, y,
-                        dx, dy, add_end_cap,
-                        &stroke_sub_path
-                        ));
+                    VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(stroke_conversion, x, y, dx, dy, add_end_cap,
+                                                                     &stroke_sub_path));
 
-                    drawing = 1;
+                    drawing     = 1;
                     add_end_cap = 1;
                 }
             }
-            do
-            {
+            do {
                 delta_length = length - dash_length;
-                if (delta_length >= FLOAT_EPSILON)
-                {
+                if (delta_length >= FLOAT_EPSILON) {
                     /* Move (x, y) forward along the line by dash_length. */
                     x += ux * dash_length;
                     y += uy * dash_length;
 
-                    if ((dash_index & 0x1) == 0)
-                    {
-                        VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(
-                            stroke_conversion,
-                            x, y, dx, dy
-                            ));
+                    if ((dash_index & 0x1) == 0) {
+                        VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(stroke_conversion, x, y, dx, dy));
 
                         drawing = 0;
                     }
@@ -3517,20 +3237,14 @@ _create_stroke_path(
                     VG_LITE_ERROR_HANDLER(_get_next_dash_length(stroke_conversion, &dash_index, &dash_length));
                     length = delta_length;
                 }
-                else if (delta_length <= -FLOAT_EPSILON)
-                {
+                else if (delta_length <= -FLOAT_EPSILON) {
                     dash_length = -delta_length;
                     break;
                 }
-                else
-                {
-                    if (drawing)
-                    {
-                        VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(
-                            stroke_conversion,
-                            next_point->x, next_point->y,
-                            dx, dy
-                            ));
+                else {
+                    if (drawing) {
+                        VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(stroke_conversion, next_point->x, next_point->y, dx,
+                                                                   dy));
 
                         drawing = 0;
                     }
@@ -3540,105 +3254,82 @@ _create_stroke_path(
                     break;
                 }
 
-                if ((dash_index & 0x1) == 0)
-                {
-                    VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(
-                        stroke_conversion,
-                        x, y,
-                        dx, dy, add_end_cap,
-                        &stroke_sub_path
-                        ));
+                if ((dash_index & 0x1) == 0) {
+                    VG_LITE_ERROR_HANDLER(_start_new_stroke_sub_path(stroke_conversion, x, y, dx, dy, add_end_cap,
+                                                                     &stroke_sub_path));
 
-                    drawing = 1;
+                    drawing     = 1;
                     add_end_cap = 1;
                 }
-            }
-            while (1);
+            } while (1);
         }
 
         prev_length = length;
     }
 
-    if (need_to_handle_swing)
-    {
+    if (need_to_handle_swing) {
         accu_length += point->prev->length;
         stroke_conversion->swing_length = accu_length;
-        if (accu_length < half_width)
-        {
+        if (accu_length < half_width) {
             swing_handling = SWING_OUT;
         }
-        else if (total_length - accu_length < half_width)
-        {
+        else if (total_length - accu_length < half_width) {
             swing_handling = SWING_IN;
         }
-        else
-        {
+        else {
             swing_handling = SWING_NO;
         }
     }
 
-    if (stroke_conversion->swing_handling != SWING_NO)
-    {
+    if (stroke_conversion->swing_handling != SWING_NO) {
         /* Draw the swing area (pie area). */
         VG_LITE_ERROR_HANDLER(_draw_swing_pie_area(stroke_conversion, stroke_conversion->path_end, VGL_FALSE));
     }
 
-    if (stroke_conversion->closed)
-    {
-        if (! dashing || drawing)
-        {
+    if (stroke_conversion->closed) {
+        if (!dashing || drawing) {
             /* Add points for end of line. */
-            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion,
-                                    point->x + dx, point->y + dy));
-            VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion,
-                                    point->x - dx, point->y - dy));
+            VG_LITE_ERROR_HANDLER(_add_point_to_right_stroke_point_list_tail(stroke_conversion, point->x + dx,
+                                                                             point->y + dy));
+            VG_LITE_ERROR_HANDLER(_add_point_to_left_point_list_head(stroke_conversion, point->x - dx, point->y - dy));
 
-            if (! dashing)
-            {
-                if (stroke_sub_path)
-                {
+            if (!dashing) {
+                if (stroke_sub_path) {
                     /* Handle line joint style for the first/last point in closed path. */
-                    VG_LITE_ERROR_HANDLER(_close_stroke_sub_path(
-                        stroke_conversion, point,
-                        first_length, prev_length, swing_handling,
-                        stroke_sub_path->point_list, stroke_sub_path->end_point
-                    ));
+                    VG_LITE_ERROR_HANDLER(_close_stroke_sub_path(stroke_conversion, point, first_length, prev_length,
+                                                                 swing_handling, stroke_sub_path->point_list,
+                                                                 stroke_sub_path->end_point));
                 }
             }
-            else
-            {
+            else {
                 /* Handle line joint style for the first/last point in closed path. */
                 if (first_right_point && last_left_point) {
-                    VG_LITE_ERROR_HANDLER(_close_stroke_sub_path(
-                        stroke_conversion, point,
-                        first_length, prev_length, swing_handling,
-                        first_right_point, last_left_point
-                        ));
-                }else {
+                    VG_LITE_ERROR_HANDLER(_close_stroke_sub_path(stroke_conversion, point, first_length, prev_length,
+                                                                 swing_handling, first_right_point, last_left_point));
+                }
+                else {
                     error = VG_LITE_INVALID_ARGUMENT;
                     goto ErrorHandler;
                 }
             }
         }
-        else if (stroke_conversion->cap_style != VG_LITE_CAP_BUTT)
-        {
+        else if (stroke_conversion->cap_style != VG_LITE_CAP_BUTT) {
             /* No closing join need.  Add end cap for the starting point. */
 
-            if (stroke_conversion->cap_style == VG_LITE_CAP_SQUARE)
-            {
+            if (stroke_conversion->cap_style == VG_LITE_CAP_SQUARE) {
                 if (first_right_point && last_left_point) {
                     first_right_point->x += first_dy;
                     first_right_point->y -= first_dx;
                     last_left_point->x += first_dy;
                     last_left_point->y -= first_dx;
-                }else {
+                }
+                else {
                     error = VG_LITE_INVALID_ARGUMENT;
                     goto ErrorHandler;
                 }
             }
-            else
-            {
-                vg_lite_sub_path_ptr last_stroke = stroke_conversion->last_stroke;
+            else {
+                vg_lite_sub_path_ptr   last_stroke = stroke_conversion->last_stroke;
                 vg_lite_path_point_ptr start_point = last_stroke->point_list;
                 vg_lite_path_point_ptr extra_point;
 
@@ -3649,26 +3340,20 @@ _create_stroke_path(
                     return VG_LITE_OUT_OF_RESOURCES;
                 memset(extra_point, 0, sizeof(*extra_point));
 
-                extra_point->x = last_stroke->end_point->x;
-                extra_point->y = last_stroke->end_point->y;
-                extra_point->next = start_point;
-                start_point->prev = extra_point;
+                extra_point->x          = last_stroke->end_point->x;
+                extra_point->y          = last_stroke->end_point->y;
+                extra_point->next       = start_point;
+                start_point->prev       = extra_point;
                 start_point->curve_type = CURVE_ARC_SCCW;
-                start_point->tangentX = stroke_conversion->path_points->x;
-                start_point->tangentY = stroke_conversion->path_points->y;
+                start_point->tangentX   = stroke_conversion->path_points->x;
+                start_point->tangentY   = stroke_conversion->path_points->y;
                 last_stroke->point_list = extra_point;
             }
         }
     }
-    else if (! dashing ||
-                (((dash_index & 0x1) == 0) && (dash_length < stroke_conversion->dash_pattern[dash_index])))
-    {
+    else if (!dashing || (((dash_index & 0x1) == 0) && (dash_length < stroke_conversion->dash_pattern[dash_index]))) {
         /* Add end cap if the subPath is not closed. */
-        VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(
-            stroke_conversion,
-            point->x, point->y,
-            dx, dy
-            ));
+        VG_LITE_ERROR_HANDLER(_end_stroke_sub_path(stroke_conversion, point->x, point->y, dx, dy));
 
         drawing = 0;
     }
@@ -3676,13 +3361,13 @@ _create_stroke_path(
     if (!dash_phase_reset) {
         /* Update dash index and length for next subpath. */
         if (dashing) {
-            if (((dash_index & 0x1) == 1) &&
-                (stroke_conversion->dash_pattern[dash_index] - dash_length < FLOAT_EPSILON)) {
-                stroke_conversion->dash_index = dash_index - 1;
+            if (((dash_index & 0x1) == 1)
+                && (stroke_conversion->dash_pattern[dash_index] - dash_length < FLOAT_EPSILON)) {
+                stroke_conversion->dash_index  = dash_index - 1;
                 stroke_conversion->dash_length = 0;
             }
             else {
-                stroke_conversion->dash_index = dash_index;
+                stroke_conversion->dash_index  = dash_index;
                 stroke_conversion->dash_length = dash_length;
             }
         }
@@ -3692,38 +3377,34 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t _copy_stroke_path(
-    vg_lite_stroke_t * stroke_conversion,
-    vg_lite_path_t *path
-    )
+static vg_lite_error_t _copy_stroke_path(vg_lite_stroke_t* stroke_conversion, vg_lite_path_t* path)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_path_point_ptr point,prev_point,tmp_point;
-    vg_lite_float_t totalsize = 0,real_size = 0;
-    vg_lite_float_t* pfloat;
-    vg_lite_char* cpath = NULL;
-    vg_lite_char last_opcode = 0;
-    vg_lite_void *temp_stroke_data = NULL;
-    vg_lite_uint32_t temp_stroke_size;
-    vg_lite_sub_path_ptr sub_path;
-    vg_lite_float_t half_width;
+    vg_lite_error_t        error = VG_LITE_SUCCESS;
+    vg_lite_path_point_ptr point, prev_point, tmp_point;
+    vg_lite_float_t        totalsize = 0, real_size = 0;
+    vg_lite_float_t*       pfloat;
+    vg_lite_char*          cpath            = NULL;
+    vg_lite_char           last_opcode      = 0;
+    vg_lite_void*          temp_stroke_data = NULL;
+    vg_lite_uint32_t       temp_stroke_size;
+    vg_lite_sub_path_ptr   sub_path;
+    vg_lite_float_t        half_width;
 
     VG_LITE_CHECK_NULL_POINTER2(stroke_conversion, path);
 
     half_width = stroke_conversion->half_width;
-    sub_path = stroke_conversion->stroke_paths;
+    sub_path   = stroke_conversion->stroke_paths;
 
     if (!sub_path)
         return VG_LITE_SUCCESS;
 
-    while (sub_path)
-    {
+    while (sub_path) {
         tmp_point = prev_point = point = sub_path->point_list;
-        totalsize += _commandSize_vg_lite_float_t[VLC_OP_LINE] * sub_path->point_count + _commandSize_vg_lite_float_t[VLC_OP_CLOSE];
-        for(;tmp_point;tmp_point = tmp_point->next)
-        {
+        totalsize += _commandSize_vg_lite_float_t[VLC_OP_LINE] * sub_path->point_count
+                     + _commandSize_vg_lite_float_t[VLC_OP_CLOSE];
+        for (; tmp_point; tmp_point = tmp_point->next) {
             if (tmp_point->curve_type == CURVE_ARC_SCCW || tmp_point->curve_type == CURVE_ARC_SCCW_HALF) {
-                totalsize += 4 * _commandSize_vg_lite_float_t[VLC_OP_QUAD]; 
+                totalsize += 4 * _commandSize_vg_lite_float_t[VLC_OP_QUAD];
             }
         }
 
@@ -3748,25 +3429,22 @@ static vg_lite_error_t _copy_stroke_path(
 
         pfloat = (vg_lite_float_t*)((vg_lite_char*)path->stroke_path + temp_stroke_size);
 
-        chip_stroke_cpath_process_last_close_opcode(last_opcode, &cpath, &pfloat,
-            &real_size, _commandSize_vg_lite_float_t[VLC_OP_MOVE]);
+        chip_stroke_cpath_process_last_close_opcode(last_opcode, &cpath, &pfloat, &real_size,
+                                                    _commandSize_vg_lite_float_t[VLC_OP_MOVE]);
 
         *pfloat++ = point->x;
         *pfloat++ = point->y;
 
-        for (point = point->next; point; prev_point = point, point = point->next)
-        {
-            if (point->curve_type == CURVE_LINE)
-            {
-                if (point->x == prev_point->x && point->y == prev_point->y)
-                {
+        for (point = point->next; point; prev_point = point, point = point->next) {
+            if (point->curve_type == CURVE_LINE) {
+                if (point->x == prev_point->x && point->y == prev_point->y) {
                     path->stroke_size -= _commandSize_vg_lite_float_t[VLC_OP_LINE];
                     /* Skip zero-length lines. */
                     continue;
                 }
 
                 /* Add new command. */
-                cpath = (vg_lite_char *)pfloat;
+                cpath  = (vg_lite_char*)pfloat;
                 *cpath = VLC_OP_LINE;
                 pfloat++;
 
@@ -3775,10 +3453,9 @@ static vg_lite_error_t _copy_stroke_path(
                 *pfloat++ = point->y;
                 real_size += _commandSize_vg_lite_float_t[VLC_OP_LINE];
             }
-            else if (point->curve_type == CURVE_QUAD_CONTROL)
-            {
+            else if (point->curve_type == CURVE_QUAD_CONTROL) {
                 /* Add new command. */
-                cpath = (vg_lite_char *)pfloat;
+                cpath  = (vg_lite_char*)pfloat;
                 *cpath = VLC_OP_QUAD;
                 pfloat++;
 
@@ -3791,42 +3468,32 @@ static vg_lite_error_t _copy_stroke_path(
 
                 real_size += _commandSize_vg_lite_float_t[VLC_OP_QUAD];
             }
-            else
-            {
+            else {
                 vg_lite_path_point_ptr point_list, p, nextP;
                 vg_lite_path_point_ptr p2;
 
-                if (point->curve_type == CURVE_ARC_SCCW)
-                {
+                if (point->curve_type == CURVE_ARC_SCCW) {
                     /* Convert an arc to Bezier curves. */
-                    VG_LITE_ERROR_HANDLER(_convert_circle_arc(stroke_conversion, half_width,
-                        point->tangentX, point->tangentY,
-                        prev_point->x, prev_point->y,
-                        point->x, point->y,
-                        0, &point_list));
+                    VG_LITE_ERROR_HANDLER(_convert_circle_arc(stroke_conversion, half_width, point->tangentX,
+                                                              point->tangentY, prev_point->x, prev_point->y, point->x,
+                                                              point->y, 0, &point_list));
                 }
-                else
-                {
+                else {
                     /* Convert a half circle to Bezier curves. */
-                    VG_LITE_ERROR_HANDLER(_convert_circle_arc(stroke_conversion, half_width,
-                        point->tangentX, point->tangentY,
-                        prev_point->x, prev_point->y,
-                        point->x, point->y,
-                        1, &point_list));
-
+                    VG_LITE_ERROR_HANDLER(_convert_circle_arc(stroke_conversion, half_width, point->tangentX,
+                                                              point->tangentY, prev_point->x, prev_point->y, point->x,
+                                                              point->y, 1, &point_list));
                 }
 
-                if (point_list)
-                {
-                    for (p = point_list; p; p = nextP)
-                    {
+                if (point_list) {
+                    for (p = point_list; p; p = nextP) {
                         /* Add new command. */
-                        cpath = (vg_lite_char *)pfloat;
+                        cpath  = (vg_lite_char*)pfloat;
                         *cpath = VLC_OP_QUAD;
                         pfloat++;
 
                         /* Set the coordinates. */
-                        p2 = p->next;
+                        p2    = p->next;
                         nextP = p2->next;
 
                         *pfloat++ = p->x;
@@ -3838,11 +3505,10 @@ static vg_lite_error_t _copy_stroke_path(
                         vg_lite_os_free(p2);
                     }
                 }
-                else
-                {
+                else {
                     /* Handle special case of huge scaling. */
                     /* Add new command. */
-                    cpath = (vg_lite_char *)pfloat;
+                    cpath  = (vg_lite_char*)pfloat;
                     *cpath = VLC_OP_LINE;
                     pfloat++;
 
@@ -3855,16 +3521,16 @@ static vg_lite_error_t _copy_stroke_path(
         }
 
         /* Create a CLOSE_PATH command at the end. */
-        cpath = (vg_lite_char *)pfloat;
+        cpath = (vg_lite_char*)pfloat;
         if (sub_path->next)
             *cpath = VLC_OP_CLOSE;
         else
             *cpath = VLC_OP_END;
         real_size += _commandSize_vg_lite_float_t[VLC_OP_CLOSE];
         path->stroke_size = temp_stroke_size + (vg_lite_int32_t)real_size;
-        totalsize = 0;
-        real_size = 0;
-        sub_path = sub_path->next;
+        totalsize         = 0;
+        real_size         = 0;
+        sub_path          = sub_path->next;
         chip_stroke_path_update_last_opcode(&last_opcode, *cpath);
     }
 
@@ -3876,340 +3542,411 @@ ErrorHandler:
     return error;
 }
 
-static vg_lite_error_t _initialize_stroke_dash_parameters(
-    vg_lite_stroke_t * stroke_conversion
-    )
+static vg_lite_error_t _initialize_stroke_dash_parameters(vg_lite_stroke_t* stroke_conversion)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_error_t  error = VG_LITE_SUCCESS;
     vg_lite_uint32_t count;
     vg_lite_uint32_t i;
-    vg_lite_float_t *pattern_src;
-    vg_lite_float_t *pattern,*temp_pattern;
-    vg_lite_float_t length;
+    vg_lite_float_t* pattern_src;
+    vg_lite_float_t *pattern, *temp_pattern;
+    vg_lite_float_t  length;
 
     VG_LITE_CHECK_NULL_POINTER(stroke_conversion);
 
     count = stroke_conversion->pattern_count;
-    if (count == 0 || !stroke_conversion->dash_pattern) 
+    if (count == 0 || !stroke_conversion->dash_pattern)
         return error;
 
     length = stroke_conversion->dash_phase;
 
     /* The last pattern is ignored if the number is odd. */
-    if (count & 0x1) count--;
+    if (count & 0x1)
+        count--;
 
-    pattern = (vg_lite_float_t *)vg_lite_os_malloc(count * sizeof(vg_lite_float_t));
+    pattern = (vg_lite_float_t*)vg_lite_os_malloc(count * sizeof(vg_lite_float_t));
     if (!pattern)
         return VG_LITE_OUT_OF_RESOURCES;
 
-    temp_pattern = pattern;
+    temp_pattern                      = pattern;
     stroke_conversion->pattern_length = 0.0f;
-    pattern_src = stroke_conversion->dash_pattern;
+    pattern_src                       = stroke_conversion->dash_pattern;
 
-    for (i = 0; i < count; i++, pattern++, pattern_src++)
-    {
-        if (*pattern_src < 0.0f)
-        {
+    for (i = 0; i < count; i++, pattern++, pattern_src++) {
+        if (*pattern_src < 0.0f) {
             *pattern = 0.0f;
         }
-        else
-        {
+        else {
             *pattern = *pattern_src;
         }
         stroke_conversion->pattern_length += *pattern;
     }
 
-    if (stroke_conversion->pattern_length < FLOAT_EPSILON)
-    {
+    if (stroke_conversion->pattern_length < FLOAT_EPSILON) {
         stroke_conversion->pattern_count = 0;
         vg_lite_os_free(temp_pattern);
         temp_pattern = NULL;
         return error;
     }
 
-    while (length < 0.0f)
-    {
+    while (length < 0.0f) {
         length += stroke_conversion->pattern_length;
     }
 
-    while (length >= stroke_conversion->pattern_length)
-    {
+    while (length >= stroke_conversion->pattern_length) {
         length -= stroke_conversion->pattern_length;
     }
 
     pattern = stroke_conversion->dash_pattern;
-    for (i = 0; i < stroke_conversion->pattern_count; i++, pattern++)
-    {
-        if (length <= *pattern) break;
+    for (i = 0; i < stroke_conversion->pattern_count; i++, pattern++) {
+        if (length <= *pattern)
+            break;
 
         length -= *pattern;
     }
 
-    stroke_conversion->dash_index = i;
+    stroke_conversion->dash_index  = i;
     stroke_conversion->dash_length = *pattern - length;
 
     vg_lite_os_free(temp_pattern);
-        temp_pattern = NULL;
+    temp_pattern = NULL;
 
     return error;
 }
 
-float* get_thick_line_corners(vg_lite_path_t* path, vg_lite_path_point_ptr now_flatten_point, float front_ratio, float back_ratio, float* d, char status)
+#define DASH_STROKE_BUF_INIT    (12 * 100)
+#define DASH_STROKE_BUF_GROW    (12 * 100)
+
+typedef struct
 {
-    static char first_point = 1;
-    static float point3_x = 0;
-    static float point3_y = 0;
+    vg_lite_uint8_t move_flag;
+} dash_segment_ctx_t;
 
-    float x1 = front_ratio == 0 ? now_flatten_point->x : now_flatten_point->x + (now_flatten_point->next->x - now_flatten_point->x) * front_ratio;
-    float y1 = front_ratio == 0 ? now_flatten_point->y : now_flatten_point->y + (now_flatten_point->next->y - now_flatten_point->y) * front_ratio;
+typedef struct
+{
+    float            line_length_sum;
+    float            solid_dash;
+    vg_lite_uint32_t dash_index;
+    float            solidlength;
+    float            dashedlength;
+} dash_walk_state_t;
 
-    float x2 = back_ratio == 1 ? now_flatten_point->next->x : now_flatten_point->x + (now_flatten_point->next->x - now_flatten_point->x) * back_ratio;
-    float y2 = back_ratio == 1 ? now_flatten_point->next->y : now_flatten_point->y + (now_flatten_point->next->y - now_flatten_point->y) * back_ratio;
+#if gcFEATURE_VG_HW_STROKE
 
-    float point1_x = x1;
-    float point1_y = y1;
+#if gcFEATURE_VG_HW_DASH
 
-    if (status == 0 || status == 1)
-    {
-        *((char*)d) = VLC_OP_MOVE; d++;
-        *d++ = point1_x;
-        *d++ = point1_y;
+/*
+ * Stroke dash hardware registers (HuBi arch spec):
+ * gcregVgStrokeDashPhase / gcregVgStrokeDashPattern0~15.
+ * gcregVgStrokeControl (0x0C07) dash fields are configured at draw time
+ * in stroke_config(), where the matrix scale factor is available.
+ */
+#define HW_STROKE_DASH_PHASE          0x0C0B  /* gcregVgStrokeDashPhase */
+#define HW_STROKE_DASH_PATTERN0       0x0C15  /* gcregVgStrokeDashPattern0 ~ 15 */
 
-        point3_x = x2;
-        point3_y = y2;
-        *((char*)d) = VLC_OP_LINE; d++;
-        *d++ = point3_x;
-        *d++ = point3_y;
+static vg_lite_error_t _hw_dash_config(vg_lite_path_t* path, vg_lite_stroke_t* stroke)
+{
+    vg_lite_error_t  error = VG_LITE_SUCCESS;
+    vg_lite_uint32_t i;
+    vg_lite_float_t  pattern_value;
+
+    /* Normalize dash phase for HW: DashPhase must not be 0.
+     * When the phase lands exactly on a pattern entry boundary,
+     * advance to the next entry. */
+    while ((stroke->dash_length < FLOAT_EPSILON) && (stroke->pattern_count > 0)) {
+        stroke->dash_index  = (stroke->dash_index + 1) % stroke->pattern_count;
+        stroke->dash_length = stroke->dash_pattern[stroke->dash_index];
+        if (stroke->dash_length < 0.0f)
+            stroke->dash_length = 0.0f;
     }
 
-    if (status == 2 || status == 3)
-    {
-        point3_x = x2;
-        point3_y = y2;
-        *((char*)d) = VLC_OP_LINE; d++;
-        *d++ = point3_x;
-        *d++ = point3_y;
+    VG_LITE_RETURN_ERROR(push_state_ptr(&s_context, HW_STROKE_DASH_PHASE, (vg_lite_pointer)&stroke->dash_length));
+
+    for (i = 0; i < stroke->pattern_count; i++) {
+        pattern_value = stroke->dash_pattern[i];
+        if (pattern_value < 0.0f)
+            pattern_value = 0.0f;
+        VG_LITE_RETURN_ERROR(push_state_ptr(&s_context, HW_STROKE_DASH_PATTERN0 + i, (vg_lite_pointer)&pattern_value));
     }
 
-    if (first_point)
-        first_point = 0;
+    path->hw_dash_flag = 1;
 
-    return (float*)d;
+    return error;
 }
 
-float* malloc_path_memory(vg_lite_path_t* draw_path, float* path_ptr, int* now_size, int add_size)
+#endif /* gcFEATURE_VG_HW_DASH */
+
+static float _dash_pattern_offset(vg_lite_stroke_t* stroke, vg_lite_uint32_t dash_index, float dash_length)
 {
-    draw_path->stroke_size = ((char*)path_ptr - (char*)draw_path->stroke_path);
+    float            offset = 0.0f;
+    vg_lite_uint32_t i;
 
-    int temp_value = *now_size;
+    for (i = 0; i < dash_index; i++) offset += stroke->dash_pattern[i];
 
-    if (draw_path->stroke_size + 40 > (vg_lite_uint32_t)temp_value)
-    {
-        temp_value += add_size;
-
-        float* temp_ptr = (float*)malloc(temp_value);
-        float* free_memory = draw_path->stroke_path;
-
-        memset(temp_ptr, 0, temp_value);
-        memcpy(temp_ptr, free_memory, draw_path->stroke_size);
-
-        draw_path->stroke_path = temp_ptr;
-        path_ptr = temp_ptr + (path_ptr - free_memory);
-
-        free(free_memory);
-
-        *now_size = temp_value;
-    }
-
-    return path_ptr;
+    offset += stroke->dash_pattern[dash_index] - dash_length;
+    return offset;
 }
 
-
-void update_dash_stroke(vg_lite_path_t* draw_path, vg_lite_stroke_t* flatten, vg_lite_float_t* dash_pattern, vg_lite_uint32_t pattern_count)
+static void _dash_offset_to_index(vg_lite_stroke_t* stroke, float offset, vg_lite_uint32_t* dash_index,
+                                  float* dash_length)
 {
-#define PRE_POINT_NUMS 12*100
+    vg_lite_uint32_t i;
 
-    float line_length_sum = 0;
-    float solid_dash = 0;
+    if (stroke->pattern_length < FLOAT_EPSILON) {
+        *dash_index  = 0;
+        *dash_length = 0.0f;
+        return;
+    }
 
-    int add_memory_count = PRE_POINT_NUMS;
+    while (offset < 0.0f) offset += stroke->pattern_length;
+    while (offset >= stroke->pattern_length) offset -= stroke->pattern_length;
 
-    draw_path->stroke_path = (float*)malloc(add_memory_count);
-    memset(draw_path->stroke_path, 0, add_memory_count);
-
-    float* d = &((float*)draw_path->stroke_path)[0];
-
-    vg_lite_path_point_ptr flatten_point = flatten->path_points;
-
-    vg_lite_uint32_t dash_indax = 0;
-
-    float solidlength = dash_pattern[dash_indax];
-    float dashedlength = dash_pattern[dash_indax + 1];
-
-    while (flatten_point->next)
-    {
-        float length;
-        while (flatten_point->length == 0)
-        {
-            flatten_point = flatten_point->next;
-            if (!flatten_point)
-            {
-                *((char*)d) = VLC_OP_END; d++;
-                draw_path->stroke_size = ((char*)d - (char*)draw_path->stroke_path);
-                return;
-            }
+    for (i = 0; i < stroke->pattern_count; i++) {
+        if (offset < stroke->dash_pattern[i]) {
+            *dash_index  = i;
+            *dash_length = stroke->dash_pattern[i] - offset;
+            return;
         }
-        if (flatten_point->next)
-            length = flatten_point->length;
+        offset -= stroke->dash_pattern[i];
+    }
 
-        char flag = 1;
+    *dash_index  = 0;
+    *dash_length = stroke->dash_pattern[0];
+}
 
-        while (flag)
-        {
+static void _dash_walk_init(dash_walk_state_t* state, vg_lite_stroke_t* stroke, float pattern_offset)
+{
+    vg_lite_uint32_t dash_index;
+    float            dash_length;
+    vg_lite_uint32_t solid_index;
 
-            if (line_length_sum <= solid_dash)
-            {
-                if (line_length_sum + length >= solid_dash + solidlength)
-                {
-                    /*----1---*//*---2---*//*.....*//*----length------*/
-                    /*~~~~~~~*/      /*~~~~~~~*/      /*solidlegth*/
-                    float front_ratio = (solid_dash - line_length_sum) / length;
-                    float back_ratio = (solid_dash + solidlength - line_length_sum) / length;
+    _dash_offset_to_index(stroke, pattern_offset, &dash_index, &dash_length);
 
-                    d = get_thick_line_corners(draw_path, flatten_point, front_ratio, back_ratio, d, 0);
-                    solid_dash = solid_dash + solidlength + dashedlength;
+    state->line_length_sum = 0.0f;
 
-                    dash_indax += 2;
+    if (dash_index & 0x1) {
+        state->solid_dash = dash_length;
+        solid_index       = dash_index + 1;
+        if (solid_index >= stroke->pattern_count)
+            solid_index = 0;
+        state->dash_index   = solid_index;
+        state->solidlength  = stroke->dash_pattern[solid_index];
+        state->dashedlength = stroke->dash_pattern[solid_index + 1];
+    }
+    else {
+        state->solid_dash   = 0.0f;
+        state->dash_index   = dash_index;
+        state->solidlength  = dash_length;
+        state->dashedlength = stroke->dash_pattern[dash_index + 1];
+    }
+}
 
-                    if (dash_indax < pattern_count)
-                    {
-                        solidlength = dash_pattern[dash_indax];
-                        dashedlength = dash_pattern[dash_indax + 1];
-                    }
-                    else
-                    {
-                        dash_indax = 0;
-                        solidlength = dash_pattern[dash_indax];
-                        dashedlength = dash_pattern[dash_indax + 1];
-                    }
+static void _dash_advance_pattern(dash_walk_state_t* state, vg_lite_stroke_t* stroke)
+{
+    state->solid_dash += state->solidlength + state->dashedlength;
+    state->dash_index += 2;
+    if (state->dash_index >= stroke->pattern_count)
+        state->dash_index = 0;
+    state->solidlength  = stroke->dash_pattern[state->dash_index];
+    state->dashedlength = stroke->dash_pattern[state->dash_index + 1];
+}
 
-                    if (solid_dash >= line_length_sum + length)
-                    {
+static float* _dash_grow_stroke_buffer(vg_lite_path_t* draw_path, float* path_ptr, vg_lite_uint32_t* buf_size)
+{
+    vg_lite_uint32_t used;
+    vg_lite_uint32_t new_size;
+    float*           new_buf;
+    float*           old_buf = draw_path->stroke_path;
+
+    used                   = (vg_lite_uint32_t)((char*)path_ptr - (char*)draw_path->stroke_path);
+    draw_path->stroke_size = used;
+
+    if (used + 40 <= *buf_size)
+        return path_ptr;
+
+    new_size = *buf_size + DASH_STROKE_BUF_GROW;
+    new_buf  = (float*)vg_lite_os_malloc(new_size);
+    if (!new_buf)
+        return path_ptr;
+
+    memset(new_buf, 0, new_size);
+    memcpy(new_buf, old_buf, used);
+    vg_lite_os_free(old_buf);
+
+    draw_path->stroke_path = new_buf;
+    *buf_size              = new_size;
+    return new_buf + (path_ptr - old_buf);
+}
+
+static float* _dash_emit_segment(vg_lite_path_point_ptr flatten_point, float front_ratio, float back_ratio, float* d,
+                                 vg_lite_uint8_t status, dash_segment_ctx_t* ctx)
+{
+    float x1, y1, x2, y2;
+
+    x1 = front_ratio == 0.0f ? flatten_point->x
+                             : flatten_point->x + (flatten_point->next->x - flatten_point->x) * front_ratio;
+    y1 = front_ratio == 0.0f ? flatten_point->y
+                             : flatten_point->y + (flatten_point->next->y - flatten_point->y) * front_ratio;
+    x2 = back_ratio == 1.0f ? flatten_point->next->x
+                            : flatten_point->x + (flatten_point->next->x - flatten_point->x) * back_ratio;
+    y2 = back_ratio == 1.0f ? flatten_point->next->y
+                            : flatten_point->y + (flatten_point->next->y - flatten_point->y) * back_ratio;
+
+    if (status == 0 || status == 1) {
+        *((char*)d) = VLC_OP_MOVE;
+        d++;
+        *d++           = x1;
+        *d++           = y1;
+        ctx->move_flag = 1;
+    }
+    else if (!ctx->move_flag) {
+        *((char*)d) = VLC_OP_MOVE;
+        d++;
+        *d++           = x1;
+        *d++           = y1;
+        ctx->move_flag = 1;
+    }
+
+    *((char*)d) = VLC_OP_LINE;
+    d++;
+    *d++ = x2;
+    *d++ = y2;
+
+    return d;
+}
+
+static float* _process_dash_subpath(vg_lite_path_t* draw_path, vg_lite_stroke_t* stroke,
+                                    vg_lite_path_point_ptr flatten_point, dash_walk_state_t* state,
+                                    dash_segment_ctx_t* ctx, float* d, vg_lite_uint32_t* buf_size)
+{
+    while (flatten_point && flatten_point->next) {
+        float           length;
+        vg_lite_uint8_t flag = 1;
+
+        while (flatten_point->length == 0) {
+            flatten_point = flatten_point->next;
+            if (!flatten_point || !flatten_point->next)
+                return d;
+        }
+
+        length = flatten_point->length;
+
+        while (flag) {
+            if (state->line_length_sum <= state->solid_dash) {
+                if (state->line_length_sum + length >= state->solid_dash + state->solidlength) {
+                    float front_ratio = (state->solid_dash - state->line_length_sum) / length;
+                    float back_ratio  = (state->solid_dash + state->solidlength - state->line_length_sum) / length;
+
+                    d = _dash_emit_segment(flatten_point, front_ratio, back_ratio, d, 0, ctx);
+                    _dash_advance_pattern(state, stroke);
+                    ctx->move_flag = 0;
+
+                    if (state->solid_dash >= state->line_length_sum + length) {
                         flag = 0;
-                        line_length_sum += length;
+                        state->line_length_sum += length;
                     }
-
-                    d = malloc_path_memory(draw_path, d, &add_memory_count, PRE_POINT_NUMS);
                 }
-                else
-                {
-                    /*----1---*//*---2---*//*.....*//*-length--*/
-                    /*~~~~~~~*/      /*~~~~~~~*/      /*solidlegth*/
+                else {
+                    float front_ratio = (state->solid_dash - state->line_length_sum) / length;
 
-                    /*front_ratio > 1*/
-                    /*----1---*//*---2---*//*.....*//*-length--*/
-                    /*~~~~~~~*/      /*~~~~~~~*/                  /*solidlegth*/
-
-                    float front_ratio = (solid_dash - line_length_sum) / length;
-                    if (front_ratio < 1)
-                    {
-                        float back_ratio = 1;
-                        d = get_thick_line_corners(draw_path, flatten_point, front_ratio, back_ratio, d, 1);
+                    if (front_ratio < 1.0f) {
+                        d = _dash_emit_segment(flatten_point, front_ratio, 1.0f, d, 1, ctx);
+                    }
+                    else {
+                        ctx->move_flag = 0;
                     }
 
                     flag = 0;
-                    line_length_sum += length;
-
-                    d = malloc_path_memory(draw_path, d, &add_memory_count, PRE_POINT_NUMS);
+                    state->line_length_sum += length;
                 }
             }
-            else
-            {
-                if (line_length_sum + length >= solid_dash + solidlength)
-                {
-                    /*----1---*//*---2---*//*...........*//*-length--*/
-                    /*~~~~~~~*/      /*~~~~~~~*/      /*solidlegth*/
-                    float front_ratio = 0;
-                    float back_ratio = (solid_dash + solidlength - line_length_sum) / length;
-                    d = get_thick_line_corners(draw_path, flatten_point, front_ratio, back_ratio, d, 2);
+            else {
+                if (state->line_length_sum + length >= state->solid_dash + state->solidlength) {
+                    float front_ratio = 0.0f;
+                    float back_ratio  = (state->solid_dash + state->solidlength - state->line_length_sum) / length;
 
-                    solid_dash = solid_dash + solidlength + dashedlength;
+                    if (back_ratio > front_ratio)
+                        d = _dash_emit_segment(flatten_point, front_ratio, back_ratio, d, 2, ctx);
 
-                    dash_indax += 2;
+                    _dash_advance_pattern(state, stroke);
+                    ctx->move_flag = 0;
 
-                    if (dash_indax < pattern_count)
-                    {
-                        solidlength = dash_pattern[dash_indax];
-                        dashedlength = dash_pattern[dash_indax + 1];
-                    }
-                    else
-                    {
-                        dash_indax = 0;
-                        solidlength = dash_pattern[dash_indax];
-                        dashedlength = dash_pattern[dash_indax + 1];
-                    }
-
-                    if (solid_dash >= line_length_sum + length)
-                    {
+                    if (state->solid_dash >= state->line_length_sum + length) {
                         flag = 0;
-                        line_length_sum += length;
+                        state->line_length_sum += length;
                     }
-
-                    d = malloc_path_memory(draw_path, d, &add_memory_count, PRE_POINT_NUMS);
                 }
-                else
-                {
-                    /*----1---*//*---2---*//*...........*//*-length--*/
-                    /*~~~~~~~*/      /*~~~~~~~*/      /*~~solidlegth~~*/
-                    float front_ratio = 0;
-                    float back_ratio = 1;
-                    d = get_thick_line_corners(draw_path, flatten_point, front_ratio, back_ratio, d, 3);
-
+                else {
+                    d    = _dash_emit_segment(flatten_point, 0.0f, 1.0f, d, 3, ctx);
                     flag = 0;
-                    line_length_sum += length;
-
-                    d = malloc_path_memory(draw_path, d, &add_memory_count, PRE_POINT_NUMS);
+                    state->line_length_sum += length;
                 }
             }
+
+            d = _dash_grow_stroke_buffer(draw_path, d, buf_size);
         }
 
         flatten_point = flatten_point->next;
-
-        d = malloc_path_memory(draw_path, d, &add_memory_count, PRE_POINT_NUMS);
-
+        d             = _dash_grow_stroke_buffer(draw_path, d, buf_size);
     }
 
-    *((char*)d) = VLC_OP_END; d++;
-    draw_path->stroke_size = ((char*)d - (char*)draw_path->stroke_path);
+    return d;
 }
 
-#if gcFEATURE_VG_HW_STROKE
-static uint16_t float_to_u16_1_15(vg_lite_float_t v)
+static void update_dash_stroke(vg_lite_path_t* draw_path, vg_lite_stroke_t* stroke)
 {
-    int32_t q = (int32_t)(v * 32768.0f + (v >= 0.f ? 0.5f : -0.5f));
-    if (q < 0)
-        q = 0;
+    vg_lite_path_list_ptr cur_list;
+    dash_walk_state_t     walk_state;
+    dash_segment_ctx_t    segment_ctx;
+    float                 pattern_offset;
+    float*                d;
+    vg_lite_uint32_t      buf_size      = DASH_STROKE_BUF_INIT;
+    vg_lite_uint8_t       first_subpath = 1;
 
-    if (q > 65535)
-        q = 65535;
+    draw_path->stroke_path = (float*)vg_lite_os_malloc(buf_size);
+    if (!draw_path->stroke_path)
+        return;
+    memset(draw_path->stroke_path, 0, buf_size);
 
-    return (uint16_t)q;
+    d = draw_path->stroke_path;
+
+    pattern_offset = _dash_pattern_offset(stroke, stroke->dash_index, stroke->dash_length);
+
+    for (cur_list = stroke->path_list_divide; cur_list; cur_list = cur_list->next) {
+        if (!cur_list->path_points || !cur_list->path_points->next)
+            continue;
+
+        memset(&segment_ctx, 0, sizeof(segment_ctx));
+
+        if (stroke->dash_reset) {
+            _dash_walk_init(&walk_state, stroke, _dash_pattern_offset(stroke, stroke->dash_index, stroke->dash_length));
+        }
+        else if (first_subpath) {
+            _dash_walk_init(&walk_state, stroke, pattern_offset);
+            first_subpath = 0;
+        }
+
+        d = _process_dash_subpath(draw_path, stroke, cur_list->path_points, &walk_state, &segment_ctx, d, &buf_size);
+
+        if (!stroke->dash_reset) {
+            pattern_offset += walk_state.line_length_sum;
+            _dash_offset_to_index(stroke, pattern_offset, &stroke->dash_index, &stroke->dash_length);
+            _dash_walk_init(&walk_state, stroke, pattern_offset);
+        }
+    }
+
+    *((char*)d) = VLC_OP_END;
+    d++;
+    draw_path->stroke_size = (vg_lite_uint32_t)((char*)d - (char*)draw_path->stroke_path);
 }
 
-static uint32_t pack_u16_1_15_pair(uint16_t low, uint16_t high)
-{
-    return (uint32_t)low | ((uint32_t)high << 16);
-}
 #endif
 
-vg_lite_error_t vg_lite_update_stroke(
-    vg_lite_path_t *path
-    )
+vg_lite_error_t vg_lite_update_stroke(vg_lite_path_t* path)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_stroke_t * stroke_conversion;
+    vg_lite_error_t       error = VG_LITE_SUCCESS;
+    vg_lite_stroke_t*     stroke_conversion;
     vg_lite_path_list_ptr cur_list;
-    vg_lite_pointer path_path = NULL;
+    vg_lite_pointer       path_path = NULL;
 
     VG_LITE_TRACE_API("vg_lite_update_stroke %p\n", path);
 
@@ -4222,88 +3959,108 @@ vg_lite_error_t vg_lite_update_stroke(
 
 #if gcFEATURE_VG_HW_STROKE
 
-    vg_lite_uint16_t  no_use_hw_stroke_flag = 0;
-    if(path->stroke)
-        no_use_hw_stroke_flag = path->stroke->join_style == VG_LITE_JOIN_MITER || path->stroke->cap_style == VG_LITE_CAP_SQUARE || path->stroke->dash_phase != 0;
+    vg_lite_uint16_t no_use_hw_stroke_flag = 0;
+    no_use_hw_stroke_flag =
+        path->stroke->join_style == VG_LITE_JOIN_MITER || path->stroke->cap_style == VG_LITE_CAP_SQUARE;
 
-    if (!no_use_hw_stroke_flag)
-    {
+#if gcFEATURE_VG_HW_DASH
+    path->hw_dash_flag = 0;
+#endif
+
+    if (!no_use_hw_stroke_flag) {
         vg_lite_uint32_t stroke_color_register_value = 0xFFFFFFFF & path->stroke_color;
-        vg_lite_float_t bezier_flatten_step_range_0_value = 1.0 / 8.0;
-        vg_lite_float_t bezier_flatten_step_range_1_value = 1.0 / 32.0;
-        vg_lite_float_t bezier_flatten_step_range_2_value = 1.0 / 64.0;
-        vg_lite_float_t bezier_flatten_step_range_3_value = 1.0 / 256.0;
 
-        uint16_t range_0 = float_to_u16_1_15(bezier_flatten_step_range_0_value);
-        uint16_t range_1 = float_to_u16_1_15(bezier_flatten_step_range_1_value);
-        uint16_t range_2 = float_to_u16_1_15(bezier_flatten_step_range_2_value);
-        uint16_t range_3 = float_to_u16_1_15(bezier_flatten_step_range_3_value);
-
-        vg_lite_float_t small_angle_cos_thresh_value = 0.0;
-        small_angle_cos_thresh_value = 2.0 * (1.0 - 1.0 / (4.0 * 2 * path->stroke->half_width)) * (1.0 - 1.0 / (4.0 * 2.0 * path->stroke->half_width)) - 1.0;
+        vg_lite_float_t small_angle_cos_thresh_value =
+            (vg_lite_float_t)(1.0 - 1.0 / (4.0 * 2.0 * path->stroke->half_width));
+        small_angle_cos_thresh_value =
+            (vg_lite_float_t)(2.0 * small_angle_cos_thresh_value * small_angle_cos_thresh_value - 1.0);
         /*to do*/
-        //vg_lite_uint32_t dash_count_register_value;
-        //vg_lite_uint32_t dash_phase_reset_register_value;
-   
+        // vg_lite_uint32_t dash_count_register_value;
+        // vg_lite_uint32_t dash_phase_reset_register_value;
+
         VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0C0A, stroke_color_register_value));
-        VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A4E, pack_u16_1_15_pair(range_0, range_1)));
-        VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A4E, pack_u16_1_15_pair(range_2, range_3)));
-        
+
+        VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A4E, 0x04001000));
+        VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A4F, 0x00800200));
+
         VG_LITE_RETURN_ERROR(push_state_ptr(&s_context, 0x0C13, (void*)&small_angle_cos_thresh_value));
-        
-        if(path->stroke->pattern_count == 0)
+
+        if (path->stroke->pattern_count == 0)
             return VG_LITE_SUCCESS;
     }
 #endif
 
     if (VLM_PATH_GET_UPLOAD_BIT(*path) == 1) {
-        path_path = path->path;
+        path_path  = path->path;
         path->path = &((vg_lite_uint32_t*)path_path)[2];
     }
 
     stroke_conversion = path->stroke;
-    cur_list = stroke_conversion->cur_list;
+    cur_list          = stroke_conversion->cur_list;
 
     /* Free the existing stroke path. */
-    if (path->stroke_path)
-    {
+    if (path->stroke_path) {
         vg_lite_os_free(path->stroke_path);
         /* Reset the stroke. */
         path->stroke_path = NULL;
     }
 
-    if (stroke_conversion->line_width >= FLOAT_FAT_LINE_WIDTH
-        &&  stroke_conversion->line_width >= 1.0f)
-    {
+    if (stroke_conversion->line_width >= FLOAT_FAT_LINE_WIDTH && stroke_conversion->line_width >= 1.0f) {
         stroke_conversion->fattened = 1;
     }
 
-    stroke_conversion->add_end = path->add_end;
+    stroke_conversion->add_end = path->end_flag;
+
+    _free_stroke_sub_paths(stroke_conversion);
 
     VG_LITE_RETURN_ERROR(_initialize_stroke_dash_parameters(stroke_conversion));
+
+#if gcFEATURE_VG_HW_DASH
+    if (!no_use_hw_stroke_flag && (stroke_conversion->pattern_count != 0) && (stroke_conversion->pattern_count % 2 == 0)
+        && (stroke_conversion->pattern_count <= 16)) {
+        /* HW dash: configure dash registers, keep original path.
+         * No SW flatten, no SW dash cutting. */
+        VG_LITE_RETURN_ERROR(_hw_dash_config(path, stroke_conversion));
+
+        if (VLM_PATH_GET_UPLOAD_BIT(*path) == 1)
+            path->path = path_path;
+
+        return VG_LITE_SUCCESS;
+    }
+#endif
+
     VG_LITE_RETURN_ERROR(_flatten_path(stroke_conversion, path));
 
 #if gcFEATURE_VG_HW_STROKE
-    if (!no_use_hw_stroke_flag && (path->stroke->pattern_count != 0) && path->stroke->dash_pattern && (path->stroke->pattern_count % 2 == 0))
-    {
-        update_dash_stroke(path, stroke_conversion, path->stroke->dash_pattern, path->stroke->pattern_count);
+    if (!no_use_hw_stroke_flag && (path->stroke->pattern_count != 0) && (path->stroke->pattern_count % 2 == 0)) {
+        update_dash_stroke(path, stroke_conversion);
+
+        if (path->stroke_size == 0) {
+            path->stroke_path = vg_lite_os_malloc(_commandSize_vg_lite_float_t[VLC_OP_END]);
+            if (!path->stroke_path)
+                return VG_LITE_OUT_OF_RESOURCES;
+            *(vg_lite_uint8_t*)path->stroke_path = VLC_OP_END;
+            path->stroke_size                    = _commandSize_vg_lite_float_t[VLC_OP_END];
+        }
+
+        if (VLM_PATH_GET_UPLOAD_BIT(*path) == 1)
+            path->path = path_path;
+
         return VG_LITE_SUCCESS;
-    } 
+    }
 #endif
 
-    for (cur_list = stroke_conversion->path_list_divide; cur_list; cur_list = cur_list->next)
-    {
-        stroke_conversion->path_end = cur_list->path_end;
+    for (cur_list = stroke_conversion->path_list_divide; cur_list; cur_list = cur_list->next) {
+        stroke_conversion->path_end    = cur_list->path_end;
         stroke_conversion->path_points = cur_list->path_points;
         stroke_conversion->point_count = cur_list->point_count;
-        stroke_conversion->closed = cur_list->closed;
+        stroke_conversion->closed      = cur_list->closed;
 
         VG_LITE_RETURN_ERROR(_create_stroke_path(stroke_conversion));
     }
 
-    if (stroke_conversion->path_list_divide)
-    {
-        stroke_conversion->path_end = stroke_conversion->path_list_divide->path_end;
+    if (stroke_conversion->path_list_divide) {
+        stroke_conversion->path_end    = stroke_conversion->path_list_divide->path_end;
         stroke_conversion->path_points = stroke_conversion->path_list_divide->path_points;
         stroke_conversion->point_count = stroke_conversion->path_list_divide->point_count;
     }
@@ -4316,85 +4073,102 @@ vg_lite_error_t vg_lite_update_stroke(
         if (!path->stroke_path)
             return VG_LITE_OUT_OF_RESOURCES;
         *(vg_lite_uint8_t*)path->stroke_path = VLC_OP_END;
-        path->stroke_size = _commandSize_vg_lite_float_t[VLC_OP_END];
+        path->stroke_size                    = _commandSize_vg_lite_float_t[VLC_OP_END];
     }
-    
-    if (VLM_PATH_GET_UPLOAD_BIT(*path) == 1) 
+
+    if (VLM_PATH_GET_UPLOAD_BIT(*path) == 1)
         path->path = path_path;
 
     return error;
 }
 
-vg_lite_error_t vg_lite_set_stroke(
-    vg_lite_path_t *path,
-    vg_lite_cap_style_t cap_style,
-    vg_lite_join_style_t join_style,
-    vg_lite_float_t line_width,
-    vg_lite_float_t miter_limit,
-    vg_lite_float_t *dash_pattern,
-    vg_lite_uint32_t pattern_count,
-    vg_lite_float_t dash_phase,
-    vg_lite_color_t stroke_color
-    )
+vg_lite_error_t vg_lite_set_stroke(vg_lite_path_t* path, vg_lite_cap_style_t cap_style, vg_lite_join_style_t join_style,
+                                   vg_lite_float_t line_width, vg_lite_float_t miter_limit,
+                                   vg_lite_float_t* dash_pattern, vg_lite_uint32_t pattern_count,
+                                   vg_lite_float_t dash_phase, vg_lite_color_t stroke_color)
 {
-    VG_LITE_TRACE_API("vg_lite_set_stroke %p %d %d %f %f %p %d %f 0x%08X\n", path, cap_style, join_style, line_width, miter_limit, dash_pattern, pattern_count, dash_phase, stroke_color);
+    VG_LITE_TRACE_API("vg_lite_set_stroke %p %d %d %f %f %p %d %f 0x%08X\n", path, cap_style, join_style, line_width,
+                      miter_limit, dash_pattern, pattern_count, dash_phase, stroke_color);
 
     VG_LITE_CHECK_NULL_POINTER(path);
     if (line_width <= 0)
         return VG_LITE_INVALID_ARGUMENT;
 
+    switch (cap_style) {
+    case VG_LITE_CAP_BUTT:
+    case VG_LITE_CAP_ROUND:
+    case VG_LITE_CAP_SQUARE:
+        break;
+    default:
+        return VG_LITE_INVALID_ARGUMENT;
+    }
+
+    switch (join_style) {
+    case VG_LITE_JOIN_MITER:
+    case VG_LITE_JOIN_ROUND:
+    case VG_LITE_JOIN_BEVEL:
+        break;
+    default:
+        return VG_LITE_INVALID_ARGUMENT;
+    }
+
+    if (pattern_count > 0) {
+        if (!dash_pattern)
+            return VG_LITE_INVALID_ARGUMENT;
+    }
+
     if (miter_limit < 1.0f)
         miter_limit = 1.0f;
 
     if (!path->stroke) {
-        path->stroke = (vg_lite_stroke_t *)vg_lite_os_malloc(sizeof(vg_lite_stroke_t));
+        path->stroke = (vg_lite_stroke_t*)vg_lite_os_malloc(sizeof(vg_lite_stroke_t));
         if (!path->stroke)
             return VG_LITE_OUT_OF_RESOURCES;
         memset(path->stroke, 0, sizeof(vg_lite_stroke_t));
     }
     else {
-            if (path->stroke->path_list_divide) {
-                vg_lite_path_list_ptr cur_list;
-                while (path->stroke->path_list_divide) {
-                    cur_list = path->stroke->path_list_divide->next;
-                    if (path->stroke->path_list_divide->path_points) {
-                        vg_lite_path_point_ptr temp_point;
-                        while (path->stroke->path_list_divide->path_points) {
-                            temp_point = path->stroke->path_list_divide->path_points->next;
-                            vg_lite_os_free(path->stroke->path_list_divide->path_points);
-                            path->stroke->path_list_divide->path_points = temp_point;
-                        }
-                        temp_point = NULL;
+        if (path->stroke->path_list_divide) {
+            vg_lite_path_list_ptr cur_list;
+            while (path->stroke->path_list_divide) {
+                cur_list = path->stroke->path_list_divide->next;
+                if (path->stroke->path_list_divide->path_points) {
+                    vg_lite_path_point_ptr temp_point;
+                    while (path->stroke->path_list_divide->path_points) {
+                        temp_point = path->stroke->path_list_divide->path_points->next;
+                        vg_lite_os_free(path->stroke->path_list_divide->path_points);
+                        path->stroke->path_list_divide->path_points = temp_point;
                     }
-                    vg_lite_os_free(path->stroke->path_list_divide);
-                    path->stroke->path_list_divide = cur_list;
+                    temp_point = NULL;
                 }
-                cur_list = NULL;
+                vg_lite_os_free(path->stroke->path_list_divide);
+                path->stroke->path_list_divide = cur_list;
             }
+            cur_list = NULL;
+        }
 
-            if (path->stroke->stroke_paths) {
-                vg_lite_sub_path_ptr temp_sub_path;
-                while (path->stroke->stroke_paths) {
-                    temp_sub_path = path->stroke->stroke_paths->next;
-                    if (path->stroke->stroke_paths->point_list) {
-                        vg_lite_path_point_ptr temp_point;
-                        while (path->stroke->stroke_paths->point_list) {
-                            temp_point = path->stroke->stroke_paths->point_list->next;
-                            vg_lite_os_free(path->stroke->stroke_paths->point_list);
-                            path->stroke->stroke_paths->point_list = temp_point;
-                        }
-                        temp_point = NULL;
+        if (path->stroke->stroke_paths) {
+            vg_lite_sub_path_ptr temp_sub_path;
+            while (path->stroke->stroke_paths) {
+                temp_sub_path = path->stroke->stroke_paths->next;
+                if (path->stroke->stroke_paths->point_list) {
+                    vg_lite_path_point_ptr temp_point;
+                    while (path->stroke->stroke_paths->point_list) {
+                        temp_point = path->stroke->stroke_paths->point_list->next;
+                        vg_lite_os_free(path->stroke->stroke_paths->point_list);
+                        path->stroke->stroke_paths->point_list = temp_point;
                     }
-                    vg_lite_os_free(path->stroke->stroke_paths);
-                    path->stroke->stroke_paths = temp_sub_path;
+                    temp_point = NULL;
                 }
-                temp_sub_path = NULL;
+                vg_lite_os_free(path->stroke->stroke_paths);
+                path->stroke->stroke_paths = temp_sub_path;
             }
+            temp_sub_path = NULL;
+        }
 
-            if (path->stroke->dash_pattern)
-                vg_lite_os_free(path->stroke->dash_pattern);
+        if (path->stroke->dash_pattern)
+            vg_lite_os_free(path->stroke->dash_pattern);
 
-            path->stroke_valid = 0;
+        path->stroke_valid = 0;
 
         memset(path->stroke, 0, sizeof(vg_lite_stroke_t));
         path->stroke_size = 0;
@@ -4412,64 +4186,63 @@ vg_lite_error_t vg_lite_set_stroke(
         dash_pattern_copy[i] = (dash_pattern[i] > 0.f) ? dash_pattern[i] : 0.f;
     if (dash_phase < 0.f) {
         vg_lite_float_t dash_total_length = 0.f;
-        for (vg_lite_uint32_t i = 0; i < pattern_count; ++i)
-            dash_total_length += dash_pattern_copy[i];
+        for (vg_lite_uint32_t i = 0; i < pattern_count; ++i) dash_total_length += dash_pattern_copy[i];
         if (dash_total_length > 0.f)
             dash_phase += (vg_lite_int32_t)(-dash_phase / dash_total_length + 1) * dash_total_length;
         else
             dash_phase = 0.f;
     }
 
-    path->stroke->cap_style = cap_style;
-    path->stroke->join_style = join_style;
-    path->stroke->line_width = line_width;
-    path->stroke->miter_limit = miter_limit;
-    path->stroke->half_width = line_width / 2.0f;
-    path->stroke->miter_square = path->stroke->miter_limit * path->stroke->miter_limit;
-    path->stroke->dash_pattern = dash_pattern_copy;
+    path->stroke->cap_style     = cap_style;
+    path->stroke->join_style    = join_style;
+    path->stroke->line_width    = line_width;
+    path->stroke->miter_limit   = miter_limit;
+    path->stroke->half_width    = line_width / 2.0f;
+    path->stroke->miter_square  = path->stroke->miter_limit * path->stroke->miter_limit;
+    path->stroke->dash_pattern  = dash_pattern_copy;
     path->stroke->pattern_count = pattern_count;
-    path->stroke->dash_phase = dash_phase;
-    path->stroke_color = stroke_color;
+    path->stroke->dash_phase    = dash_phase;
+    path->stroke_color          = stroke_color;
+
+#if gcFEATURE_VG_HW_DASH
+    path->hw_dash_flag = 0;
+#endif
 
     return VG_LITE_SUCCESS;
 }
 
-#else  /* gcFEATURE_VG_STROKE_PATH */
+#else /* gcFEATURE_VG_STROKE_PATH */
 
-vg_lite_error_t vg_lite_update_stroke(
-    vg_lite_path_t *path
-    )
+vg_lite_error_t vg_lite_update_stroke(vg_lite_path_t* path)
 {
     return VG_LITE_NOT_SUPPORT;
 }
 
-vg_lite_error_t vg_lite_set_stroke(
-    vg_lite_path_t* path,
-    vg_lite_cap_style_t cap_style,
-    vg_lite_join_style_t join_style,
-    vg_lite_float_t line_width,
-    vg_lite_float_t miter_limit,
-    vg_lite_float_t* dash_pattern,
-    vg_lite_uint32_t pattern_count,
-    vg_lite_float_t dash_phase,
-    vg_lite_color_t stroke_color
-)
+vg_lite_error_t vg_lite_set_stroke(vg_lite_path_t* path, vg_lite_cap_style_t cap_style, vg_lite_join_style_t join_style,
+                                   vg_lite_float_t line_width, vg_lite_float_t miter_limit,
+                                   vg_lite_float_t* dash_pattern, vg_lite_uint32_t pattern_count,
+                                   vg_lite_float_t dash_phase, vg_lite_color_t stroke_color)
 {
     return VG_LITE_NOT_SUPPORT;
 }
 
 #endif /* gcFEATURE_VG_STROKE_PATH */
 
-#if gcFEATURE_VG_ARC_PATH
-
-static vg_lite_float_t _angle(
-    vg_lite_float_t Ux,
-    vg_lite_float_t Uy,
-    vg_lite_float_t Vx,
-    vg_lite_float_t Vy
-    )
+vg_lite_error_t vg_lite_enable_fast_stroke(vg_lite_bool_t enable)
 {
+    VG_LITE_TRACE_API("vg_lite_enable_fast_stroke %d\n", enable);
 
+#if gcFEATURE_VG_STROKE_FAST_MODE
+    s_context.stroke_fast_mode = enable ? 1 : 0;
+    return VG_LITE_SUCCESS;
+#else
+    (void)enable;
+    return VG_LITE_NOT_SUPPORT;
+#endif
+}
+
+static vg_lite_float_t _angle(vg_lite_float_t Ux, vg_lite_float_t Uy, vg_lite_float_t Vx, vg_lite_float_t Vy)
+{
     vg_lite_float_t dot, length, angle, cosVal;
     vg_lite_int32_t sign;
 
@@ -4482,20 +4255,22 @@ static vg_lite_float_t _angle(
     return angle;
 }
 
-vg_lite_void compute_quadpathbounds(vg_lite_path_t* path, vg_lite_float_t currentX, vg_lite_float_t currentY, vg_lite_float_t controlX, vg_lite_float_t controlY, vg_lite_float_t lastX, vg_lite_float_t lastY)
+vg_lite_void compute_quadpathbounds(vg_lite_path_t* path, vg_lite_float_t currentX, vg_lite_float_t currentY,
+                                    vg_lite_float_t controlX, vg_lite_float_t controlY, vg_lite_float_t lastX,
+                                    vg_lite_float_t lastY)
 {
-    vg_lite_int32_t j = 0;
+    vg_lite_int32_t j         = 0;
     vg_lite_float_t newPointX = 0;
     vg_lite_float_t newPointY = 0;
 
     for (j = 1; j <= 256; j++) {
-        vg_lite_float_t t = (vg_lite_float_t)j / 256;
-        vg_lite_float_t u = 1.0f - t;
+        vg_lite_float_t t     = (vg_lite_float_t)j / 256;
+        vg_lite_float_t u     = 1.0f - t;
         vg_lite_float_t term1 = u * u;
         vg_lite_float_t term2 = t * u * 2.0f;
         vg_lite_float_t term3 = t * t;
-        newPointX = currentX * term1 + controlX * term2 + lastX * term3;
-        newPointY = currentY * term1 + controlY * term2 + lastY * term3;
+        newPointX             = currentX * term1 + controlX * term2 + lastX * term3;
+        newPointY             = currentY * term1 + controlY * term2 + lastY * term3;
 
         path->bounding_box[0] = MIN(path->bounding_box[0], newPointX);
         path->bounding_box[1] = MIN(path->bounding_box[1], newPointY);
@@ -4504,21 +4279,15 @@ vg_lite_void compute_quadpathbounds(vg_lite_path_t* path, vg_lite_float_t curren
     }
 }
 
-vg_lite_error_t _convert_hline(
-    vg_lite_float_t EndX,
-    vg_lite_float_t EndY,
-    vg_lite_uint8_t Relative,
-    vg_lite_control_coord_t* coords,
-    vg_lite_pointer* path_data,
-    vg_lite_uint32_t* offset,
-    vg_lite_uint32_t last_size
-)
+vg_lite_error_t _convert_hline(vg_lite_float_t EndX, vg_lite_float_t EndY, vg_lite_uint8_t Relative,
+                               vg_lite_control_coord_t* coords, vg_lite_pointer* path_data, vg_lite_uint32_t* offset,
+                               vg_lite_uint32_t last_size)
 {
-    vg_lite_float_t endX, endY;
-    vg_lite_uint8_t segmentCommand;
-    vg_lite_int32_t segs;
+    vg_lite_float_t  endX, endY;
+    vg_lite_uint8_t  segmentCommand;
+    vg_lite_int32_t  segs;
     vg_lite_uint32_t bufferSize;
-    vg_lite_char* pchar, * linePath;
+    vg_lite_char *   pchar, *linePath;
     vg_lite_float_t* pfloat;
 
     /*******************************************************************
@@ -4526,21 +4295,17 @@ vg_lite_error_t _convert_hline(
     */
     VG_LITE_CHECK_NULL_POINTER4(path_data, *path_data, offset, coords);
     segs = 1;
-    if (Relative)
-    {
+    if (Relative) {
         endX = EndX + coords->lastX;
         endY = EndY;
     }
-    else
-    {
+    else {
         endX = EndX;
         endY = EndY;
     }
 
     /* Determine the segment command. */
-    segmentCommand = Relative
-        ? VLC_OP_LINE_REL
-        : VLC_OP_LINE;
+    segmentCommand = Relative ? VLC_OP_LINE_REL : VLC_OP_LINE;
 
     /* Determine the size of the buffer required. */
     bufferSize = (1 + 2) * SIZEOF(vg_lite_float_t) * segs;
@@ -4553,13 +4318,12 @@ vg_lite_error_t _convert_hline(
     vg_lite_os_free(*path_data);
 
     *path_data = linePath;
-    pchar = linePath + *offset;
-    pfloat = (vg_lite_float_t*)pchar;
+    pchar      = linePath + *offset;
+    pfloat     = (vg_lite_float_t*)pchar;
 
-    while (segs-- > 0)
-    {
+    while (segs-- > 0) {
         /* Adjust relative coordinates. */
-        pchar = (vg_lite_char*)pfloat;
+        pchar  = (vg_lite_char*)pfloat;
         *pchar = segmentCommand;
         pfloat++;
         if (Relative) {
@@ -4573,28 +4337,22 @@ vg_lite_error_t _convert_hline(
         *offset += (1 + 2) * SIZEOF(vg_lite_float_t);
     }
     /* Update the control coordinates. */
-    coords->lastX = endX;
-    coords->lastY = endY;
+    coords->lastX    = endX;
+    coords->lastY    = endY;
     coords->controlX = endX;
     coords->controlY = endY;
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t _convert_vline(
-    vg_lite_float_t EndX,
-    vg_lite_float_t EndY,
-    vg_lite_uint8_t Relative,
-    vg_lite_control_coord_t* coords,
-    vg_lite_pointer* path_data,
-    vg_lite_uint32_t* offset,
-    vg_lite_uint32_t last_size
-)
+vg_lite_error_t _convert_vline(vg_lite_float_t EndX, vg_lite_float_t EndY, vg_lite_uint8_t Relative,
+                               vg_lite_control_coord_t* coords, vg_lite_pointer* path_data, vg_lite_uint32_t* offset,
+                               vg_lite_uint32_t last_size)
 {
-    vg_lite_float_t endX, endY;
-    vg_lite_uint8_t segmentCommand;
-    vg_lite_int32_t segs;
+    vg_lite_float_t  endX, endY;
+    vg_lite_uint8_t  segmentCommand;
+    vg_lite_int32_t  segs;
     vg_lite_uint32_t bufferSize;
-    vg_lite_char* pchar, * linePath;
+    vg_lite_char *   pchar, *linePath;
     vg_lite_float_t* pfloat;
 
     /*******************************************************************
@@ -4602,21 +4360,17 @@ vg_lite_error_t _convert_vline(
     */
     VG_LITE_CHECK_NULL_POINTER4(path_data, *path_data, offset, coords);
     segs = 1;
-    if (Relative)
-    {
+    if (Relative) {
         endX = EndX;
         endY = EndY + coords->lastY;
     }
-    else
-    {
+    else {
         endX = EndX;
         endY = EndY;
     }
 
     /* Determine the segment command. */
-    segmentCommand = Relative
-        ? VLC_OP_LINE_REL
-        : VLC_OP_LINE;
+    segmentCommand = Relative ? VLC_OP_LINE_REL : VLC_OP_LINE;
 
     /* Determine the size of the buffer required. */
     bufferSize = (1 + 2) * SIZEOF(vg_lite_float_t) * segs;
@@ -4629,13 +4383,12 @@ vg_lite_error_t _convert_vline(
     vg_lite_os_free(*path_data);
 
     *path_data = linePath;
-    pchar = linePath + *offset;
-    pfloat = (vg_lite_float_t*)pchar;
+    pchar      = linePath + *offset;
+    pfloat     = (vg_lite_float_t*)pchar;
 
-    while (segs-- > 0)
-    {
+    while (segs-- > 0) {
         /* Adjust relative coordinates. */
-        pchar = (vg_lite_char*)pfloat;
+        pchar  = (vg_lite_char*)pfloat;
         *pchar = segmentCommand;
         pfloat++;
         if (Relative) {
@@ -4649,57 +4402,45 @@ vg_lite_error_t _convert_vline(
         *offset += (1 + 2) * SIZEOF(vg_lite_float_t);
     }
     /* Update the control coordinates. */
-    coords->lastX = endX;
-    coords->lastY = endY;
+    coords->lastX    = endX;
+    coords->lastY    = endY;
     coords->controlX = endX;
     coords->controlY = endY;
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t _convert_scubic(
-    vg_lite_float_t EndX,
-    vg_lite_float_t EndY,
-    vg_lite_float_t ControlX,
-    vg_lite_float_t ControlY,
-    vg_lite_uint8_t Relative,
-    vg_lite_control_coord_t* coords,
-    vg_lite_pointer* path_data,
-    vg_lite_uint32_t* offset,
-    vg_lite_uint32_t last_size
-)
+vg_lite_error_t _convert_scubic(vg_lite_float_t EndX, vg_lite_float_t EndY, vg_lite_float_t ControlX,
+                                vg_lite_float_t ControlY, vg_lite_uint8_t Relative, vg_lite_control_coord_t* coords,
+                                vg_lite_pointer* path_data, vg_lite_uint32_t* offset, vg_lite_uint32_t last_size)
 {
-    vg_lite_float_t endX, endY;
-    vg_lite_uint8_t segmentCommand;
-    vg_lite_int32_t segs;
+    vg_lite_float_t  endX, endY;
+    vg_lite_uint8_t  segmentCommand;
+    vg_lite_int32_t  segs;
     vg_lite_uint32_t bufferSize;
-    vg_lite_char* pchar, * cubicPath;
+    vg_lite_char *   pchar, *cubicPath;
     vg_lite_float_t* pfloat;
-    vg_lite_float_t controlX;
-    vg_lite_float_t controlY;
+    vg_lite_float_t  controlX;
+    vg_lite_float_t  controlY;
     /*******************************************************************
     ** Converting.
     */
     VG_LITE_CHECK_NULL_POINTER4(path_data, *path_data, offset, coords);
     segs = 1;
-    if (Relative)
-    {
-        endX = EndX + coords->lastX;
-        endY = EndY + coords->lastY;
+    if (Relative) {
+        endX     = EndX + coords->lastX;
+        endY     = EndY + coords->lastY;
         controlX = coords->lastX + ControlX;
         controlY = coords->lastY + ControlY;
     }
-    else
-    {
-        endX = EndX;
-        endY = EndY;
+    else {
+        endX     = EndX;
+        endY     = EndY;
         controlX = ControlX;
         controlY = ControlY;
     }
 
     /* Determine the segment command. */
-    segmentCommand = Relative
-        ? VLC_OP_CUBIC_REL
-        : VLC_OP_CUBIC;
+    segmentCommand = Relative ? VLC_OP_CUBIC_REL : VLC_OP_CUBIC;
 
     /* Determine the size of the buffer required. */
     bufferSize = (1 + 6) * SIZEOF(vg_lite_float_t) * segs;
@@ -4712,13 +4453,12 @@ vg_lite_error_t _convert_scubic(
     vg_lite_os_free(*path_data);
 
     *path_data = cubicPath;
-    pchar = cubicPath + *offset;
-    pfloat = (vg_lite_float_t*)pchar;
+    pchar      = cubicPath + *offset;
+    pfloat     = (vg_lite_float_t*)pchar;
 
-    while (segs-- > 0)
-    {
+    while (segs-- > 0) {
         /* Adjust relative coordinates. */
-        pchar = (vg_lite_char*)pfloat;
+        pchar  = (vg_lite_char*)pfloat;
         *pchar = segmentCommand;
         pfloat++;
         if (Relative) {
@@ -4742,54 +4482,44 @@ vg_lite_error_t _convert_scubic(
         }
     }
     /* Update the control coordinates. */
-    coords->lastX = endX;
-    coords->lastY = endY;
+    coords->lastX    = endX;
+    coords->lastY    = endY;
     coords->controlX = controlX;
     coords->controlY = controlY;
 
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t _convert_squad(
-    vg_lite_float_t EndX,
-    vg_lite_float_t EndY,
-    vg_lite_uint8_t Relative,
-    vg_lite_control_coord_t* coords,
-    vg_lite_pointer* path_data,
-    vg_lite_uint32_t* offset,
-    vg_lite_uint32_t last_size
-)
+vg_lite_error_t _convert_squad(vg_lite_float_t EndX, vg_lite_float_t EndY, vg_lite_uint8_t Relative,
+                               vg_lite_control_coord_t* coords, vg_lite_pointer* path_data, vg_lite_uint32_t* offset,
+                               vg_lite_uint32_t last_size)
 {
-    vg_lite_float_t endX, endY;
-    vg_lite_uint8_t segmentCommand;
-    vg_lite_int32_t segs;
+    vg_lite_float_t  endX, endY;
+    vg_lite_uint8_t  segmentCommand;
+    vg_lite_int32_t  segs;
     vg_lite_uint32_t bufferSize;
-    vg_lite_char* pchar, * quadPath;
+    vg_lite_char *   pchar, *quadPath;
     vg_lite_float_t* pfloat;
-    vg_lite_float_t ControlX1;
-    vg_lite_float_t ControlY1;
-    vg_lite_float_t controlX;
-    vg_lite_float_t controlY;
+    vg_lite_float_t  ControlX1;
+    vg_lite_float_t  ControlY1;
+    vg_lite_float_t  controlX;
+    vg_lite_float_t  controlY;
     /*******************************************************************
     ** Converting.
     */
     VG_LITE_CHECK_NULL_POINTER4(path_data, *path_data, offset, coords);
     segs = 1;
-    if (Relative)
-    {
+    if (Relative) {
         endX = EndX + coords->lastX;
         endY = EndY + coords->lastY;
     }
-    else
-    {
+    else {
         endX = EndX;
         endY = EndY;
     }
 
     /* Determine the segment command. */
-    segmentCommand = Relative
-        ? VLC_OP_QUAD_REL
-        : VLC_OP_QUAD;
+    segmentCommand = Relative ? VLC_OP_QUAD_REL : VLC_OP_QUAD;
 
     /* Determine the size of the buffer required. */
     bufferSize = (1 + 4) * SIZEOF(vg_lite_float_t) * segs;
@@ -4802,37 +4532,36 @@ vg_lite_error_t _convert_squad(
     vg_lite_os_free(*path_data);
 
     *path_data = quadPath;
-    pchar = quadPath + *offset;
-    pfloat = (vg_lite_float_t*)pchar;
+    pchar      = quadPath + *offset;
+    pfloat     = (vg_lite_float_t*)pchar;
 
-    while (segs-- > 0)
-    {
+    while (segs-- > 0) {
         /* Adjust relative coordinates. */
-        pchar = (vg_lite_char*)pfloat;
+        pchar  = (vg_lite_char*)pfloat;
         *pchar = segmentCommand;
         pfloat++;
         if (Relative) {
             ControlX1 = *pfloat++ = (2 * coords->lastX - coords->controlX) - coords->lastX;
             ControlY1 = *pfloat++ = (2 * coords->lastY - coords->controlY) - coords->lastY;
-            controlX = ControlX1 + coords->lastX;
-            controlY = ControlY1 + coords->lastY;
-            *pfloat++ = EndX;
-            *pfloat++ = EndY;
+            controlX              = ControlX1 + coords->lastX;
+            controlY              = ControlY1 + coords->lastY;
+            *pfloat++             = EndX;
+            *pfloat++             = EndY;
             *offset += (1 + 4) * SIZEOF(vg_lite_float_t);
         }
         else {
             controlX = *pfloat++ = 2 * coords->lastX - coords->controlX;
             controlY = *pfloat++ = 2 * coords->lastY - coords->controlY;
-            *pfloat++ = EndX;
-            *pfloat++ = EndY;
+            *pfloat++            = EndX;
+            *pfloat++            = EndY;
             *offset += (1 + 4) * SIZEOF(vg_lite_float_t);
         }
     }
     /* Update the control coordinates. */
-    coords->startX = coords->lastX;
-    coords->startY = coords->lastY;
-    coords->lastX = endX;
-    coords->lastY = endY;
+    coords->startX   = coords->lastX;
+    coords->startY   = coords->lastY;
+    coords->lastX    = endX;
+    coords->lastY    = endY;
     coords->controlX = controlX;
     coords->controlY = controlY;
 
@@ -4870,74 +4599,60 @@ vg_lite_error_t _convert_squad(
     @result
     Error code. VG_LITE_INVALID_ARGUMENTS to indicate the parameters are wrong.
 */
-vg_lite_error_t _convert_arc(
-    vg_lite_float_t HorRadius,
-    vg_lite_float_t VerRadius,
-    vg_lite_float_t RotAngle,
-    vg_lite_float_t EndX,
-    vg_lite_float_t EndY,
-    vg_lite_uint8_t CounterClockwise,
-    vg_lite_uint8_t Large,
-    vg_lite_uint8_t Relative,
-    vg_lite_control_coord_t* coords,
-    vg_lite_void ** path_data,
-    vg_lite_uint32_t *offset,
-    vg_lite_uint32_t last_size
-    )
+vg_lite_error_t _convert_arc(vg_lite_float_t HorRadius, vg_lite_float_t VerRadius, vg_lite_float_t RotAngle,
+                             vg_lite_float_t EndX, vg_lite_float_t EndY, vg_lite_uint8_t CounterClockwise,
+                             vg_lite_uint8_t Large, vg_lite_uint8_t Relative, vg_lite_control_coord_t* coords,
+                             vg_lite_void** path_data, vg_lite_uint32_t* offset, vg_lite_uint32_t last_size)
 {
-    vg_lite_float_t endX, endY;
-    vg_lite_uint8_t segmentCommand;
-    vg_lite_float_t phi, cosPhi, sinPhi;
-    vg_lite_float_t dxHalf, dyHalf;
-    vg_lite_float_t x1Prime, y1Prime;
-    vg_lite_float_t rx, ry;
-    vg_lite_float_t x1PrimeSquare, y1PrimeSquare;
-    vg_lite_float_t lambda;
-    vg_lite_float_t rxSquare, rySquare;
-    vg_lite_int32_t sign;
-    vg_lite_float_t sq, signedSq;
-    vg_lite_float_t cxPrime, cyPrime;
-    vg_lite_float_t theta1, thetaSpan;
-    vg_lite_int32_t segs;
-    vg_lite_float_t theta, ax, ay, x, y;
-    vg_lite_float_t controlX, controlY, anchorX, anchorY;
-    vg_lite_float_t lastX, lastY;
+    vg_lite_float_t  endX, endY;
+    vg_lite_uint8_t  segmentCommand;
+    vg_lite_float_t  phi, cosPhi, sinPhi;
+    vg_lite_float_t  dxHalf, dyHalf;
+    vg_lite_float_t  x1Prime, y1Prime;
+    vg_lite_float_t  rx, ry;
+    vg_lite_float_t  x1PrimeSquare, y1PrimeSquare;
+    vg_lite_float_t  lambda;
+    vg_lite_float_t  rxSquare, rySquare;
+    vg_lite_int32_t  sign;
+    vg_lite_float_t  sq, signedSq;
+    vg_lite_float_t  cxPrime, cyPrime;
+    vg_lite_float_t  theta1, thetaSpan;
+    vg_lite_int32_t  segs;
+    vg_lite_float_t  theta, ax, ay, x, y;
+    vg_lite_float_t  controlX, controlY, anchorX, anchorY;
+    vg_lite_float_t  lastX, lastY;
     vg_lite_uint32_t bufferSize;
-    vg_lite_char    *pchar, *arcPath;
-    vg_lite_float_t   *pfloat;
+    vg_lite_char *   pchar, *arcPath;
+    vg_lite_float_t* pfloat;
 
     /*******************************************************************
     ** Converting.
     */
     VG_LITE_CHECK_NULL_POINTER4(path_data, *path_data, offset, coords);
 
-    if (Relative)
-    {
+    if (Relative) {
         endX = EndX + coords->lastX;
         endY = EndY + coords->lastY;
     }
-    else
-    {
+    else {
         endX = EndX;
         endY = EndY;
     }
 
-    phi = RotAngle / 180.0f * PI;
+    phi    = RotAngle / 180.0f * PI;
     cosPhi = COSF(phi);
     sinPhi = SINF(phi);
 
-    if (Relative)
-    {
-        dxHalf = - EndX / 2.0f;
-        dyHalf = - EndY / 2.0f;
+    if (Relative) {
+        dxHalf = -EndX / 2.0f;
+        dyHalf = -EndY / 2.0f;
     }
-    else
-    {
+    else {
         dxHalf = (coords->lastX - endX) / 2.0f;
         dyHalf = (coords->lastY - endY) / 2.0f;
     }
 
-    x1Prime =  cosPhi * dxHalf + sinPhi * dyHalf;
+    x1Prime = cosPhi * dxHalf + sinPhi * dyHalf;
     y1Prime = -sinPhi * dxHalf + cosPhi * dyHalf;
 
     rx = FABSF(HorRadius);
@@ -4947,8 +4662,7 @@ vg_lite_error_t _convert_arc(
     y1PrimeSquare = y1Prime * y1Prime;
 
     lambda = x1PrimeSquare / (rx * rx) + y1PrimeSquare / (ry * ry);
-    if (lambda > 1.0f)
-    {
+    if (lambda > 1.0f) {
         rx *= SQRTF(lambda);
         ry *= SQRTF(lambda);
     }
@@ -4957,30 +4671,22 @@ vg_lite_error_t _convert_arc(
     rySquare = ry * ry;
 
     sign     = (Large == CounterClockwise) ? -1 : 1;
-    sq       = ( rxSquare * rySquare
-        - rxSquare * y1PrimeSquare
-        - rySquare * x1PrimeSquare
-        )
-        /
-        ( rxSquare * y1PrimeSquare
-        + rySquare * x1PrimeSquare
-        );
+    sq       = (rxSquare * rySquare - rxSquare * y1PrimeSquare - rySquare * x1PrimeSquare)
+               / (rxSquare * y1PrimeSquare + rySquare * x1PrimeSquare);
     signedSq = sign * ((sq < 0) ? 0 : SQRTF(sq));
-    cxPrime  = signedSq *  (rx * y1Prime / ry);
+    cxPrime  = signedSq * (rx * y1Prime / ry);
     cyPrime  = signedSq * -(ry * x1Prime / rx);
 
     theta1 = _angle(1, 0, (x1Prime - cxPrime) / rx, (y1Prime - cyPrime) / ry);
     theta1 = FMODF(theta1, 2 * PI);
 
-    thetaSpan = _angle(( x1Prime - cxPrime) / rx, ( y1Prime - cyPrime) / ry,
-        (-x1Prime - cxPrime) / rx, (-y1Prime - cyPrime) / ry);
+    thetaSpan =
+        _angle((x1Prime - cxPrime) / rx, (y1Prime - cyPrime) / ry, (-x1Prime - cxPrime) / rx, (-y1Prime - cyPrime) / ry);
 
-    if (!CounterClockwise && (thetaSpan > 0))
-    {
+    if (!CounterClockwise && (thetaSpan > 0)) {
         thetaSpan -= 2 * PI;
     }
-    else if (CounterClockwise && (thetaSpan < 0))
-    {
+    else if (CounterClockwise && (thetaSpan < 0)) {
         thetaSpan += 2 * PI;
     }
 
@@ -4989,19 +4695,15 @@ vg_lite_error_t _convert_arc(
     /*******************************************************************
     ** Drawing.
     */
-    segs  = (vg_lite_int32_t) (CEILF((vg_lite_double_t)(FABSF((vg_lite_double_t)thetaSpan) / (45.0f / 180.0f * PI))));
+    segs = (vg_lite_int32_t)(CEILF((vg_lite_double_t)(FABSF((vg_lite_double_t)thetaSpan) / (45.0f / 180.0f * PI))));
 
     theta = thetaSpan / segs;
 
     ax = coords->lastX - COSF(theta1) * rx;
     ay = coords->lastY - SINF(theta1) * ry;
-    if (FABSF(HorRadius) != 0 && 
-        FABSF(VerRadius) != 0 && 
-        (endX != coords->lastX || endY != coords->lastY)) {
+    if (FABSF(HorRadius) != 0 && FABSF(VerRadius) != 0 && (endX != coords->lastX || endY != coords->lastY)) {
         /* Determine the segment command. */
-        segmentCommand = Relative
-            ? VLC_OP_QUAD_REL
-            : VLC_OP_QUAD;
+        segmentCommand = Relative ? VLC_OP_QUAD_REL : VLC_OP_QUAD;
 
         /* Determine the size of the buffer required. */
         bufferSize = (1 + 2 * 2) * SIZEOF(vg_lite_float_t) * segs;
@@ -5017,46 +4719,44 @@ vg_lite_error_t _convert_arc(
 
         *path_data = arcPath;
 
-        pchar = arcPath + *offset;
+        pchar  = arcPath + *offset;
         pfloat = (vg_lite_float_t*)pchar;
 
         /* Set initial last point. */
         lastX = coords->lastX;
         lastY = coords->lastY;
 
-        while (segs-- > 0)
-        {
+        while (segs-- > 0) {
             theta1 += theta;
 
-            controlX = ax + COSF((vg_lite_double_t)(theta1 - (theta / 2.0f))) * rx / COSF((vg_lite_double_t)(theta / 2.0f));
-            controlY = ay + SINF((vg_lite_double_t)(theta1 - (theta / 2.0f))) * ry / COSF((vg_lite_double_t)(theta / 2.0f));
+            controlX =
+                ax + COSF((vg_lite_double_t)(theta1 - (theta / 2.0f))) * rx / COSF((vg_lite_double_t)(theta / 2.0f));
+            controlY =
+                ay + SINF((vg_lite_double_t)(theta1 - (theta / 2.0f))) * ry / COSF((vg_lite_double_t)(theta / 2.0f));
 
             anchorX = ax + COSF(theta1) * rx;
             anchorY = ay + SINF(theta1) * ry;
 
-            if (RotAngle != 0)
-            {
-                x = coords->lastX + cosPhi * (controlX - coords->lastX) - sinPhi * (controlY - coords->lastY);
-                y = coords->lastY + sinPhi * (controlX - coords->lastX) + cosPhi * (controlY - coords->lastY);
+            if (RotAngle != 0) {
+                x        = coords->lastX + cosPhi * (controlX - coords->lastX) - sinPhi * (controlY - coords->lastY);
+                y        = coords->lastY + sinPhi * (controlX - coords->lastX) + cosPhi * (controlY - coords->lastY);
                 controlX = x;
                 controlY = y;
 
-                x = coords->lastX + cosPhi * (anchorX - coords->lastX) - sinPhi * (anchorY - coords->lastY);
-                y = coords->lastY + sinPhi * (anchorX - coords->lastX) + cosPhi * (anchorY - coords->lastY);
+                x       = coords->lastX + cosPhi * (anchorX - coords->lastX) - sinPhi * (anchorY - coords->lastY);
+                y       = coords->lastY + sinPhi * (anchorX - coords->lastX) + cosPhi * (anchorY - coords->lastY);
                 anchorX = x;
                 anchorY = y;
             }
 
-            if (segs == 0)
-            {
+            if (segs == 0) {
                 /* Use end point directly to avoid accumulated errors. */
                 anchorX = endX;
                 anchorY = endY;
             }
 
             /* Adjust relative coordinates. */
-            if (Relative)
-            {
+            if (Relative) {
                 vg_lite_float_t nextLastX = anchorX;
                 vg_lite_float_t nextLastY = anchorY;
 
@@ -5069,7 +4769,7 @@ vg_lite_error_t _convert_arc(
                 lastX = nextLastX;
                 lastY = nextLastY;
             }
-            pchar = (vg_lite_char*)pfloat;
+            pchar  = (vg_lite_char*)pfloat;
             *pchar = segmentCommand;
             pfloat++;
             *pfloat++ = controlX;
@@ -5081,9 +4781,7 @@ vg_lite_error_t _convert_arc(
     }
     else {
         /* Determine the segment command. */
-        segmentCommand = Relative
-            ? VLC_OP_LINE_REL
-            : VLC_OP_LINE;
+        segmentCommand = Relative ? VLC_OP_LINE_REL : VLC_OP_LINE;
 
         /* Determine the size of the buffer required. */
         bufferSize = (1 + 2) * SIZEOF(vg_lite_float_t);
@@ -5096,15 +4794,14 @@ vg_lite_error_t _convert_arc(
 
         *path_data = arcPath;
 
-        pchar = arcPath + *offset;
+        pchar  = arcPath + *offset;
         pfloat = (vg_lite_float_t*)pchar;
-        pchar = (vg_lite_char*)pfloat;
+        pchar  = (vg_lite_char*)pfloat;
         *pchar = segmentCommand;
         pfloat++;
         *pfloat++ = Relative ? EndX : endX;
         *pfloat++ = Relative ? EndY : endY;
         *offset += (1 + 2) * SIZEOF(vg_lite_float_t);
-
     }
     /* Update the control coordinates. */
     coords->lastX    = endX;
@@ -5115,74 +4812,66 @@ vg_lite_error_t _convert_arc(
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
-    vg_lite_format_t data_format,
-    vg_lite_quality_t quality,
-    vg_lite_uint32_t path_length,
-    vg_lite_pointer path_data,
-    vg_lite_float_t min_x, vg_lite_float_t min_y,
-    vg_lite_float_t max_x, vg_lite_float_t max_y)
+vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path, vg_lite_format_t data_format, vg_lite_quality_t quality,
+                                      vg_lite_uint32_t path_length, vg_lite_pointer path_data, vg_lite_float_t min_x,
+                                      vg_lite_float_t min_y, vg_lite_float_t max_x, vg_lite_float_t max_y)
 {
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_uint32_t i = 0, j, command = 0, offset = 0;
-    vg_lite_float_t moveToX, moveToY, lineToX, lineToY, controlX, controlY, quadToX, quadToY;
-    vg_lite_float_t controlX1, controlY1, controlX2, controlY2, cubicToX, cubicToY;
-    vg_lite_float_t horRadius, verRadius, rotAngle, endX, endY;
-    vg_lite_float_t* pfloat, * fpath;
-    vg_lite_char* cpath, * pathdata;
+    vg_lite_error_t         error = VG_LITE_SUCCESS;
+    vg_lite_uint32_t        i = 0, j, command = 0, offset = 0;
+    vg_lite_float_t         moveToX, moveToY, lineToX, lineToY, controlX, controlY, quadToX, quadToY;
+    vg_lite_float_t         controlX1, controlY1, controlX2, controlY2, cubicToX, cubicToY;
+    vg_lite_float_t         horRadius, verRadius, rotAngle, endX, endY;
+    vg_lite_float_t *       pfloat, *fpath;
+    vg_lite_char *          cpath, *pathdata;
     vg_lite_control_coord_t coords;
-    vg_lite_char add_end;
-    vg_lite_int32_t bytes;
-    vg_lite_pointer path_data_fp32 = path_data;
-    vg_lite_uint8_t cmd;
-    int8_t * path_data_s8_ptr;
-    int16_t* path_data_s16_ptr;
-    vg_lite_int32_t* path_data_s32_ptr;
-    vg_lite_float_t* path_data_fp32_ptr;
-    vg_lite_int32_t data_size, num = 0;
+    vg_lite_char            add_end;
+    vg_lite_int32_t         bytes;
+    vg_lite_pointer         path_data_fp32 = path_data;
+    vg_lite_uint8_t         cmd;
+    vg_lite_int8_t*         path_data_s8_ptr;
+    vg_lite_int16_t*        path_data_s16_ptr;
+    vg_lite_int32_t*        path_data_s32_ptr;
+    vg_lite_float_t*        path_data_fp32_ptr;
+    vg_lite_int32_t         data_size, num = 0;
     memset(&coords, 0, sizeof(vg_lite_control_coord_t));
     coords.lastX = s_context.path_lastX;
     coords.lastY = s_context.path_lastY;
-    
+
     VG_LITE_CHECK_NULL_POINTER2(path, path_data);
 
-    add_end = path->add_end;
+    add_end = path->end_flag;
 
     if (VLM_PATH_GET_UPLOAD_BIT(*path))
         path->uploaded.property = 0;
 
-    VG_LITE_TRACE_API("vg_lite_init_arc_path %p %d %d %d %p %f %f %f %f\n", path, data_format, quality, path_length, path_data, min_x, min_y, max_x, max_y);
+    VG_LITE_TRACE_API("vg_lite_init_arc_path %p %d %d %d %p %f %f %f %f\n", path, data_format, quality, path_length,
+                      path_data, min_x, min_y, max_x, max_y);
 
     /* Path data cannot end with a CLOSE op. Replace CLOSE with END for path_data */
     data_size = get_data_size(data_format);
-    num = path_length / data_size;
+    num       = path_length / data_size;
 
-    switch (data_format)
-    {
+    switch (data_format) {
     case VG_LITE_S8:
-        if (*((vg_lite_char*)path_data + num - 1) == VLC_OP_CLOSE)
-        {
+        if (*((vg_lite_char*)path_data + num - 1) == VLC_OP_CLOSE) {
             *(vg_lite_char*)((vg_lite_int32_t*)path_data + num - 1) = VLC_OP_END;
         }
         break;
 
     case VG_LITE_S16:
-        if (*(vg_lite_char*)((vg_lite_int16_t*)path_data + num - 1) == VLC_OP_CLOSE)
-        {
+        if (*(vg_lite_char*)((vg_lite_int16_t*)path_data + num - 1) == VLC_OP_CLOSE) {
             *(vg_lite_char*)((vg_lite_int16_t*)path_data + num - 1) = VLC_OP_END;
         }
         break;
 
     case VG_LITE_S32:
-        if (*(vg_lite_char*)((vg_lite_int32_t*)path_data + num - 1) == VLC_OP_CLOSE)
-        {
+        if (*(vg_lite_char*)((vg_lite_int32_t*)path_data + num - 1) == VLC_OP_CLOSE) {
             *(vg_lite_char*)((vg_lite_int32_t*)path_data + num - 1) = VLC_OP_END;
         }
         break;
 
     case VG_LITE_FP32:
-        if (*(vg_lite_char*)((vg_lite_float_t*)path_data + num - 1) == VLC_OP_CLOSE)
-        {
+        if (*(vg_lite_char*)((vg_lite_float_t*)path_data + num - 1) == VLC_OP_CLOSE) {
             *(vg_lite_char*)((vg_lite_float_t*)path_data + num - 1) = VLC_OP_END;
         }
         break;
@@ -5192,19 +4881,18 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
     }
 
     /* Convert path format into float. */
-    switch (data_format)
-    {
+    switch (data_format) {
     case VG_LITE_S8:
         /* src_s8, dst_fp32 */
-        bytes = path_length * 4;
+        bytes          = path_length * 4;
         path_data_fp32 = vg_lite_os_malloc(bytes);
         if (path_data_fp32 == NULL)
             return VG_LITE_OUT_OF_RESOURCES;
         memset(path_data_fp32, 0, bytes);
         path_data_fp32_ptr = path_data_fp32;
-        path_data_s8_ptr = (int8_t*)path_data;
-        i = 0;
-        while (i < path_length){
+        path_data_s8_ptr   = (vg_lite_int8_t*)path_data;
+        i                  = 0;
+        while (i < path_length) {
             cmd = (vg_lite_uint8_t)(*(vg_lite_uint8_t*)path_data_s8_ptr);
             if (cmd > VLC_OP_LCWARC_REL)
                 return VG_LITE_INVALID_ARGUMENT;
@@ -5223,14 +4911,14 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
 
     case VG_LITE_S16:
         /* src_s16, dst_fp32 */
-        bytes = path_length * 2;
+        bytes          = path_length * 2;
         path_data_fp32 = vg_lite_os_malloc(bytes);
         if (path_data_fp32 == NULL)
             return VG_LITE_OUT_OF_RESOURCES;
         memset(path_data_fp32, 0, bytes);
         path_data_fp32_ptr = path_data_fp32;
-        path_data_s16_ptr = (int16_t*)path_data;
-        i = 0;
+        path_data_s16_ptr  = (vg_lite_int16_t*)path_data;
+        i                  = 0;
         while (i < path_length) {
             cmd = (vg_lite_uint8_t)(*(vg_lite_uint8_t*)path_data_s16_ptr);
             if (cmd > VLC_OP_LCWARC_REL)
@@ -5250,14 +4938,14 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
 
     case VG_LITE_S32:
         /* src_s32, dst_fp32 */
-        bytes = path_length;
+        bytes          = path_length;
         path_data_fp32 = vg_lite_os_malloc(bytes);
         if (path_data_fp32 == NULL)
             return VG_LITE_OUT_OF_RESOURCES;
         memset(path_data_fp32, 0, bytes);
         path_data_fp32_ptr = path_data_fp32;
-        path_data_s32_ptr = (vg_lite_int32_t*)path_data;
-        i = 0;
+        path_data_s32_ptr  = (vg_lite_int32_t*)path_data;
+        i                  = 0;
         while (i < path_length) {
             cmd = (vg_lite_uint8_t)(*(vg_lite_uint8_t*)path_data_s32_ptr);
             if (cmd > VLC_OP_LCWARC_REL)
@@ -5276,7 +4964,7 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
 
     case VG_LITE_FP32: {
         /* src_fp32, dst_fp32 */
-        bytes = path_length;
+        bytes          = path_length;
         path_data_fp32 = vg_lite_os_malloc(bytes);
         if (path_data_fp32 == NULL)
             return VG_LITE_OUT_OF_RESOURCES;
@@ -5292,59 +4980,56 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
     vg_lite_clear_path(path);
 
     data_format = VG_LITE_FP32;
-    data_size = 4;
+    data_size   = 4;
 
-    if (!path_length)
-    {
-        path->format = data_format;
-        path->quality = quality;
-        path->bounding_box[0] = min_x;
-        path->bounding_box[1] = min_y;
-        path->bounding_box[2] = max_x;
-        path->bounding_box[3] = max_y;
-        path->path_length = 0;
-        path->path = NULL;
-        path->pdata_internal = 1;
-        path->path_changed = 1;
+    if (!path_length) {
+        path->format           = data_format;
+        path->quality          = quality;
+        path->bounding_box[0]  = min_x;
+        path->bounding_box[1]  = min_y;
+        path->bounding_box[2]  = max_x;
+        path->bounding_box[3]  = max_y;
+        path->path_length      = 0;
+        path->path             = NULL;
+        path->pdata_internal   = 1;
+        path->path_changed     = 1;
         path->uploaded.address = 0;
-        path->uploaded.bytes = 0;
-        path->uploaded.handle = NULL;
-        path->uploaded.memory = NULL;
+        path->uploaded.bytes   = 0;
+        path->uploaded.handle  = NULL;
+        path->uploaded.memory  = NULL;
 
         vg_lite_os_free(path_data_fp32);
         return VG_LITE_SUCCESS;
     }
-    path->add_end = add_end;
+    path->end_flag        = add_end;
     path->bounding_box[0] = min_x;
     path->bounding_box[1] = min_y;
     path->bounding_box[2] = max_x;
     path->bounding_box[3] = max_y;
-    pathdata = (vg_lite_char*)vg_lite_os_malloc(path_length);
+    pathdata              = (vg_lite_char*)vg_lite_os_malloc(path_length);
     if (pathdata == NULL)
         VG_LITE_ERROR_HANDLER(VG_LITE_OUT_OF_RESOURCES);
     memset(pathdata, 0, path_length);
     pfloat = (vg_lite_float_t*)path_data_fp32;
-    i = 0;
-    while (i < path_length)
-    {
-        cpath = (vg_lite_char*)pfloat;
+    i      = 0;
+    while (i < path_length) {
+        cpath   = (vg_lite_char*)pfloat;
         command = (vg_lite_uint32_t)*cpath;
         pfloat++;
         vg_lite_uint8_t flag = chip_get_cpath_append_close_flag(command, *((vg_lite_uint32_t*)cpath + 1));
 
-        switch (command)
-        {
+        switch (command) {
         case VLC_OP_END:
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_END;
             offset += _commandSize_vg_lite_float_t[VLC_OP_END];
             i += _commandSize_vg_lite_float_t[VLC_OP_END];
             break;
         case VLC_OP_CLOSE:
             /* Update the control coordinates. */
-            coords.lastX = coords.startX;
-            coords.lastY = coords.startY;
+            coords.lastX    = coords.startX;
+            coords.lastY    = coords.startY;
             coords.controlX = coords.startX;
             coords.controlY = coords.startY;
 
@@ -5363,15 +5048,15 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
 
             /* Update the control coordinates. */
-            coords.startX = moveToX;
-            coords.startY = moveToY;
-            coords.lastX = moveToX;
-            coords.lastY = moveToY;
+            coords.startX   = moveToX;
+            coords.startY   = moveToY;
+            coords.lastX    = moveToX;
+            coords.lastY    = moveToY;
             coords.controlX = moveToX;
             coords.controlY = moveToY;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_MOVE;
             fpath++;
             *fpath = moveToX;
@@ -5387,8 +5072,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             moveToY = *pfloat;
             pfloat++;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_MOVE_REL;
             fpath++;
             *fpath = moveToX;
@@ -5403,10 +5088,10 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             moveToY += coords.lastY;
 
             /* Update the control coordinates. */
-            coords.startX = moveToX;
-            coords.startY = moveToY;
-            coords.lastX = moveToX;
-            coords.lastY = moveToY;
+            coords.startX   = moveToX;
+            coords.startY   = moveToY;
+            coords.lastX    = moveToX;
+            coords.lastY    = moveToY;
             coords.controlX = moveToX;
             coords.controlY = moveToY;
             break;
@@ -5417,13 +5102,13 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
 
             /* Update the control coordinates. */
-            coords.lastX = lineToX;
-            coords.lastY = lineToY;
+            coords.lastX    = lineToX;
+            coords.lastY    = lineToY;
             coords.controlX = lineToX;
             coords.controlY = lineToY;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_LINE;
             fpath++;
             *fpath = lineToX;
@@ -5439,8 +5124,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             lineToY = *pfloat;
             pfloat++;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_LINE_REL;
             fpath++;
             *fpath = lineToX;
@@ -5455,8 +5140,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             lineToY += coords.lastY;
 
             /* Update the control coordinates. */
-            coords.lastX = lineToX;
-            coords.lastY = lineToY;
+            coords.lastX    = lineToX;
+            coords.lastY    = lineToY;
             coords.controlX = lineToX;
             coords.controlY = lineToY;
             break;
@@ -5471,13 +5156,13 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             compute_quadpathbounds(path, coords.lastX, coords.lastY, controlX, controlY, quadToX, quadToY);
             /* Update the control coordinates. */
-            coords.lastX = quadToX;
-            coords.lastY = quadToY;
+            coords.lastX    = quadToX;
+            coords.lastY    = quadToY;
             coords.controlX = controlX;
             coords.controlY = controlY;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_QUAD;
             fpath++;
             *fpath = controlX;
@@ -5498,8 +5183,10 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SQUAD];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_squad(quadToX, quadToY, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
-            compute_quadpathbounds(path, coords.startX, coords.startY, coords.controlX, coords.controlY, quadToX, quadToY);
+            VG_LITE_ERROR_HANDLER(_convert_squad(quadToX, quadToY, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata,
+                                                 &offset, path_length - i));
+            compute_quadpathbounds(path, coords.startX, coords.startY, coords.controlX, coords.controlY, quadToX,
+                                   quadToY);
             break;
         case VLC_OP_SQUAD_REL:
             quadToX = *pfloat;
@@ -5508,7 +5195,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SQUAD_REL];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_squad(quadToX, quadToY, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_squad(quadToX, quadToY, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata,
+                                                 &offset, path_length - i));
             break;
         case VLC_OP_QUAD_REL:
             controlX = *pfloat;
@@ -5520,8 +5208,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             quadToY = *pfloat;
             pfloat++;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_QUAD_REL;
             fpath++;
             *fpath = controlX;
@@ -5542,8 +5230,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             quadToY += coords.lastY;
 
             /* Update the control coordinates. */
-            coords.lastX = quadToX;
-            coords.lastY = quadToY;
+            coords.lastX    = quadToX;
+            coords.lastY    = quadToY;
             coords.controlX = controlX;
             coords.controlY = controlY;
             break;
@@ -5562,13 +5250,13 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
 
             /* Update the control coordinates. */
-            coords.lastX = cubicToX;
-            coords.lastY = cubicToY;
+            coords.lastX    = cubicToX;
+            coords.lastY    = cubicToY;
             coords.controlX = controlX2;
             coords.controlY = controlY2;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_CUBIC;
             fpath++;
             *fpath = controlX1;
@@ -5600,8 +5288,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             cubicToY = *pfloat;
             pfloat++;
 
-            cpath = (vg_lite_char*)pathdata + offset;
-            fpath = (vg_lite_float_t*)cpath;
+            cpath  = (vg_lite_char*)pathdata + offset;
+            fpath  = (vg_lite_float_t*)cpath;
             *cpath = VLC_OP_CUBIC_REL;
             fpath++;
             *fpath = controlX1;
@@ -5626,8 +5314,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             cubicToY += coords.lastY;
 
             /* Update the control coordinates. */
-            coords.lastX = cubicToX;
-            coords.lastY = cubicToY;
+            coords.lastX    = cubicToX;
+            coords.lastY    = cubicToY;
             coords.controlX = controlX2;
             coords.controlY = controlY2;
             break;
@@ -5642,7 +5330,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCUBIC];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_scubic(cubicToX, cubicToY, controlX1, controlY1, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_scubic(cubicToX, cubicToY, controlX1, controlY1, VGL_FALSE, &coords,
+                                                  (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_SCUBIC_REL:
             controlX1 = *pfloat;
@@ -5655,7 +5344,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCUBIC_REL];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_scubic(cubicToX, cubicToY, controlX1, controlY1, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_scubic(cubicToX, cubicToY, controlX1, controlY1, VGL_TRUE, &coords,
+                                                  (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_HLINE:
             lineToX = *pfloat;
@@ -5663,7 +5353,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             lineToY = coords.lastY;
             i += _commandSize_vg_lite_float_t[VLC_OP_HLINE];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_hline(lineToX, lineToY, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_hline(lineToX, lineToY, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata,
+                                                 &offset, path_length - i));
             break;
         case VLC_OP_HLINE_REL:
             lineToX = *pfloat;
@@ -5671,7 +5362,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             lineToY = coords.lastY;
             i += _commandSize_vg_lite_float_t[VLC_OP_HLINE_REL];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_hline(lineToX, lineToY, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_hline(lineToX, lineToY, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata,
+                                                 &offset, path_length - i));
             break;
         case VLC_OP_VLINE:
             lineToX = coords.lastX;
@@ -5679,7 +5371,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_VLINE];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_vline(lineToX, lineToY, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_vline(lineToX, lineToY, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata,
+                                                 &offset, path_length - i));
             break;
         case VLC_OP_VLINE_REL:
             lineToX = coords.lastX;
@@ -5687,7 +5380,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_VLINE_REL];
             /* Update the control coordinates. */
-            VG_LITE_ERROR_HANDLER(_convert_vline(lineToX, lineToY, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_vline(lineToX, lineToY, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata,
+                                                 &offset, path_length - i));
             break;
         case VLC_OP_SCCWARC:
             horRadius = *pfloat;
@@ -5701,7 +5395,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_FALSE, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_FALSE,
+                                               VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_SCCWARC_REL:
             horRadius = *pfloat;
@@ -5715,7 +5410,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_FALSE, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_FALSE,
+                                               VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_SCWARC:
             horRadius = *pfloat;
@@ -5729,7 +5425,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_FALSE, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_FALSE,
+                                               VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_SCWARC_REL:
             horRadius = *pfloat;
@@ -5743,7 +5440,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_FALSE, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_FALSE,
+                                               VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_LCCWARC:
             horRadius = *pfloat;
@@ -5757,7 +5455,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_TRUE, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_TRUE,
+                                               VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_LCCWARC_REL:
             horRadius = *pfloat;
@@ -5771,7 +5470,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_TRUE, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_FALSE, VGL_TRUE,
+                                               VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_LCWARC:
             horRadius = *pfloat;
@@ -5785,7 +5485,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_TRUE, VGL_FALSE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_TRUE, VGL_FALSE,
+                                               &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         case VLC_OP_LCWARC_REL:
             horRadius = *pfloat;
@@ -5799,7 +5500,8 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
             endY = *pfloat;
             pfloat++;
             i += _commandSize_vg_lite_float_t[VLC_OP_SCCWARC_REL];
-            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_TRUE, VGL_TRUE, &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
+            VG_LITE_ERROR_HANDLER(_convert_arc(horRadius, verRadius, rotAngle, endX, endY, VGL_TRUE, VGL_TRUE, VGL_TRUE,
+                                               &coords, (vg_lite_pointer)&pathdata, &offset, path_length - i));
             break;
         default:
             break;
@@ -5808,19 +5510,19 @@ vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
 
     vg_lite_os_free(path_data_fp32);
 
-    path->format = VG_LITE_FP32;
-    path->quality = quality;
-    path->path_length = offset;
-    path->path = pathdata;
+    path->format            = VG_LITE_FP32;
+    path->quality           = quality;
+    path->path_length       = offset;
+    path->path              = pathdata;
     path->pdata_memory_size = path_length;
-    path->pdata_internal = 1;
-    path->path_changed = 1;
-    path->uploaded.address = 0;
-    path->uploaded.bytes = 0;
-    path->uploaded.handle = NULL;
-    path->uploaded.memory = NULL;
-    s_context.path_lastX = coords.lastX;
-    s_context.path_lastY = coords.lastY;
+    path->pdata_internal    = 1;
+    path->path_changed      = 1;
+    path->uploaded.address  = 0;
+    path->uploaded.bytes    = 0;
+    path->uploaded.handle   = NULL;
+    path->uploaded.memory   = NULL;
+    s_context.path_lastX    = coords.lastX;
+    s_context.path_lastY    = coords.lastY;
     return VG_LITE_SUCCESS;
 
 ErrorHandler:
@@ -5834,18 +5536,3 @@ ErrorHandler:
     }
     return error;
 }
-
-#else  /* gcFEATURE_VG_ARC_PATH */
-
-vg_lite_error_t vg_lite_init_arc_path(vg_lite_path_t* path,
-    vg_lite_format_t data_format,
-    vg_lite_quality_t quality,
-    vg_lite_uint32_t path_length,
-    vg_lite_pointer path_data,
-    vg_lite_float_t min_x, vg_lite_float_t min_y,
-    vg_lite_float_t max_x, vg_lite_float_t max_y)
-{
-    return VG_LITE_NOT_SUPPORT;
-}
-
-#endif /* gcFEATURE_VG_ARC_PATH */

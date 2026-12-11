@@ -31,15 +31,10 @@
 #include "vg_lite_option.h"
 
 #if gcdVG_ENABLE_COMMAND_BUFFER_CACHE
-#define CACHE_COMMAND_BUFFER_SIZE            1 << 20 
+#define CACHE_COMMAND_BUFFER_SIZE            1 << 20
 #endif
 
 /* Interrupt IDs from GPU. */
-#define EVENT_UNEXPECTED_MESH  0x80000000
-#define EVENT_CMD_BAD_WRITE    0x40000000
-#define EVENT_ERROR_RECOVER    0x20000000
-#define EVENT_CMD_SWITCH       0x10000000
-#define EVENT_MCU_BAD_WRITE    0x08000000
 #define EVENT_END              0
 #define EVENT_FRAME_END        1
 
@@ -60,7 +55,7 @@
         (((number) + ((alignment) - 1)) & ~((alignment) - 1))
 
 #ifndef BIT
-#define  BIT(x)                 (1 << x)
+#define BIT(x)                 (1 << x)
 #endif
 
 #define VG_LITE_KERNEL_IS_GPU_IDLE() \
@@ -95,27 +90,24 @@ extern "C" {
     All API functions return a status code. On success, VG_LITE_SUCCESS will be returned when a function is
     successful. This value is set to zero, so if any function returns a non-zero value, an error has occurred.
     */
-typedef enum vg_lite_error
-{
-    VG_LITE_SUCCESS = 0,          /*! Success.                                         */
-    VG_LITE_INVALID_ARGUMENT,     /*! An invalid argument was specified.               */
-    VG_LITE_OUT_OF_MEMORY,        /*! Out of GPU memory                                */
-    VG_LITE_NO_CONTEXT,           /*! No context or an unintialized context specified. */
-    VG_LITE_TIMEOUT,              /*! A timeout has occurred during a wait.            */
-    VG_LITE_OUT_OF_RESOURCES,     /*! Out of system resources.                         */
-    VG_LITE_GENERIC_IO,           /*! Cannot communicate with the kernel driver.       */
-    VG_LITE_NOT_SUPPORT,          /*! Function call not supported.                     */
-    VG_LITE_ALREADY_EXISTS,       /*! Object already exists                            */
-    VG_LITE_NOT_ALIGNED,          /*! Data alignment error                             */
-    VG_LITE_FLEXA_TIME_OUT,       /*! VG timeout requesting for segment buffer         */
-    VG_LITE_FLEXA_OUTOFSYNC,      /*! Flexa outofsync                                  */
-    VG_LITE_SYSTEM_CALL_FAIL,     /*! kernel api call fail                             */
-}
-vg_lite_error_t;
+typedef enum vg_lite_error {
+    VG_LITE_SUCCESS = 0,      /*! Success.                                         */
+    VG_LITE_INVALID_ARGUMENT, /*! An invalid argument was specified.               */
+    VG_LITE_OUT_OF_MEMORY,    /*! Out of GPU memory                                */
+    VG_LITE_NO_CONTEXT,       /*! No context or an unintialized context specified. */
+    VG_LITE_TIMEOUT,          /*! A timeout has occurred during a wait.            */
+    VG_LITE_OUT_OF_RESOURCES, /*! Out of system resources.                         */
+    VG_LITE_GENERIC_IO,       /*! Cannot communicate with the kernel driver.       */
+    VG_LITE_NOT_SUPPORT,      /*! Function call not supported.                     */
+    VG_LITE_ALREADY_EXISTS,   /*! Object already exists                            */
+    VG_LITE_NOT_ALIGNED,      /*! Data alignment error                             */
+    VG_LITE_FLEXA_TIME_OUT,   /*! VG timeout requesting for segment buffer         */
+    VG_LITE_FLEXA_OUTOFSYNC,  /*! Flexa outofsync                                  */
+    VG_LITE_SYSTEM_CALL_FAIL, /*! kernel api call fail                             */
+} vg_lite_error_t;
 #endif
 
-typedef enum vg_lite_kernel_counter
-{
+typedef enum vg_lite_kernel_counter {
     /* Dont't touch the counter. */
     VG_LITE_NONE,
 
@@ -127,11 +119,9 @@ typedef enum vg_lite_kernel_counter
 
     /* Query the counter and reset its values. */
     VG_LITE_QUERY,
-}
-vg_lite_kernel_counter_t;
+} vg_lite_kernel_counter_t;
 
-typedef enum vg_lite_kernel_command
-{
+typedef enum vg_lite_kernel_command {
     /* Initialize the GPU. */
     VG_LITE_INITIALIZE,
 
@@ -197,10 +187,10 @@ typedef enum vg_lite_kernel_command
 
     /* Excute command backed up by user */
     VG_LITE_EXECUTE_BACKUP_COMMAND,
-    
+
     /* Target mesh set */
     VG_LITE_SET_TARGET_MESH_CONTROL,
-    
+
     VG_LITE_SET_TARGET_MESH_W_H,
 
     /* Flexa disable */
@@ -230,89 +220,88 @@ typedef enum vg_lite_kernel_command
     /* Set distribute consumer0 address */
     VG_LITE_FLEXA_SET_DISTRIBUTE_CONSUMER0,
 
+    /* Configure coupled segment */
+    VG_LITE_FLEXA_SET_CONSUMER1_COUPLED_SEGMENT,
+
+    VG_LITE_FLEXA_SET_PRODUCER0_COUPLED_SEGMENT,
+
     /* Flexa stop consumer frame */
     VG_LITE_FLEXA_STOP_CONSUMER,
 
     /* Flexa stop PRODUCER frame */
     VG_LITE_FLEXA_STOP_PRODUCER,
-}
-vg_lite_kernel_command_t;
+} vg_lite_kernel_command_t;
 
 typedef enum vg_lite_cache_op {
     VG_LITE_CACHE_CLEAN,
     VG_LITE_CACHE_INVALIDATE,
     VG_LITE_CACHE_FLUSH,
-} 
-vg_lite_cache_op_t;
+} vg_lite_cache_op_t;
 
 typedef enum vg_lite_vidmem_pool {
     VG_LITE_POOL_RESERVED_MEMORY1 = 0,
     VG_LITE_POOL_RESERVED_MEMORY2 = 1,
-}
-vg_lite_vidmem_pool_t;
+} vg_lite_vidmem_pool_t;
 
 typedef enum vg_lite_gpu_execute_state {
     VG_LITE_GPU_STOP = 0,
     VG_LITE_GPU_RUN  = 1,
-}
-vg_lite_gpu_execute_state_t;
+} vg_lite_gpu_execute_state_t;
 
 /* Context structure. */
-typedef struct vg_lite_kernel_context {
+typedef struct vg_lite_kernel_context
+{
     /* Command buffer. */
-    void                     *command_buffer[CMDBUF_COUNT];
-    void                     *command_buffer_logical[CMDBUF_COUNT];
-    void                     *command_buffer_klogical[CMDBUF_COUNT];
-    uint32_t                  command_buffer_physical[CMDBUF_COUNT];
-    uint32_t                  end_of_frame;
-    
+    void*    command_buffer[CMDBUF_COUNT];
+    void*    command_buffer_logical[CMDBUF_COUNT];
+    void*    command_buffer_klogical[CMDBUF_COUNT];
+    uint32_t command_buffer_physical[CMDBUF_COUNT];
+    uint32_t end_of_frame;
+
     /* Tessellation buffer. */
-    void                     *tess_buffer;
-    void                     *tessbuf_logical;
-    void                     *tessbuf_klogical;
-    uint32_t                  tessbuf_physical;
+    void*    tess_buffer;
+    void*    tessbuf_logical;
+    void*    tessbuf_klogical;
+    uint32_t tessbuf_physical;
 
     /* power context buffer  */
-    void                     *power_context;
-    void                     *power_context_logical;
-    void                     *power_context_klogical;
-    uint32_t                  power_context_physical;
-    uint32_t                  power_context_size;
-    uint32_t                  power_context_capacity;
+    void*    power_context;
+    void*    power_context_logical;
+    void*    power_context_klogical;
+    uint32_t power_context_physical;
+    uint32_t power_context_size;
+    uint32_t power_context_capacity;
 
     /* Initial command buffer  */
-    void                     *init_command_buffer;
-    void                     *init_command_buffer_logical;
-    void                     *init_command_buffer_klogical;
-    uint32_t                 init_command_buffer_physical;
-    uint32_t                 init_command_buffer_size;
-    uint32_t                 init_command_buffer_offset;
-}
-vg_lite_kernel_context_t;
+    void*    init_command_buffer;
+    void*    init_command_buffer_logical;
+    void*    init_command_buffer_klogical;
+    uint32_t init_command_buffer_physical;
+    uint32_t init_command_buffer_size;
+    uint32_t init_command_buffer_offset;
+} vg_lite_kernel_context_t;
 
-typedef struct frame_buffer_command {
-    void                     *handle;
-    void                     *command_buffer_logical;
-    void                     *command_buffer_klogical;
-    uint32_t                  command_buffer_physical;
-    uint32_t                  command_buffer_size;
-    uint32_t                  offset;
-}
-frame_buffer_command_t;
+typedef struct frame_buffer_command
+{
+    void*    handle;
+    void*    command_buffer_logical;
+    void*    command_buffer_klogical;
+    uint32_t command_buffer_physical;
+    uint32_t command_buffer_size;
+    uint32_t offset;
+} frame_buffer_command_t;
 
 typedef struct capabilities
 {
     uint32_t tiled : 2;
     uint32_t l2_cache : 1;
-}
-capabilities_t;
-    
+} capabilities_t;
+
 typedef union vg_lite_capabilities
 {
     capabilities_t cap;
     uint32_t       data;
-}
-vg_lite_capabilities_t;
+} vg_lite_capabilities_t;
 
 typedef struct vg_lite_kernel_initialize
 {
@@ -336,23 +325,23 @@ typedef struct vg_lite_kernel_initialize
     /* OUTPUT */
 
     /* Context pointer. */
-    vg_lite_kernel_context_t * context;
+    vg_lite_kernel_context_t* context;
 
     /* Capabilities. */
     vg_lite_capabilities_t capabilities;
 
     /* Allocated command buffer. */
-    void * command_buffer[CMDBUF_COUNT];
+    void* command_buffer[CMDBUF_COUNT];
 
     /* GPU address for command buffer. */
     uint32_t command_buffer_gpu[CMDBUF_COUNT];
-    
+
     /* GPU addresses for tesselation buffers. */
     uint32_t physical_addr;
-    
+
     /* Logic addresses for tessellation buffers: used by SW Tessellator. */
-    uint8_t *logical_addr;
-    
+    uint8_t* logical_addr;
+
     /* Size of each level of the tesselation buffer. */
     uint32_t tessbuf_size;
 
@@ -370,15 +359,13 @@ typedef struct vg_lite_kernel_initialize
 
     /* GPU address of fb command buffer. */
     uint32_t fb_command_buffer_gpu;
-}
-vg_lite_kernel_initialize_t;
+} vg_lite_kernel_initialize_t;
 
 typedef struct vg_lite_kernel_terminate
 {
     /* Context to terminate. */
-    vg_lite_kernel_context_t * context;
-}
-vg_lite_kernel_terminate_t;
+    vg_lite_kernel_context_t* context;
+} vg_lite_kernel_terminate_t;
 
 typedef struct vg_lite_kernel_allocate
 {
@@ -399,59 +386,54 @@ typedef struct vg_lite_kernel_allocate
     /* OUTPUT */
 
     /* Memory handle. */
-    void * memory_handle;
+    void* memory_handle;
 
     /* Allocated memory. */
-    void * memory;
+    void* memory;
 
     /* kernel memory */
-    void * kmemory;
+    void* kmemory;
 
     /* GPU address of allocated memory. */
     uint32_t memory_gpu;
-}
-vg_lite_kernel_allocate_t;
+} vg_lite_kernel_allocate_t;
 
 typedef struct vg_lite_kernel_free
 {
     /* Memory handle to free. */
-    void * memory_handle;
-}
-vg_lite_kernel_free_t;
+    void* memory_handle;
+} vg_lite_kernel_free_t;
 
 typedef struct vg_lite_kernel_submit
 {
     /* Context to submit to. */
-    vg_lite_kernel_context_t * context;
+    vg_lite_kernel_context_t* context;
 
     /* Pointer to command buffer. */
-    void * commands;
+    void* commands;
 
     /* Number of bytes in command buffer. */
     uint32_t command_size;
 
     /* Command Buffer ID. */
     uint32_t command_id;
-}
-vg_lite_kernel_submit_t;
+} vg_lite_kernel_submit_t;
 
-typedef enum vg_lite_gpu_reset_type
-{
+typedef enum vg_lite_gpu_reset_type {
     RESTORE_INIT_COMMAND = 0,
     RESTORE_LAST_COMMAND = 1,
     RESTORE_ALL_COMMAND  = 2,
     RESTORE_NONE         = 3,
-}
-vg_lite_gpu_reset_type_t;
+} vg_lite_gpu_reset_type_t;
 
 typedef struct vg_lite_kernel_wait
 {
     /* Context to wait for. */
-    vg_lite_kernel_context_t * context;
+    vg_lite_kernel_context_t* context;
 
     /* Timeout in milliseconds. */
     uint32_t timeout_ms;
-    
+
     /* The event to wait. */
     uint32_t event_mask;
 
@@ -460,21 +442,19 @@ typedef struct vg_lite_kernel_wait
 
     /* After GPU reset, select submit command */
     vg_lite_gpu_reset_type_t reset_type;
-}
-vg_lite_kernel_wait_t;
+} vg_lite_kernel_wait_t;
 
 typedef struct vg_lite_kernel_reset
 {
     /* Context to reset. */
-    vg_lite_kernel_context_t * context;
-    uint32_t delay_resume_flag;
-}
-vg_lite_kernel_reset_t;
+    vg_lite_kernel_context_t* context;
+    uint32_t                  delay_resume_flag;
+} vg_lite_kernel_reset_t;
 
 typedef struct vg_lite_kernel_debug
 {
     /* Context to debug. */
-    vg_lite_kernel_context_t * context;
+    vg_lite_kernel_context_t* context;
 
     /* Bandwidth counter enabler. */
     vg_lite_kernel_counter_t bandwidth_counter;
@@ -498,12 +478,11 @@ typedef struct vg_lite_kernel_debug
      *  [2] - Number of rendered pixels.
      */
     uint32_t pixels[3];
-}
-vg_lite_kernel_debug_t;
+} vg_lite_kernel_debug_t;
 
 typedef struct vg_lite_kernel_map
 {
-    /* INPUT */  
+    /* INPUT */
     uint32_t flags;
 
     /* user memory */
@@ -511,7 +490,7 @@ typedef struct vg_lite_kernel_map
     uint32_t bytes;
 
     /* Logical memory address or NULL. */
-    void * logical;
+    void* logical;
 
     /* Physical memory address or 0. */
     uint32_t physical;
@@ -522,28 +501,25 @@ typedef struct vg_lite_kernel_map
 
     /* OUTPUT */
     /* Memory handle for mapped memory. */
-    void * memory_handle;
+    void* memory_handle;
 
     /* GPU address of mapped memory. */
     uint32_t memory_gpu;
-}
-vg_lite_kernel_map_t;
+} vg_lite_kernel_map_t;
 
 typedef struct vg_lite_kernel_unmap
 {
     /* Memory handle to unmap. */
-    void * memory_handle;
-}
-vg_lite_kernel_unmap_t;
+    void* memory_handle;
+} vg_lite_kernel_unmap_t;
 
 typedef struct vg_lite_kernel_cache
 {
-    vg_lite_cache_op_t cache_op;    
+    vg_lite_cache_op_t cache_op;
 
     /* Memory handle to operation. */
-    void * memory_handle;
-}
-vg_lite_kernel_cache_t;
+    void* memory_handle;
+} vg_lite_kernel_cache_t;
 
 typedef struct vg_lite_kernel_info
 {
@@ -552,66 +528,69 @@ typedef struct vg_lite_kernel_info
 
     /* Check register info. */
     uint32_t reg;
-}
-vg_lite_kernel_info_t;
+} vg_lite_kernel_info_t;
 
 typedef struct vg_lite_kernel_flexa_info
 {
-    uint32_t                    sbi_mode;
-    uint32_t                    sync_mode;
-    uint32_t                    stream_id;
-    uint32_t                    segment_address;
-    uint32_t                    segment_count;
-    uint32_t                    segment_size;
-    uint32_t                    stop_flag;
-    uint32_t                    start_flag;
-    uint32_t                    reset_flag;
-    uint32_t                    plane1_stream_id;
-    uint32_t                    plane2_stream_id;
-    uint32_t                    segment_offset;
-    uint32_t                    mesh_size;
-    uint32_t                    consumer0_start_timeout_mode;
-    uint32_t                    consumer1_start_timeout_mode;
-    uint32_t                    producer0_start_timeout_mode;
-    uint32_t                    producer1_start_timeout_mode;
-    uint32_t                    consumer0_request_timeout_mode;
-    uint32_t                    consumer1_request_timeout_mode;
-    uint32_t                    producer0_request_timeout_mode;
-    uint32_t                    producer1_request_timeout_mode;
-    uint32_t                    consumer0_consumer_id;
-    uint32_t                    consumer1_consumer_id;
-    uint32_t                    producer0_consumer_id;
-    uint32_t                    producer1_consumer_id;
-    uint32_t                    target_width;
-    uint32_t                    target_height;
-    uint8_t                     consumer0_set;
-    uint8_t                     consumer1_set;
-}
-vg_lite_kernel_flexa_info_t;
+    uint32_t sbi_mode;
+    uint32_t sync_mode;
+    uint32_t stream_id;
+    uint32_t segment_address;
+    uint32_t segment_count;
+    uint32_t segment_size;
+    uint32_t stop_flag;
+    uint32_t start_flag;
+    uint32_t reset_flag;
+    uint32_t plane1_stream_id;
+    uint32_t plane2_stream_id;
+    uint32_t segment_offset;
+    uint32_t mesh_size;
+    uint32_t consumer0_start_timeout_mode;
+    uint32_t consumer1_start_timeout_mode;
+    uint32_t producer0_start_timeout_mode;
+    uint32_t producer1_start_timeout_mode;
+    uint32_t consumer0_request_timeout_mode;
+    uint32_t consumer1_request_timeout_mode;
+    uint32_t producer0_request_timeout_mode;
+    uint32_t producer1_request_timeout_mode;
+    uint32_t consumer0_consumer_id;
+    uint32_t consumer1_consumer_id;
+    uint32_t producer0_consumer_id;
+    uint32_t producer1_consumer_id;
+    uint32_t target_width;
+    uint32_t target_height;
+    uint8_t  consumer0_set;
+    uint8_t  consumer1_set;
+    /* Coupled segment registers */
+    uint32_t coupled_seg0_address;
+    uint32_t coupled_seg0_size;
+    uint32_t coupled_seg0_offset;
+    uint32_t coupled_seg1_address;
+    uint32_t coupled_seg1_size;
+    uint32_t coupled_seg1_offset;
+    uint8_t  coupled_seg0_enable;
+    uint8_t  coupled_seg1_enable;
+} vg_lite_kernel_flexa_info_t;
 
 typedef struct vg_lite_kernel_mesh_info
 {
-    uint32_t                    mesh_control;
-    uint32_t                    width;
-    uint32_t                    height;
-}
-vg_lite_kernel_mesh_info_t;
-
+    uint32_t mesh_control;
+    uint32_t width;
+    uint32_t height;
+} vg_lite_kernel_mesh_info_t;
 
 typedef struct vg_lite_kernel_mem
 {
     uint32_t bytes;
 
     vg_lite_vidmem_pool_t pool;
-}
-vg_lite_kernel_mem_t;
+} vg_lite_kernel_mem_t;
 
 typedef struct vg_lite_kernel_cmdcache
 {
     uint32_t physical;
     uint32_t size;
-}
-vg_lite_kernel_cmdcache_t;
+} vg_lite_kernel_cmdcache_t;
 
 typedef struct vg_lite_kernel_map_memory
 {
@@ -622,9 +601,8 @@ typedef struct vg_lite_kernel_map_memory
     uint32_t physical;
 
     /* Logical memory address. */
-    void * logical;
-}
-vg_lite_kernel_map_memory_t;
+    void* logical;
+} vg_lite_kernel_map_memory_t;
 
 typedef struct vg_lite_kernel_unmap_memory
 {
@@ -632,49 +610,43 @@ typedef struct vg_lite_kernel_unmap_memory
     uint32_t bytes;
 
     /* Logical memory address. */
-    void * logical;
-}
-vg_lite_kernel_unmap_memory_t;
+    void* logical;
+} vg_lite_kernel_unmap_memory_t;
 
 typedef struct vg_lite_kernel_close
 {
-    vg_lite_kernel_context_t * context;
-}
-vg_lite_kernel_close_t;
+    vg_lite_kernel_context_t* context;
+} vg_lite_kernel_close_t;
 
 typedef struct vg_lite_kernel_export_memory
 {
     int32_t fd;
-}
-vg_lite_kernel_export_memory_t;
+} vg_lite_kernel_export_memory_t;
 
 typedef struct vg_lite_kernel_hardware_running_time
 {
     unsigned long run_time;
-    int32_t hertz;
-}
-vg_lite_kernel_hardware_running_time_t;
+    int32_t       hertz;
+} vg_lite_kernel_hardware_running_time_t;
 
 typedef struct vg_lite_kernel_delay_resume
 {
     uint32_t set_delay_resume;
     uint32_t query_delay_resume;
-}
-vg_lite_kernel_delay_resume_t;
+} vg_lite_kernel_delay_resume_t;
 
 typedef struct vg_lite_kernel_gpu_clock_state
 {
     uint32_t state;
-}
-vg_lite_kernel_gpu_clock_state_t;
+} vg_lite_kernel_gpu_clock_state_t;
 
-vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void * data);
+vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void* data);
 
 vg_lite_error_t record_running_time(void);
 
 extern uint32_t init_buffer[12];
 extern uint32_t is_init;
-extern size_t physical_address;
+extern size_t   physical_address;
 
 #ifdef __cplusplus
 }

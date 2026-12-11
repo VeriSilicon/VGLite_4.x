@@ -32,13 +32,13 @@
 #include "vg_lite_kernel.h"
 #include "vg_lite_ioctl.h"
 
-static int device = 0;
+static int      device = 0;
 static uint32_t length = 0;
-static void * mapped = NULL;
+static void*    mapped = NULL;
 
-vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void * data)
+vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void* data)
 {
-    struct ioctl_data to_kernel;
+    struct ioctl_data     to_kernel;
     static const uint32_t bytes[] = {
         sizeof(vg_lite_kernel_initialize_t),
         sizeof(vg_lite_kernel_terminate_t),
@@ -75,6 +75,8 @@ vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void * data)
         sizeof(vg_lite_kernel_flexa_info_t),
         sizeof(vg_lite_kernel_flexa_info_t),
         sizeof(vg_lite_kernel_flexa_info_t),
+        sizeof(vg_lite_kernel_flexa_info_t),
+        sizeof(vg_lite_kernel_flexa_info_t),
     };
 
     if (device == 0) {
@@ -86,8 +88,7 @@ vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void * data)
         length = MAX_CONTIGUOUS_SIZE;
 
         mapped = mmap(NULL, length, PROT_READ | PROT_WRITE, MAP_SHARED, device, 0);
-        if ((mapped == NULL) ||
-            (mapped == (char *)-1)) {
+        if ((mapped == NULL) || (mapped == (char*)-1)) {
             close(device);
             device = 0;
             return VG_LITE_GENERIC_IO;
@@ -95,8 +96,8 @@ vg_lite_error_t vg_lite_kernel(vg_lite_kernel_command_t command, void * data)
     }
 
     to_kernel.command = command;
-    to_kernel.buffer = data;
-    to_kernel.bytes = bytes[command];
+    to_kernel.buffer  = data;
+    to_kernel.bytes   = bytes[command];
 
     if (ioctl(device, VG_LITE_IOCTL, &to_kernel) < 0)
         return VG_LITE_GENERIC_IO;

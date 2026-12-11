@@ -31,7 +31,7 @@
 
 #define VGLITE_MEM_ALIGNMENT      128
 
-#define VGLITE_EVENT_FRAME_END    2  
+#define VGLITE_EVENT_FRAME_END    2
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,8 +40,8 @@ extern "C" {
  @brief Wait a number of milliseconds.
 
  @discussion
- The VGLite hardware requires some waiting when changing clock frequencies or issuing a reset. This is the wrapper function
- for the delay function.
+ The VGLite hardware requires some waiting when changing clock frequencies or issuing a reset. This is the wrapper
+ function for the delay function.
 
  @param milliseconds
  The number of milliseconds to wait.
@@ -53,8 +53,8 @@ void vg_lite_hal_delay(uint32_t milliseconds);
 
  @discussion
  The VGLite kernel knows how to program its own hardware, but in any SOC there might be additional control required for
- turning on the power or initializing the clocks. This function gets called by the VGLite kernel before the VGLite graphics
- hardware gets initialized by the VGLite kernel itself and allows for SOC power management control.
+ turning on the power or initializing the clocks. This function gets called by the VGLite kernel before the VGLite
+ graphics hardware gets initialized by the VGLite kernel itself and allows for SOC power management control.
 
  The implementer should make sure that on exit of this function the power and clock to the VGLite graphics hardware is
  turned on and stable.
@@ -97,19 +97,20 @@ void vg_lite_hal_deinitialize(void);
  A pointer to an opaque structure that will be used as the memory handle. NULL should be returned if there is not
  enough memory.
  */
-vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidmem_pool_t pool, void **logical, void **klogical, uint32_t *physical, void **node);
+vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidmem_pool_t pool, void** logical,
+                                                void** klogical, uint32_t* physical, void** node);
 
 /*!
  @brief Free contiguous video memory.
 
  @discussion
- Free the memory allocated by {@link vg_lite_hal_allocate_contiguous}. After this function returns, the associated memory
- handle is no longer a valid handle.
+ Free the memory allocated by {@link vg_lite_hal_allocate_contiguous}. After this function returns, the associated
+ memory handle is no longer a valid handle.
 
  @param memory_handle
  A pointer to an opaque structure returned by {@link vg_lite_hal_allocate_contiguous}.
  */
-void vg_lite_hal_free_contiguous(void * memory_handle);
+void vg_lite_hal_free_contiguous(void* memory_handle);
 
 /*!
  @brief remove unfree node when continuously allocate buffer without free buffer.
@@ -146,26 +147,27 @@ void vg_lite_hal_free_os_heap(void);
  A pointer to an opaque structure that will be used as the memory handle. NULL should be returned if there is
  not enough system resources to map the region.
  */
-void * vg_lite_hal_map(uint32_t flags, uint32_t bytes, void *logical, uint32_t physical, int32_t dma_buf_fd, uint32_t *gpu);
+void* vg_lite_hal_map(uint32_t flags, uint32_t bytes, void* logical, uint32_t physical, int32_t dma_buf_fd,
+                      uint32_t* gpu);
 
 /*!
  @brief Unmap a previously mapped region.
 
  @discussion
- If a mapped region by {@link vg_lite_hal_map} is no longer needed, it should be unmapped to free up any allocated system
- resources used when mapping the region.
+ If a mapped region by {@link vg_lite_hal_map} is no longer needed, it should be unmapped to free up any allocated
+ system resources used when mapping the region.
 
  @param memory_handle
  A pointer to an opaque structure returned by {@link vg_lite_hal_map}.
  */
-void vg_lite_hal_unmap(void *memory_handle);
+void vg_lite_hal_unmap(void* memory_handle);
 
 /*!
  @brief Execute a memory barrier.
 
  @discussion
- Some systems require a a memory barrier to make sure all store operations in the CPU have been handled. This is the wrapper
- function for a memory barrier.
+ Some systems require a a memory barrier to make sure all store operations in the CPU have been handled. This is the
+ wrapper function for a memory barrier.
  */
 void vg_lite_hal_barrier(void);
 
@@ -173,8 +175,8 @@ void vg_lite_hal_barrier(void);
  @brief Read data from a register from the VGLite graphics hardware.
 
  @discussion
- In order to communicate with the VGLite graphics hardware, the kernel needs to read and write to some hardware registers.
- In each SOC those registers could be allocated at a different space in the physical memory map.
+ In order to communicate with the VGLite graphics hardware, the kernel needs to read and write to some hardware
+ registers. In each SOC those registers could be allocated at a different space in the physical memory map.
 
  @param address
  The relative address of the VGLite graphics hardware register to read from.
@@ -188,8 +190,8 @@ uint32_t vg_lite_hal_peek(uint32_t address);
  @brief Write data to a register from the VGLite graphics hardware.
 
  @discussion
- In order to communicate with the VGLite graphics hardware, the kernel needs to read and write to some hardware registers.
- In each SOC those registers could be allocated at a different space in the physical memory map.
+ In order to communicate with the VGLite graphics hardware, the kernel needs to read and write to some hardware
+ registers. In each SOC those registers could be allocated at a different space in the physical memory map.
 
  @param address
  The relative address of the VGLite graphics hardware register to write to.
@@ -205,7 +207,7 @@ void vg_lite_hal_poke(uint32_t address, uint32_t data);
  @param data
  The data to get the remaining allocate contiguous video memory bytes.
  */
-vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t *mem);
+vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t* mem);
 
 /*!
  @brief Map contiguous physical memory into the user space.
@@ -215,7 +217,7 @@ vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t *mem);
  physical means the physical address of the memory region to map.logical means
  the return logical address of the memory region after map.
  */
-vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t *node);
+vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t* node);
 
 /*!
  @brief Unmap a previously mapped region.
@@ -224,18 +226,18 @@ vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t *node);
  This node have 2 attributes, bytes means the number of bytes to unmap.logical means
  the logical address of the memory region to unmap.
  */
-vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t *node);
+vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t* node);
 
 /*!
  @brief Wait until an interrupt from the VGLite graphics hardware has been received.
 
  @discussion
- Currently, the VGLite API is synchronous. This means that after each call it will wait until the VGLite graphics hardware
- has completed. The VGLite graphics hardware will send an interrupt when it is finished, and this function will wait until
- that interrupt has been received by the operating system.
+ Currently, the VGLite API is synchronous. This means that after each call it will wait until the VGLite graphics
+ hardware has completed. The VGLite graphics hardware will send an interrupt when it is finished, and this function will
+ wait until that interrupt has been received by the operating system.
 
- A timeout value is specified in order if the kernel wants to wait for a specific number of milliseconds fir the interrupt to
- occur. If the interrupt does not occur in the specified timeout, a timeout error will be returned.
+ A timeout value is specified in order if the kernel wants to wait for a specific number of milliseconds fir the
+ interrupt to occur. If the interrupt does not occur in the specified timeout, a timeout error will be returned.
 
  @param timeout
  The number of milliseconds to wait for the interrupt before returning a timeout error. If timeout = 0xFFFFFFFF
@@ -247,28 +249,28 @@ vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t *node);
  @result
  A boolean value indicating whether the interrupt was received (1) or not (0).
  */
-int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t *value);
+int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t* value);
 
 /*!
- @brief After call vg_lite_hal_map(), flush cpu cache according the direction 
+ @brief After call vg_lite_hal_map(), flush cpu cache according the direction
  spicified by parameter cache_op.
  */
-vg_lite_error_t vg_lite_hal_operation_cache(void *handle, vg_lite_cache_op_t cache_op);
+vg_lite_error_t vg_lite_hal_operation_cache(void* handle, vg_lite_cache_op_t cache_op);
 
 /*!
- @brief export memory to dma buf, and get the dma buf fd 
+ @brief export memory to dma buf, and get the dma buf fd
  */
-vg_lite_error_t vg_lite_hal_memory_export(int32_t *fd);
+vg_lite_error_t vg_lite_hal_memory_export(int32_t* fd);
 
 /*!
  @brief print message
  */
-void vg_lite_hal_print(char *format, ...);
+void vg_lite_hal_print(char* format, ...);
 
 /*!
  @brief trace message
  */
-void vg_lite_hal_trace(char *format, ...);
+void vg_lite_hal_trace(char* format, ...);
 
 /*!
  @brief error number to string
@@ -278,12 +280,12 @@ const char* vg_lite_hal_Status2Name(vg_lite_error_t status);
 /*!
  @brief allocate virtual memory from os
  */
-vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void **memory);
+vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void** memory);
 
 /*!
  @brief free virtual memory
  */
-vg_lite_error_t vg_lite_hal_free(void *memory);
+vg_lite_error_t vg_lite_hal_free(void* memory);
 
 /*!
  @brief set gpu execute state

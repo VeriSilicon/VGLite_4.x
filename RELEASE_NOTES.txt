@@ -25,6 +25,12 @@ LIMITATION
 
 CHANGES
 =======
+Jul 2026: vglite_4_1_0
+    1. Add gcFEATURE_VG_HW_STROKE for hardware acceleration stroke.
+    2. Add gcFEATURE_VG_A24_MASK for A2, A4 as mask formats.
+    3. Add gcFEATURE_VG_MESH_WITH_DECNANO for removing limitation that mesh and decnano cannot work together.
+    4. Add gcFEATURE_VG_FULL_RANGE_YUV2RGB for YUV to RGB full range conversion.
+    5. Some refactor. 
 
 May 2026: vglite_4_0_132
 
@@ -34,7 +40,7 @@ May 2026: vglite_4_0_132
     4. Add gcFEATURE_VG_A124_A8L8 to support A1/A2/A4/L4/A8L8 input and A1/A2/A4/A8L8 output.
     5. Add gcFEATURE_VG_MESH_FOR_FRAME for slice rendering and gcFEATURE_VG_SIMPLE_BLT for copying slice buffer.
     6. Support nuttx OS.
-	
+
 May 2025: vglite_4_0_112
 -------------------------
 

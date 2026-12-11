@@ -29,13 +29,20 @@ include ../Makefile.def
 OUT = ../bin
 NAME = libvg_lite.so
 
-SOURCES = vg_lite_dump.c vg_lite.c vg_lite_path.c vg_lite_stroke.c vg_lite_matrix.c vg_lite_image.c vg_lite_chip.c ./linux/vg_lite_os.c ./linux/vg_lite_ioctl.c
+SOURCES = vg_lite_dump.c vg_lite.c vg_lite_path.c vg_lite_stroke.c vg_lite_matrix.c vg_lite_image.c vg_lite_chip.c \
+	  vg_lite_query.c vg_lite_command.c vg_lite_interface.c ./linux/vg_lite_os.c
+
+SOURCES += ./linux/vg_lite_ioctl.c
 
 CFLAGS += -I../inc -I../VGLiteKernel -I. -I./linux
 
 LDFLAGS += -fPIC -shared -Wl,-z,defs
 LDFLAGS += -Wl,--version-script=vglite.map
-LDFLAGS += -lpthread -lpng -lm
+LDFLAGS += -lpthread -lm
+ifeq ($(DUMP_PNG), 1)
+CFLAGS += -DDUMP_PNG=1
+LDFLAGS += lpng
+endif
 
 ifeq ($(dumpAPI), 1)
 LDFLAGS += -L../../Dump_api/bin

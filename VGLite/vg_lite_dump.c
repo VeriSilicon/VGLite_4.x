@@ -32,46 +32,50 @@
 #include <string.h>
 #include "vg_lite_context.h"
 #ifdef _WIN32
-    #include <windows.h>
+#include <windows.h>
 #elif defined(__ZEPHYR__)
-    #include <zephyr.h>
-    #include <fs/fs.h>
-#else
-    #include <stdbool.h>
-    #include <pthread.h>
-    #include <unistd.h>
+#include <zephyr.h>
+#include <fs/fs.h>
+#elif defined(__linux__)
+#include <stdbool.h>
+#include <pthread.h>
+#include <unistd.h>
 #endif
 
-#ifdef __linux__
+#if defined(__linux__) && DUMP_PNG
 #include "png.h"
+#endif
+
+#if DUMP_COMMAND || DUMP_IMAGE
+FILE*        fp;
+vg_lite_char filename[30];
 #endif
 
 #if DUMP_CAPTURE || DUMP_LAST_CAPTURE
 
-static vg_lite_int32_t DumpFlag  = 0;
-static vg_lite_void * dump_mutex = NULL;
+static vg_lite_int32_t DumpFlag   = 0;
+static vg_lite_void*   dump_mutex = NULL;
 #if defined(__ZEPHYR__)
 typedef struct _vglitesDUMP_FILE_INFO
 {
-    vg_lite_void *    _debugFile;
-    vg_lite_uint32_t   _threadID;
-}vglitesDUMP_FILE_INFO;
+    vg_lite_void*    _debugFile;
+    vg_lite_uint32_t _threadID;
+} vglitesDUMP_FILE_INFO;
 #else
 typedef struct _vglitesDUMP_FILE_INFO
 {
-    FILE *    _debugFile;
-    vg_lite_uint32_t   _threadID;
-}vglitesDUMP_FILE_INFO;
+    FILE*            _debugFile;
+    vg_lite_uint32_t _threadID;
+} vglitesDUMP_FILE_INFO;
 #endif
 
-typedef struct _vglitesBUFFERED_OUTPUT * vglitesBUFFERED_OUTPUT_PTR;
+typedef struct _vglitesBUFFERED_OUTPUT* vglitesBUFFERED_OUTPUT_PTR;
 typedef struct _vglitesBUFFERED_OUTPUT
 {
-    vg_lite_int32_t                         indent;
-    vglitesBUFFERED_OUTPUT_PTR  prev;
-    vglitesBUFFERED_OUTPUT_PTR  next;
-}
-vglitesBUFFERED_OUTPUT;
+    vg_lite_int32_t            indent;
+    vglitesBUFFERED_OUTPUT_PTR prev;
+    vglitesBUFFERED_OUTPUT_PTR next;
+} vglitesBUFFERED_OUTPUT;
 
 static vglitesBUFFERED_OUTPUT     _outputBuffer[1];
 static vglitesBUFFERED_OUTPUT_PTR _outputBufferHead = NULL;
@@ -91,47 +95,40 @@ static K_MUTEX_DEFINE(_dumpFileMutex);
     ((n) + ((align) - 1)) & ~((align) - 1) \
 )
 #if defined(__ZEPHYR__)
-static vg_lite_void *_SetDumpFile(
-    vg_lite_void *File, vg_lite_int32_t CloseOldFile
-    );
-#else
-static FILE *_SetDumpFile(
-    FILE *File, vg_lite_int32_t CloseOldFile
-    );
+static vg_lite_void* _SetDumpFile(vg_lite_void* File, vg_lite_int32_t CloseOldFile);
+#elif defined(__linux__) || defined(_WIN32)
+static FILE* _SetDumpFile(FILE* File, vg_lite_int32_t CloseOldFile);
 #endif
 
-vg_lite_error_t vg_lite_CreateMutex(vg_lite_void **Mutex)
+vg_lite_error_t vg_lite_CreateMutex(vg_lite_void** Mutex)
 {
 #ifdef _WIN32
-    vg_lite_void *handle;
+    vg_lite_void* handle;
 
-    assert(Mutex!=NULL);
+    assert(Mutex != NULL);
     handle = CreateMutex(NULL, 0, NULL);
-    
-    if (handle == NULL)
-    {
+
+    if (handle == NULL) {
         return VG_LITE_OUT_OF_RESOURCES;
     }
 
     *Mutex = handle;
 #elif defined(__ZEPHYR__)
-    struct k_mutex *mutex = NULL;
+    struct k_mutex* mutex = NULL;
     /* Validate the arguments. */
     assert(Mutex != NULL);
 
     mutex = vg_lite_os_malloc(sizeof(*mutex));
-    if (mutex)
-    {
+    if (mutex) {
         k_mutex_init(mutex);
-        *Mutex = (vg_lite_void *) mutex;
+        *Mutex = (vg_lite_void*)mutex;
     }
-    else
-    {
+    else {
         return VG_LITE_OUT_OF_RESOURCES;
     }
-#else
-    pthread_mutex_t* mutex = NULL;
-    pthread_mutexattr_t   mta;
+#elif defined(__linux__)
+    pthread_mutex_t*    mutex = NULL;
+    pthread_mutexattr_t mta;
     /* Validate the arguments. */
     assert(Mutex != NULL);
 
@@ -148,13 +145,12 @@ vg_lite_error_t vg_lite_CreateMutex(vg_lite_void **Mutex)
     pthread_mutexattr_destroy(&mta);
 
     /* Return mutex to caller. */
-    *Mutex = (vg_lite_void *) mutex;
+    *Mutex = (vg_lite_void*)mutex;
 #endif
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t
-vg_lite_AcquireMutex(vg_lite_void *Mutex, vg_lite_uint32_t Timeout)
+vg_lite_error_t vg_lite_AcquireMutex(vg_lite_void* Mutex, vg_lite_uint32_t Timeout)
 {
     vg_lite_error_t status = VG_LITE_SUCCESS;
 #ifdef _WIN32
@@ -163,13 +159,9 @@ vg_lite_AcquireMutex(vg_lite_void *Mutex, vg_lite_uint32_t Timeout)
     /* Validate the arguments. */
     assert(Mutex != NULL);
 
-    milliSeconds = (Timeout == ((vg_lite_uint32_t) ~0U))
-        ? INFINITE
-        : Timeout;
+    milliSeconds = (Timeout == ((vg_lite_uint32_t)~0U)) ? INFINITE : Timeout;
 
-    if (WaitForSingleObject((HANDLE) Mutex,
-                            milliSeconds) == WAIT_TIMEOUT)
-    {
+    if (WaitForSingleObject((HANDLE)Mutex, milliSeconds) == WAIT_TIMEOUT) {
         /* Timeout. */
         return VG_LITE_TIMEOUT;
     }
@@ -179,50 +171,42 @@ vg_lite_AcquireMutex(vg_lite_void *Mutex, vg_lite_uint32_t Timeout)
     /* Validate the arguments. */
     assert(Mutex != NULL);
 
-    z_timeout = (Timeout == ((vg_lite_uint32_t) ~0U)) ? K_FOREVER : K_MSEC(Timeout);
+    z_timeout = (Timeout == ((vg_lite_uint32_t)~0U)) ? K_FOREVER : K_MSEC(Timeout);
 
-    if (k_mutex_lock(Mutex, z_timeout))
-    {
+    if (k_mutex_lock(Mutex, z_timeout)) {
         /* Timeout. */
         return VG_LITE_TIMEOUT;
     }
-#else
-    pthread_mutex_t *mutex;
+#elif defined(__linux__)
+    pthread_mutex_t* mutex;
     /* Validate the arguments. */
     assert(Mutex != NULL);
 
     /* Cast the pointer. */
-    mutex = (pthread_mutex_t *) Mutex;
+    mutex = (pthread_mutex_t*)Mutex;
 
     /* Test for infinite. */
-    if (Timeout == ((vg_lite_uint32_t) ~0U))
-    {
+    if (Timeout == ((vg_lite_uint32_t)~0U)) {
         /* Lock the mutex. */
-        if (pthread_mutex_lock(mutex))
-        {
+        if (pthread_mutex_lock(mutex)) {
             /* Some error. */
             status = VG_LITE_GENERIC_IO;
         }
-        else
-        {
+        else {
             /* Success. */
             status = VG_LITE_SUCCESS;
         }
     }
-    else
-    {
+    else {
         /* Try locking the mutex. */
-        if (pthread_mutex_trylock(mutex))
-        {
+        if (pthread_mutex_trylock(mutex)) {
             /* Assume timeout. */
             status = VG_LITE_TIMEOUT;
 
             /* Loop while not timeout. */
-            while (Timeout-- > 0)
-            {
+            while (Timeout-- > 0) {
                 /* Try locking the mutex. */
-                if (pthread_mutex_trylock(mutex) == 0)
-                {
+                if (pthread_mutex_trylock(mutex) == 0) {
                     /* Success. */
                     status = VG_LITE_SUCCESS;
                     break;
@@ -232,8 +216,7 @@ vg_lite_AcquireMutex(vg_lite_void *Mutex, vg_lite_uint32_t Timeout)
                 usleep(1000);
             }
         }
-        else
-        {
+        else {
             /* Success. */
             status = VG_LITE_SUCCESS;
         }
@@ -242,16 +225,14 @@ vg_lite_AcquireMutex(vg_lite_void *Mutex, vg_lite_uint32_t Timeout)
     return status;
 }
 
-vg_lite_error_t
-vg_lite_ReleaseMutex(vg_lite_void *Mutex)
+vg_lite_error_t vg_lite_ReleaseMutex(vg_lite_void* Mutex)
 {
 #ifdef _WIN32
-        /* Validate the arguments. */
+    /* Validate the arguments. */
     assert(Mutex != NULL);
 
     /* Release the fast mutex. */
-    if (!ReleaseMutex((vg_lite_void *) Mutex))
-    {
+    if (!ReleaseMutex((vg_lite_void*)Mutex)) {
         return VG_LITE_NOT_SUPPORT;
     }
 #elif defined(__ZEPHYR__)
@@ -259,14 +240,14 @@ vg_lite_ReleaseMutex(vg_lite_void *Mutex)
     assert(Mutex != NULL);
 
     k_mutex_unlock(Mutex);
-#else
-    pthread_mutex_t *mutex;
+#elif defined(__linux__)
+    pthread_mutex_t* mutex;
 
     /* Validate the arguments. */
     assert(Mutex != NULL);
 
     /* Cast the pointer. */
-    mutex = (pthread_mutex_t *) Mutex;
+    mutex = (pthread_mutex_t*)Mutex;
 
     /* Release the mutex. */
     pthread_mutex_unlock(mutex);
@@ -288,47 +269,37 @@ vg_lite_ReleaseMutex(vg_lite_void *Mutex)
 
 #define STACK_THREAD_NUMBER 1
 
-static vg_lite_uint32_t                         _usedFileSlot = 0;
-static vg_lite_uint32_t                         _currentPos = 0;
-static vglitesDUMP_FILE_INFO            _FileArray[STACK_THREAD_NUMBER];
+static vg_lite_uint32_t _usedFileSlot = 0;
+#if defined(__linux__) || defined(_WIN32)
+static vg_lite_uint32_t _currentPos = 0;
+#endif
+static vglitesDUMP_FILE_INFO _FileArray[STACK_THREAD_NUMBER];
 
 #define vglitemOPT_VALUE(ptr)           (((ptr) == NULL) ? 0 : *(ptr))
 
-vg_lite_error_t vg_lite_PrintStrVSafe(
-    vg_lite_char * String,
-    size_t StringSize,
-    vg_lite_uint32_t * Offset,
-    const vg_lite_char * Format,
-    va_list Arguments
-    )
+vg_lite_error_t vg_lite_PrintStrVSafe(vg_lite_char* String, size_t StringSize, vg_lite_uint32_t* Offset,
+                                      const vg_lite_char* Format, va_list Arguments)
 {
     vg_lite_uint32_t offset = vglitemOPT_VALUE(Offset);
-    vg_lite_error_t status = VG_LITE_SUCCESS;
+    vg_lite_error_t  status = VG_LITE_SUCCESS;
 
     /* Verify the arguments. */
     assert(String != NULL);
     assert(StringSize > 0);
     assert(Format != NULL);
 
-    if (offset < StringSize - 1)
-    {
+    if (offset < StringSize - 1) {
         /* Print into the string. */
-        vg_lite_int32_t n = vsnprintf(String + offset,
-                             StringSize - offset,
-                             Format,
-                             Arguments);
+        vg_lite_int32_t n = vsnprintf(String + offset, StringSize - offset, Format, Arguments);
 
-        if (n < 0 || n >= (vg_lite_int32_t)(StringSize - offset))
-        {
+        if (n < 0 || n >= (vg_lite_int32_t)(StringSize - offset)) {
             status = VG_LITE_GENERIC_IO;
         }
-        else if (Offset)
-        {
+        else if (Offset) {
             *Offset = offset + n;
         }
     }
-    else
-    {
+    else {
         status = VG_LITE_OUT_OF_RESOURCES;
     }
 
@@ -336,15 +307,10 @@ vg_lite_error_t vg_lite_PrintStrVSafe(
     return status;
 }
 
-vg_lite_error_t vg_lite_PrintStrSafe(
-    vg_lite_char * String,
-    size_t StringSize,
-    vg_lite_uint32_t * Offset,
-    const vg_lite_char* Format,
-    ...
-    )
+vg_lite_error_t vg_lite_PrintStrSafe(vg_lite_char* String, size_t StringSize, vg_lite_uint32_t* Offset,
+                                     const vg_lite_char* Format, ...)
 {
-    va_list arguments;
+    va_list         arguments;
     vg_lite_error_t status = VG_LITE_SUCCESS;
 
     /* Verify the arguments. */
@@ -352,49 +318,36 @@ vg_lite_error_t vg_lite_PrintStrSafe(
     assert(StringSize > 0);
     assert(Format != NULL);
 
-
     /* Route through vgliteoOS_PrintStrVSafe. */
     va_start(arguments, Format);
-    status = vg_lite_PrintStrVSafe(String, StringSize,
-                                   Offset,
-                                   Format, arguments);
+    status = vg_lite_PrintStrVSafe(String, StringSize, Offset, Format, arguments);
 
     va_end(arguments);
 
     return status;
 }
 #if defined(__ZEPHYR__)
-vg_lite_void
-vg_lite_SetDebugFile(
-    const vg_lite_char* FileName
-    )
+vg_lite_void vg_lite_SetDebugFile(const vg_lite_char* FileName)
 {
-    vg_lite_void *debugFile;
+    vg_lite_void* debugFile;
 
-    if (FileName != NULL)
-    {
+    if (FileName != NULL) {
         /* Don't change it to 'w' !!!*/
         debugFile = vg_lite_os_fopen(FileName, "a");
-        if (debugFile)
-        {
+        if (debugFile) {
             _SetDumpFile(debugFile, 1);
         }
     }
 }
-#else
-vg_lite_void
-vg_lite_SetDebugFile(
-    const vg_lite_char* FileName
-    )
+#elif defined(__linux__) || defined(_WIN32)
+vg_lite_void vg_lite_SetDebugFile(const vg_lite_char* FileName)
 {
-    FILE *debugFile;
+    FILE* debugFile;
 
-    if (FileName != NULL)
-    {
+    if (FileName != NULL) {
         /* Don't change it to 'w' !!!*/
         debugFile = fopen(FileName, "a");
-        if (debugFile)
-        {
+        if (debugFile) {
             _SetDumpFile(debugFile, 1);
         }
     }
@@ -405,21 +358,21 @@ vg_lite_SetDebugFile(
 ****************************** OS-dependent Macros *****************************
 \******************************************************************************/
 #ifdef __linux__
-#   define vglitemGETTHREADID() \
+#define vglitemGETTHREADID() \
     (vg_lite_uint32_t) pthread_self()
 
-#   define vglitemGETPROCESSID() \
+#define vglitemGETPROCESSID() \
     getpid()
 
-#elif defined (__ZEPHYR__)
-#   define vglitemGETTHREADID() \
+#elif defined(__ZEPHYR__)
+#define vglitemGETTHREADID() \
     (vg_lite_uint32_t) k_current_get()
 
-#   define vglitemGETPROCESSID() \
+#define vglitemGETPROCESSID() \
     (vg_lite_uint32_t) k_current_get()
 
-#else
-#   define vglitemLOCKSECTION() \
+#elif defined(_WIN32)
+#define vglitemLOCKSECTION() \
     static HANDLE __lockHandle__; \
     \
     if (__lockHandle__ == NULL) \
@@ -429,41 +382,48 @@ vg_lite_SetDebugFile(
     \
     WaitForSingleObject(__lockHandle__, INFINITE)
 
-#   define vglitemUNLOCKSECTION() \
+#define vglitemUNLOCKSECTION() \
     ReleaseMutex(__lockHandle__)
 
-#   define vglitemGETPROCESSID() \
+#define vglitemGETPROCESSID() \
     GetCurrentProcessId()
 
-#   define vglitemGETTHREADID() \
+#define vglitemGETTHREADID() \
     GetCurrentThreadId()
+
+#else
+#define vglitemLOCKSECTION()
+#define vglitemUNLOCKSECTION()
+#define vglitemGETPROCESSID() 0
+#define vglitemGETTHREADID()  0
+
 #endif
 
-#if defined(__linux__) || defined (__ZEPHYR__)
-#ifdef __STRICT_ANSI__  
-#   define vglitemSPRINTF(Destination, Size, Message, Value) \
+#if defined(__linux__) || defined(__ZEPHYR__)
+#ifdef __STRICT_ANSI__
+#define vglitemSPRINTF(Destination, Size, Message, Value) \
         sprintf(Destination, Message, Value)
 
-#   define vglitemVSPRINTF(Destination, Size, Message, Arguments) \
+#define vglitemVSPRINTF(Destination, Size, Message, Arguments) \
         vsprintf(Destination, Message, Arguments)
 #else
-#   define vglitemSPRINTF(Destination, Size, Message, Value) \
+#define vglitemSPRINTF(Destination, Size, Message, Value) \
         snprintf(Destination, Size, Message, Value)
 
-#   define vglitemVSPRINTF(Destination, Size, Message, Arguments) \
+#define vglitemVSPRINTF(Destination, Size, Message, Arguments) \
         vsnprintf(Destination, Size, Message, Arguments)
 #endif
 
-#   define vglitemSTRCAT(Destination, Size, String) \
+#define vglitemSTRCAT(Destination, Size, String) \
     strncat(Destination, String, Size)
 #else
-#   define vglitemSPRINTF(Destination, Size, Message, Value) \
+#define vglitemSPRINTF(Destination, Size, Message, Value) \
     sprintf_s(Destination, Size, Message, Value)
 
-#   define vglitemVSPRINTF(Destination, Size, Message, Arguments) \
+#define vglitemVSPRINTF(Destination, Size, Message, Arguments) \
     vsnprintf_s(Destination, Size, Size, Message, Arguments)
 
-#   define vglitemSTRCAT(Destination, Size, String) \
+#define vglitemSTRCAT(Destination, Size, String) \
     strcat_s(Destination, Size, String)
 
 #endif
@@ -476,9 +436,9 @@ vg_lite_error_t vgliteoDUMP_SetDumpFlag(vg_lite_int32_t DumpState)
 }
 
 #if defined(__ZEPHYR__)
-static vg_lite_void *_SetDumpFile(vg_lite_void *File, vg_lite_int32_t CloseOldFile)
+static vg_lite_void* _SetDumpFile(vg_lite_void* File, vg_lite_int32_t CloseOldFile)
 {
-    vg_lite_void *oldFile = NULL;
+    vg_lite_void*    oldFile      = NULL;
     vg_lite_uint32_t selfThreadID = vglitemGETTHREADID();
     vg_lite_uint32_t pos;
     vg_lite_uint32_t tmpCurPos;
@@ -486,17 +446,12 @@ static vg_lite_void *_SetDumpFile(vg_lite_void *File, vg_lite_int32_t CloseOldFi
     tmpCurPos = _currentPos;
 
     /* Find if this thread has already been recorded */
-    for (pos = 0; pos < _usedFileSlot; pos++)
-    {
-        if (selfThreadID == _FileArray[pos]._threadID)
-        {
-            if (_FileArray[pos]._debugFile != NULL &&
-                _FileArray[pos]._debugFile != File &&
-                CloseOldFile)
-            {
+    for (pos = 0; pos < _usedFileSlot; pos++) {
+        if (selfThreadID == _FileArray[pos]._threadID) {
+            if (_FileArray[pos]._debugFile != NULL && _FileArray[pos]._debugFile != File && CloseOldFile) {
                 /* Close the earliest existing file handle. */
                 vg_lite_os_fclose(_FileArray[pos]._debugFile);
-                _FileArray[pos]._debugFile =  NULL;
+                _FileArray[pos]._debugFile = NULL;
             }
 
             oldFile = _FileArray[pos]._debugFile;
@@ -507,18 +462,16 @@ static vg_lite_void *_SetDumpFile(vg_lite_void *File, vg_lite_int32_t CloseOldFi
     }
 
     /* Test if we have exhausted our thread buffers. One thread one buffer. */
-    if (tmpCurPos == STACK_THREAD_NUMBER)
-    {
+    if (tmpCurPos == STACK_THREAD_NUMBER) {
         goto error;
     }
 
     /* Record this new thread */
     _FileArray[tmpCurPos]._debugFile = File;
-    _FileArray[tmpCurPos]._threadID = selfThreadID;
-    _currentPos = ++tmpCurPos;
+    _FileArray[tmpCurPos]._threadID  = selfThreadID;
+    _currentPos                      = ++tmpCurPos;
 
-    if (_usedFileSlot < STACK_THREAD_NUMBER)
-    {
+    if (_usedFileSlot < STACK_THREAD_NUMBER) {
         _usedFileSlot++;
     }
 
@@ -533,34 +486,29 @@ error:
     return oldFile;
 }
 
-#else
+#elif defined(__linux__) || defined(_WIN32)
 
-static FILE *_SetDumpFile(FILE *File, vg_lite_int32_t CloseOldFile)
+static FILE* _SetDumpFile(FILE* File, vg_lite_int32_t CloseOldFile)
 {
-    FILE *oldFile = NULL;
+    FILE*            oldFile      = NULL;
     vg_lite_uint32_t selfThreadID = vglitemGETTHREADID();
     vg_lite_uint32_t pos;
     vg_lite_uint32_t tmpCurPos;
 
 #ifdef _WIN32
     vglitemLOCKSECTION();
-#else 
+#else
     pthread_mutex_lock(&_dumpFileMutex);
 #endif
     tmpCurPos = _currentPos;
 
     /* Find if this thread has already been recorded */
-    for (pos = 0; pos < _usedFileSlot; pos++)
-    {
-        if (selfThreadID == _FileArray[pos]._threadID)
-        {
-            if (_FileArray[pos]._debugFile != NULL &&
-                _FileArray[pos]._debugFile != File &&
-                CloseOldFile)
-            {
+    for (pos = 0; pos < _usedFileSlot; pos++) {
+        if (selfThreadID == _FileArray[pos]._threadID) {
+            if (_FileArray[pos]._debugFile != NULL && _FileArray[pos]._debugFile != File && CloseOldFile) {
                 /* Close the earliest existing file handle. */
                 fclose(_FileArray[pos]._debugFile);
-                _FileArray[pos]._debugFile =  NULL;
+                _FileArray[pos]._debugFile = NULL;
             }
 
             oldFile = _FileArray[pos]._debugFile;
@@ -571,18 +519,16 @@ static FILE *_SetDumpFile(FILE *File, vg_lite_int32_t CloseOldFile)
     }
 
     /* Test if we have exhausted our thread buffers. One thread one buffer. */
-    if (tmpCurPos == STACK_THREAD_NUMBER)
-    {
+    if (tmpCurPos == STACK_THREAD_NUMBER) {
         goto error;
     }
 
     /* Record this new thread */
     _FileArray[tmpCurPos]._debugFile = File;
-    _FileArray[tmpCurPos]._threadID = selfThreadID;
-    _currentPos = ++tmpCurPos;
+    _FileArray[tmpCurPos]._threadID  = selfThreadID;
+    _currentPos                      = ++tmpCurPos;
 
-    if (_usedFileSlot < STACK_THREAD_NUMBER)
-    {
+    if (_usedFileSlot < STACK_THREAD_NUMBER) {
         _usedFileSlot++;
     }
 
@@ -608,24 +554,21 @@ error:
 #endif
 
 #if defined(__ZEPHYR__)
-vg_lite_void * _GetDumpFile()
+vg_lite_void* _GetDumpFile()
 {
     vg_lite_uint32_t selfThreadID;
-    vg_lite_uint32_t pos = 0;
-    vg_lite_pointer retFile = NULL;
+    vg_lite_uint32_t pos     = 0;
+    vg_lite_pointer  retFile = NULL;
 
     k_mutex_lock(&_dumpFileMutex, K_FOREVER);
 
-    if (_usedFileSlot == 0)
-    {
+    if (_usedFileSlot == 0) {
         goto exit;
     }
 
     selfThreadID = vglitemGETTHREADID();
-    for (; pos < _usedFileSlot; pos++)
-    {
-        if (selfThreadID == _FileArray[pos]._threadID)
-        {
+    for (; pos < _usedFileSlot; pos++) {
+        if (selfThreadID == _FileArray[pos]._threadID) {
             retFile = _FileArray[pos]._debugFile;
             goto exit;
         }
@@ -639,11 +582,11 @@ exit:
 
 #else
 
-FILE * _GetDumpFile()
+FILE* _GetDumpFile()
 {
     vg_lite_uint32_t selfThreadID;
-    vg_lite_uint32_t pos = 0;
-    FILE* retFile = NULL;
+    vg_lite_uint32_t pos     = 0;
+    FILE*            retFile = NULL;
 
 #ifdef __linux__
     pthread_mutex_lock(&_dumpFileMutex);
@@ -651,16 +594,13 @@ FILE * _GetDumpFile()
     vglitemLOCKSECTION();
 #endif
 
-    if (_usedFileSlot == 0)
-    {
+    if (_usedFileSlot == 0) {
         goto exit;
     }
 
     selfThreadID = vglitemGETTHREADID();
-    for (; pos < _usedFileSlot; pos++)
-    {
-        if (selfThreadID == _FileArray[pos]._threadID)
-        {
+    for (; pos < _usedFileSlot; pos++) {
+        if (selfThreadID == _FileArray[pos]._threadID) {
             retFile = _FileArray[pos]._debugFile;
             goto exit;
         }
@@ -668,7 +608,7 @@ FILE * _GetDumpFile()
 
 exit:
 #ifdef __linux__
-    pthread_mutex_unlock(&_dumpFileMutex); 
+    pthread_mutex_unlock(&_dumpFileMutex);
 #else
     vglitemUNLOCKSECTION();
 #endif
@@ -679,11 +619,14 @@ exit:
 #ifdef __linux__
 #define vglitemOUTPUT_STRING(File, String) \
     fprintf(((File == NULL) ? stderr : File), "%s", String);
-#elif defined (__ZEPHYR__)
+#elif defined(__ZEPHYR__)
 #define vglitemOUTPUT_STRING(File, String) \
     { \
         printk("%s", String); \
     }
+#elif defined(FREERTOS)
+#define vglitemOUTPUT_STRING(File, String) \
+    printf("%s", String);
 #else
 #define vglitemOUTPUT_STRING(File, String) \
     if (File != NULL) { \
@@ -693,49 +636,45 @@ exit:
     }
 #endif
 
-static vg_lite_void OutputString(FILE *File, const vg_lite_char *String)
+static vg_lite_void OutputString(FILE* File, const vg_lite_char* String)
 {
     if (String != NULL) {
         vglitemOUTPUT_STRING(File, String);
     }
 }
 
-static vg_lite_void _Print(FILE *File, const vg_lite_char *Message, va_list Arguments)
+static vg_lite_void _Print(FILE* File, const vg_lite_char* Message, va_list Arguments)
 {
     /* Output to file or debugger. */
 
-    vg_lite_int32_t i, j, n, indent;
-    static vg_lite_char buffer[4096];
+    vg_lite_int32_t            i, j, n, indent;
+    static vg_lite_char        buffer[4096];
     vglitesBUFFERED_OUTPUT_PTR outputBuffer = NULL;
 #ifdef _WIN32
     static vg_lite_uint32_t prevThreadID;
-    vg_lite_uint32_t threadID;
+    vg_lite_uint32_t        threadID;
 
     vglitemLOCKSECTION();
     /* Get the current thread ID. */
     threadID = vglitemGETTHREADID();
 #elif defined(__ZEPHYR__)
     k_mutex_lock(&_printMutex, K_FOREVER);
-#else
+#elif defined(__linux__)
     pthread_mutex_lock(&_printMutex);
 #endif
 
     /* Initialize output buffer list. */
-    if (_outputBufferHead == NULL)
-    {
-        for (i = 0; i < 1; i += 1)
-        {
-            if (_outputBufferTail == NULL)
-            {
+    if (_outputBufferHead == NULL) {
+        for (i = 0; i < 1; i += 1) {
+            if (_outputBufferTail == NULL) {
                 _outputBufferHead = &_outputBuffer[i];
             }
-            else
-            {
+            else {
                 _outputBufferTail->next = &_outputBuffer[i];
             }
 
             _outputBuffer[i].prev = _outputBufferTail;
-            _outputBuffer[i].next =  NULL;
+            _outputBuffer[i].next = NULL;
 
             _outputBufferTail = &_outputBuffer[i];
         }
@@ -748,26 +687,23 @@ static vg_lite_void _Print(FILE *File, const vg_lite_char *Message, va_list Argu
     prevThreadID = threadID;
 #endif
 
-    if (strcmp(Message, "$$FLUSH$$") == 0)
-    {
+    if (strcmp(Message, "$$FLUSH$$") == 0) {
         OutputString(File, NULL);
 #ifdef _WIN32
-    vglitemUNLOCKSECTION();
+        vglitemUNLOCKSECTION();
 #elif defined(__ZEPHYR__)
-    k_mutex_unlock(&_printMutex);
-#else
-     pthread_mutex_unlock(&_printMutex);
+        k_mutex_unlock(&_printMutex);
+#elif defined(__linux__)
+        pthread_mutex_unlock(&_printMutex);
 #endif
         return;
     }
 
     i = 0;
 
-    if (strncmp(Message, "--", 2) == 0)
-    {
-        if (outputBuffer->indent == 0)
-        {
-            OutputString(File,"ERROR: indent=0\n");
+    if (strncmp(Message, "--", 2) == 0) {
+        if (outputBuffer->indent == 0) {
+            OutputString(File, "ERROR: indent=0\n");
         }
 
         outputBuffer->indent -= 2;
@@ -775,25 +711,20 @@ static vg_lite_void _Print(FILE *File, const vg_lite_char *Message, va_list Argu
 
     indent = outputBuffer->indent % 40;
 
-    for (j = 0; j < indent; ++j)
-    {
+    for (j = 0; j < indent; ++j) {
         buffer[i++] = ' ';
     }
 
-    if (indent != outputBuffer->indent)
-    {
-        i += vglitemSPRINTF(
-            buffer + i, sizeof(buffer) - i, " <%d> ", outputBuffer->indent
-            );
+    if (indent != outputBuffer->indent) {
+        i += vglitemSPRINTF(buffer + i, sizeof(buffer) - i, " <%d> ", outputBuffer->indent);
         buffer[sizeof(buffer) - 1] = '\0';
     }
 
     /* Print message to buffer. */
-    n = vglitemVSPRINTF(buffer + i, sizeof(buffer) - i, Message, Arguments);
+    n                          = vglitemVSPRINTF(buffer + i, sizeof(buffer) - i, Message, Arguments);
     buffer[sizeof(buffer) - 1] = '\0';
 
-    if ((n <= 0) || (buffer[i + n - 1] != '\n'))
-    {
+    if ((n <= 0) || (buffer[i + n - 1] != '\n')) {
         /* Append new-line. */
         vglitemSTRCAT(buffer, sizeof(buffer) - strlen(buffer) - 1, "\n");
         buffer[sizeof(buffer) - 1] = '\0';
@@ -802,8 +733,7 @@ static vg_lite_void _Print(FILE *File, const vg_lite_char *Message, va_list Argu
     /* Output to debugger. */
     OutputString(File, buffer);
 
-    if (strncmp(Message, "++", 2) == 0)
-    {
+    if (strncmp(Message, "++", 2) == 0) {
         outputBuffer->indent += 2;
     }
 #ifdef __linux__
@@ -823,7 +753,7 @@ static vg_lite_void _Print(FILE *File, const vg_lite_char *Message, va_list Argu
     va_end(arguments); \
 }
 
-vg_lite_void vgliteoOS_Print(const vg_lite_char * Message, ...)
+vg_lite_void vgliteoOS_Print(const vg_lite_char* Message, ...)
 {
     vglitemDEBUGPRINT(_GetDumpFile(), Message);
 }
@@ -832,80 +762,82 @@ vg_lite_void _SetDumpFileInfo()
 {
 #define DUMP_FILE_PREFIX   "hal"
 
-    vg_lite_char dump_file[128];
+    vg_lite_char     dump_file[128];
     vg_lite_uint32_t offset = 0;
 
     /* Customize filename as needed. */
-    vg_lite_PrintStrSafe(dump_file,
-        sizeof(dump_file),
-        &offset,
-        "%s%s_dump_pid-%d_tid-%d_%s.log",
-        vgliteDUMP_PATH,
-        DUMP_FILE_PREFIX,
+    vg_lite_PrintStrSafe(dump_file, sizeof(dump_file), &offset, "%s%s_dump_pid-%d_tid-%d_%s.log", vgliteDUMP_PATH,
+                         DUMP_FILE_PREFIX,
 #ifdef _WIN32
-        (vg_lite_void *)(uintptr_t)(GetCurrentProcessId()),
-        (vg_lite_void *)(uintptr_t)GetCurrentThreadId(),
+                         (vg_lite_void*)(uintptr_t)(GetCurrentProcessId()),
+                         (vg_lite_void*)(uintptr_t)GetCurrentThreadId(),
 #elif defined(__ZEPHYR__)
-        (vg_lite_void *)(uintptr_t)k_current_get(),
-        (vg_lite_void *)(uintptr_t)k_current_get(),
+                         (vg_lite_void*)(uintptr_t)k_current_get(), (vg_lite_void*)(uintptr_t)k_current_get(),
+#elif defined(__linux__)
+                         (vg_lite_void*)(uintptr_t)getpid(), (vg_lite_void*)pthread_self(),
 #else
-        (vg_lite_void *)(uintptr_t)getpid(),
-        (vg_lite_void *)pthread_self(),
+                         NULL, NULL,
 #endif
-        vgliteDUMP_KEY);
+                         vgliteDUMP_KEY);
 
     vg_lite_SetDebugFile(dump_file);
     vgliteoDUMP_SetDumpFlag(1);
 }
 
-vg_lite_error_t vglitefDump(vg_lite_char * Message, ...)
+vg_lite_error_t vglitefDump(vg_lite_char* Message, ...)
 {
     vg_lite_error_t status = VG_LITE_SUCCESS;
-    unsigned offset = 0;
-    va_list args;
-    vg_lite_char buffer[180];
+    unsigned        offset = 0;
+    va_list         args;
+    vg_lite_char    buffer[180];
 
-    if (!DumpFlag)
-    {
+    if (!DumpFlag) {
         return status;
     }
 
     va_start(args, Message);
-    status = vg_lite_PrintStrVSafe(buffer, sizeof(buffer),
-        &offset,
-        Message, args);
+    status = vg_lite_PrintStrVSafe(buffer, sizeof(buffer), &offset, Message, args);
     assert(status == VG_LITE_SUCCESS);
     va_end(args);
 
-    vgliteoOS_Print("%s", buffer);;
+    vgliteoOS_Print("%s", buffer);
 
+#if defined(__linux__) || defined(_WIN32) || defined(FREERTOS)
+    vg_lite_os_fflush(_GetDumpFile());
+#endif
     return status;
 }
 
-vg_lite_error_t vglitefDumpBuffer(vg_lite_char *Tag, size_t Physical, vg_lite_void * Logical, size_t Offset, size_t Bytes)
+vg_lite_error_t vglitefDumpBuffer(vg_lite_char* Tag, size_t Physical, vg_lite_void* Logical, size_t Offset, size_t Bytes)
 {
-    vg_lite_uint32_t * ptr = (vg_lite_uint32_t *) Logical + (Offset >> 2);
-    size_t bytes   = vglitemALIGN(Bytes + (Offset & 3), 4);
+    vg_lite_uint32_t* ptr   = (vg_lite_uint32_t*)Logical + (Offset >> 2);
+    size_t            bytes = vglitemALIGN(Bytes + (Offset & 3), 4);
 
-    if (!DumpFlag)
-    {
+    if (!DumpFlag) {
         return VG_LITE_SUCCESS;
     }
 
     vglitemLOCKDUMP();
 
+#if VG_3D_ENABLE  // For VG3D driver
+    size_t CE_low_32 = Bytes / 8;
+    if (strcmp(Tag, "command") == 0)
+        vglitemDUMP("@[%s 0x%08X 0x%08X", Tag, Physical + (Offset & ~3), CE_low_32);
+    else if (strcmp(Tag, "command_blt") == 0)
+        vglitemDUMP("@[command 0x%08X 0x%08X", Physical + (Offset & ~3), VG3D_PIPE_BLT << 21 | CE_low_32);
+    else
+        vglitemDUMP("@[%s 0x%08X 0x%08X", Tag, Physical + (Offset & ~3), bytes);
+#else  // For pure VG driver
     vglitemDUMP("@[%s 0x%08X 0x%08X", Tag, Physical + (Offset & ~3), bytes);
+#endif
 
-    while (bytes >= 16)
-    {
-        vglitemDUMP("  0x%08X 0x%08X 0x%08X 0x%08X",
-                ptr[0], ptr[1], ptr[2], ptr[3]);
-        ptr   += 4;
+    while (bytes >= 16) {
+        vglitemDUMP("  0x%08X 0x%08X 0x%08X 0x%08X", ptr[0], ptr[1], ptr[2], ptr[3]);
+        ptr += 4;
         bytes -= 16;
     }
 
-    switch (bytes)
-    {
+    switch (bytes) {
     case 12:
         vglitemDUMP("  0x%08X 0x%08X 0x%08X", ptr[0], ptr[1], ptr[2]);
         break;
@@ -919,9 +851,18 @@ vg_lite_error_t vglitefDumpBuffer(vg_lite_char *Tag, size_t Physical, vg_lite_vo
         break;
     }
 
-    vglitemDUMP("] -- %s", Tag);
+    if (strcmp(Tag, "command_blt") == 0) {
+        vglitemDUMP("] -- command");
+    }
+    else {
+        vglitemDUMP("] -- %s", Tag);
+    }
 
     vglitemUNLOCKDUMP();
+
+#if defined(__linux__) || defined(_WIN32) || defined(FREERTOS)
+    vg_lite_os_fflush(_GetDumpFile());
+#endif
 
     return VG_LITE_SUCCESS;
 }
@@ -929,13 +870,13 @@ vg_lite_error_t vglitefDumpBuffer(vg_lite_char *Tag, size_t Physical, vg_lite_vo
 #endif /* DUMP_CAPTURE */
 
 #if DUMP_LAST_CAPTURE
-vg_lite_error_t vglitefDumpBuffer_single(vg_lite_char* Tag, size_t Physical, vg_lite_pointer Logical, size_t Offset, size_t Bytes)
+vg_lite_error_t vglitefDumpBuffer_single(vg_lite_char* Tag, size_t Physical, vg_lite_pointer Logical, size_t Offset,
+                                         size_t Bytes)
 {
-    vg_lite_uint32_t* ptr = (vg_lite_uint32_t*)Logical + (Offset >> 2);
-    size_t bytes = vglitemALIGN(Bytes + (Offset & 3), 4);
+    vg_lite_uint32_t* ptr   = (vg_lite_uint32_t*)Logical + (Offset >> 2);
+    size_t            bytes = vglitemALIGN(Bytes + (Offset & 3), 4);
 
-    if (!DumpFlag)
-    {
+    if (!DumpFlag) {
         return VG_LITE_SUCCESS;
     }
 
@@ -943,16 +884,13 @@ vg_lite_error_t vglitefDumpBuffer_single(vg_lite_char* Tag, size_t Physical, vg_
 
     vglitemDUMP_single("@[%s 0x%08X 0x%08X", Tag, Physical + (Offset & ~3), bytes);
 
-    while (bytes >= 16)
-    {
-        vglitemDUMP_single("  0x%08X 0x%08X 0x%08X 0x%08X",
-            ptr[0], ptr[1], ptr[2], ptr[3]);
+    while (bytes >= 16) {
+        vglitemDUMP_single("  0x%08X 0x%08X 0x%08X 0x%08X", ptr[0], ptr[1], ptr[2], ptr[3]);
         ptr += 4;
         bytes -= 16;
     }
 
-    switch (bytes)
-    {
+    switch (bytes) {
     case 12:
         vglitemDUMP_single("  0x%08X 0x%08X 0x%08X", ptr[0], ptr[1], ptr[2]);
         break;
@@ -974,14 +912,15 @@ vg_lite_error_t vglitefDumpBuffer_single(vg_lite_char* Tag, size_t Physical, vg_
 }
 #endif
 
-vg_lite_error_t vg_lite_dump_png(const vg_lite_char *name, vg_lite_buffer_t *buffer)
+vg_lite_error_t vg_lite_dump_png(const vg_lite_char* name, vg_lite_buffer_t* buffer)
 {
+#if DUMP_PNG
     vg_lite_error_t status = VG_LITE_SUCCESS;
 #ifdef __linux__
     vg_lite_uint8_t *memory, *p, *q;
-    vg_lite_int32_t x, y;
-    png_image image;
-    uint16_t color;
+    vg_lite_int32_t  x, y;
+    png_image        image;
+    uint16_t         color;
 
     if (buffer->format == VG_LITE_L8) {
         /* Construct the PNG image structure. */
@@ -989,8 +928,8 @@ vg_lite_error_t vg_lite_dump_png(const vg_lite_char *name, vg_lite_buffer_t *buf
         memset(&image, 0, (sizeof image));
 
         image.version = PNG_IMAGE_VERSION;
-        image.width   = buffer->width;
-        image.height  = buffer->height;
+        image.width   = GET_BUFFER_WIDTH(buffer);
+        image.height  = GET_BUFFER_HEIGHT(buffer);
         image.format  = PNG_FORMAT_GRAY;
 
         /* Write the PNG image. */
@@ -998,247 +937,248 @@ vg_lite_error_t vg_lite_dump_png(const vg_lite_char *name, vg_lite_buffer_t *buf
     }
 
     /* Allocate RGB memory buffer. */
-    memory = malloc(buffer->width * buffer->height * 3);
+    memory = malloc(GET_BUFFER_WIDTH(buffer) * GET_BUFFER_HEIGHT(buffer) * 3);
     if (memory == NULL) {
         return VG_LITE_OUT_OF_RESOURCES;
     }
 
-    for (y = 0; y < buffer->height; y++) {
-        p = (vg_lite_uint8_t*) buffer->memory + y * buffer->stride;
-        q = memory + y * buffer->width * 3;
-        for (x = 0; x < buffer->width; x++, q += 3) {
+    for (y = 0; y < GET_BUFFER_HEIGHT(buffer); y++) {
+        p = (vg_lite_uint8_t*)buffer->memory + y * buffer->stride;
+        q = memory + y * GET_BUFFER_WIDTH(buffer) * 3;
+        for (x = 0; x < GET_BUFFER_WIDTH(buffer); x++, q += 3) {
             switch (buffer->format) {
-                case VG_LITE_RGBA5658_PLANAR:
-                case VG_LITE_ARGB8565_PLANAR:
-                case VG_LITE_RGB565:
-                    color = *(uint16_t *)p;
-                    p += 2;
-                    q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
-                    q[2] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
-                    break;
+            case VG_LITE_RGBA5658_PLANAR:
+            case VG_LITE_ARGB8565_PLANAR:
+            case VG_LITE_RGB565:
+                color = *(uint16_t*)p;
+                p += 2;
+                q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
+                q[2] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
+                break;
 
-                case VG_LITE_ABGR8565_PLANAR:
-                case VG_LITE_BGRA5658_PLANAR:
-                case VG_LITE_BGR565:
-                case OPENVG_sRGB_565:
-                case OPENVG_sRGB_565_PRE:
-                case OPENVG_lRGB_565:
-                case OPENVG_lRGB_565_PRE:
-                    color = *(uint16_t *)p;
-                    p += 2;
-                    q[0] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
-                    q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
-                    q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_ABGR8565_PLANAR:
+            case VG_LITE_BGRA5658_PLANAR:
+            case VG_LITE_BGR565:
+            case OPENVG_sRGB_565:
+            case OPENVG_sRGB_565_PRE:
+            case OPENVG_lRGB_565:
+            case OPENVG_lRGB_565_PRE:
+                color = *(uint16_t*)p;
+                p += 2;
+                q[0] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
+                q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
+                q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_ABGR8565:
-                    p += 1;
-                    color = *(vg_lite_uint8_t *)p | *(vg_lite_uint8_t *)(p + 1) << 8;
-                    p += 2;
-                    q[0] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
-                    q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
-                    q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_ABGR8565:
+                p += 1;
+                color = *(vg_lite_uint8_t*)p | *(vg_lite_uint8_t*)(p + 1) << 8;
+                p += 2;
+                q[0] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
+                q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
+                q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_BGRA5658:
-                    color = *(vg_lite_uint8_t *)p | *(vg_lite_uint8_t *)(p + 1) << 8;
-                    p += 3;
-                    q[0] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
-                    q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
-                    q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_BGRA5658:
+                color = *(vg_lite_uint8_t*)p | *(vg_lite_uint8_t*)(p + 1) << 8;
+                p += 3;
+                q[0] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
+                q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
+                q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_ARGB8565:
-                    p += 1;
-                    color = *(vg_lite_uint8_t *)p | *(vg_lite_uint8_t *)(p + 1) << 8;
-                    p += 2;
-                    q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
-                    q[2] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
-                    break;
+            case VG_LITE_ARGB8565:
+                p += 1;
+                color = *(vg_lite_uint8_t*)p | *(vg_lite_uint8_t*)(p + 1) << 8;
+                p += 2;
+                q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
+                q[2] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
+                break;
 
-                case VG_LITE_RGBA5658:
-                    color = *(vg_lite_uint8_t *)p | *(vg_lite_uint8_t *)(p + 1) << 8;
-                    p += 3;
-                    q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
-                    q[2] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
-                    break;
+            case VG_LITE_RGBA5658:
+                color = *(vg_lite_uint8_t*)p | *(vg_lite_uint8_t*)(p + 1) << 8;
+                p += 3;
+                q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                q[1] = ((color & 0x07E0) >> 3) | ((color & 0x0600) >> 9);
+                q[2] = ((color & 0xF800) >> 8) | ((color & 0xE000) >> 13);
+                break;
 
-                case VG_LITE_RGB888:
-                    q[0] = p[0];
-                    q[1] = p[1];
-                    q[2] = p[2];
-                    p += 3;
-                    break;
+            case VG_LITE_RGB888:
+                q[0] = p[0];
+                q[1] = p[1];
+                q[2] = p[2];
+                p += 3;
+                break;
 
-                case VG_LITE_BGR888:
-                    q[0] = p[2];
-                    q[1] = p[1];
-                    q[2] = p[0];
-                    p += 3;
-                    break;
+            case VG_LITE_BGR888:
+                q[0] = p[2];
+                q[1] = p[1];
+                q[2] = p[0];
+                p += 3;
+                break;
 
-                case VG_LITE_RGBA8888:
-                case VG_LITE_RGBX8888:
-                case OPENVG_sABGR_8888:
-                case OPENVG_sXBGR_8888:
-                    q[0] = p[0];
-                    q[1] = p[1];
-                    q[2] = p[2];
-                    p += 4;
-                    break;
+            case VG_LITE_RGBA8888:
+            case VG_LITE_RGBX8888:
+            case OPENVG_sABGR_8888:
+            case OPENVG_sXBGR_8888:
+                q[0] = p[0];
+                q[1] = p[1];
+                q[2] = p[2];
+                p += 4;
+                break;
 
-                case VG_LITE_ARGB8888:
-                case VG_LITE_XRGB8888:
-                case OPENVG_sBGRA_8888:
-                case OPENVG_sBGRX_8888:
-                    q[0] = p[1];
-                    q[1] = p[2];
-                    q[2] = p[3];
-                    p += 4;
-                    break;
+            case VG_LITE_ARGB8888:
+            case VG_LITE_XRGB8888:
+            case OPENVG_sBGRA_8888:
+            case OPENVG_sBGRX_8888:
+                q[0] = p[1];
+                q[1] = p[2];
+                q[2] = p[3];
+                p += 4;
+                break;
 
-                case VG_LITE_BGRA8888:
-                case VG_LITE_BGRX8888:
-                case OPENVG_sARGB_8888:
-                case OPENVG_sXRGB_8888:
-                    q[0] = p[2];
-                    q[1] = p[1];
-                    q[2] = p[0];
-                    p += 4;
-                    break;
+            case VG_LITE_BGRA8888:
+            case VG_LITE_BGRX8888:
+            case OPENVG_sARGB_8888:
+            case OPENVG_sXRGB_8888:
+                q[0] = p[2];
+                q[1] = p[1];
+                q[2] = p[0];
+                p += 4;
+                break;
 
-                case VG_LITE_ABGR8888:
-                case VG_LITE_XBGR8888:
-                case OPENVG_sRGBA_8888:
-                case OPENVG_sRGBX_8888:
-                    q[0] = p[3];
-                    q[1] = p[2];
-                    q[2] = p[1];
-                    p += 4;
-                    break;
+            case VG_LITE_ABGR8888:
+            case VG_LITE_XBGR8888:
+            case OPENVG_sRGBA_8888:
+            case OPENVG_sRGBX_8888:
+                q[0] = p[3];
+                q[1] = p[2];
+                q[2] = p[1];
+                p += 4;
+                break;
 
-                case VG_LITE_RGBA4444:
-                case OPENVG_sABGR_4444:
-                    color = *(uint16_t*)p;
-                    p += 2;
-                    q[0] = (color & 0x000F) << 4;
-                    q[1] = (color & 0x00F0);
-                    q[2] = (color & 0x0F00) >> 4;
-                    break;
+            case VG_LITE_RGBA4444:
+            case OPENVG_sABGR_4444:
+                color = *(uint16_t*)p;
+                p += 2;
+                q[0] = (color & 0x000F) << 4;
+                q[1] = (color & 0x00F0);
+                q[2] = (color & 0x0F00) >> 4;
+                break;
 
-                case VG_LITE_BGRA4444:
-                case OPENVG_sARGB_4444:
-                    color = *(uint16_t*)p;
-                    p += 2;
-                    q[2] = (color & 0x000F) << 4;
-                    q[1] = (color & 0x00F0);
-                    q[0] = (color & 0x0F00) >> 4;
-                    break;
+            case VG_LITE_BGRA4444:
+            case OPENVG_sARGB_4444:
+                color = *(uint16_t*)p;
+                p += 2;
+                q[2] = (color & 0x000F) << 4;
+                q[1] = (color & 0x00F0);
+                q[0] = (color & 0x0F00) >> 4;
+                break;
 
-                case VG_LITE_ABGR4444:
-                case OPENVG_sRGBA_4444:
-                    color = *(uint16_t*)p;
-                    color = (color >> 4);
-                    p += 2;
-                    q[2] = (color & 0x000F) << 4;
-                    q[1] = (color & 0x00F0);
-                    q[0] = (color & 0x0F00) >> 4;
-                    break;
+            case VG_LITE_ABGR4444:
+            case OPENVG_sRGBA_4444:
+                color = *(uint16_t*)p;
+                color = (color >> 4);
+                p += 2;
+                q[2] = (color & 0x000F) << 4;
+                q[1] = (color & 0x00F0);
+                q[0] = (color & 0x0F00) >> 4;
+                break;
 
-                case VG_LITE_ARGB4444:
-                case OPENVG_sBGRA_4444:
-                    color = *(uint16_t*)p;
-                    color = (color >> 4);
-                    p += 2;
-                    q[0] = (color & 0x000F) << 4;
-                    q[1] = (color & 0x00F0);
-                    q[2] = (color & 0x0F00) >> 4;
-                    break;
+            case VG_LITE_ARGB4444:
+            case OPENVG_sBGRA_4444:
+                color = *(uint16_t*)p;
+                color = (color >> 4);
+                p += 2;
+                q[0] = (color & 0x000F) << 4;
+                q[1] = (color & 0x00F0);
+                q[2] = (color & 0x0F00) >> 4;
+                break;
 
-                case VG_LITE_BGRA5551:
-                case OPENVG_sARGB_1555:
-                    color = *(uint16_t*)p;
-                    p += 2;
-                    q[0] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
-                    q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
-                    q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_BGRA5551:
+            case OPENVG_sARGB_1555:
+                color = *(uint16_t*)p;
+                p += 2;
+                q[0] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
+                q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
+                q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_ABGR1555:
-                case OPENVG_sRGBA_5551:
-                    color = *(uint16_t*)p;
-                    color = (color >> 1);
-                    p += 2;
-                    q[0] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
-                    q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
-                    q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_ABGR1555:
+            case OPENVG_sRGBA_5551:
+                color = *(uint16_t*)p;
+                color = (color >> 1);
+                p += 2;
+                q[0] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
+                q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
+                q[2] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_RGBA5551:
-                case OPENVG_sABGR_1555:
-                    color = *(uint16_t*)p;
-                    p += 2;
-                    q[2] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
-                    q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
-                    q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_RGBA5551:
+            case OPENVG_sABGR_1555:
+                color = *(uint16_t*)p;
+                p += 2;
+                q[2] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
+                q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
+                q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_ARGB1555:
-                case OPENVG_sBGRA_5551:
-                    color = *(uint16_t*)p;
-                    color = (color >> 1);
-                    p += 2;
-                    q[2] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
-                    q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
-                    q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
-                    break;
+            case VG_LITE_ARGB1555:
+            case OPENVG_sBGRA_5551:
+                color = *(uint16_t*)p;
+                color = (color >> 1);
+                p += 2;
+                q[2] = ((color & 0x7C00) >> 7) | ((color & 0x7000) >> 12);
+                q[1] = ((color & 0x03E0) >> 2) | ((color & 0x0380) >> 7);
+                q[0] = ((color & 0x001F) << 3) | ((color & 0x001C) >> 2);
+                break;
 
-                case VG_LITE_RGBA2222:
-                    color = *(vg_lite_uint8_t*)p;
-                    p += 1;
-                    q[0] = (color & 0x03) << 2 | (color & 0x03) << 4 | (color & 0x03) << 6 |(color & 0x03);
-                    q[1] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 |(color & 0x0C);
-                    q[2] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 |(color & 0x30);
-                    break;
-                    
-                case VG_LITE_BGRA2222:
-                    color = *(vg_lite_uint8_t*)p;
-                    p += 1;
-                    q[2] = (color & 0x03) << 2 | (color & 0x03) << 4 | (color & 0x03) << 6 |(color & 0x03);
-                    q[1] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 |(color & 0x0C);
-                    q[0] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 |(color & 0x30);
-                    break;
+            case VG_LITE_RGBA2222:
+                color = *(vg_lite_uint8_t*)p;
+                p += 1;
+                q[0] = (color & 0x03) << 2 | (color & 0x03) << 4 | (color & 0x03) << 6 | (color & 0x03);
+                q[1] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 | (color & 0x0C);
+                q[2] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 | (color & 0x30);
+                break;
 
-                case VG_LITE_ARGB2222:
-                    color = *(vg_lite_uint8_t*)p;
-                    p += 1;
-                    q[0] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 |(color & 0x0C);
-                    q[1] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 |(color & 0x30);
-                    q[2] = (color & 0xC0) << 2 | (color & 0xC0) << 4 | (color & 0xC0) << 6 |(color & 0xC0);
-                    break;
+            case VG_LITE_BGRA2222:
+                color = *(vg_lite_uint8_t*)p;
+                p += 1;
+                q[2] = (color & 0x03) << 2 | (color & 0x03) << 4 | (color & 0x03) << 6 | (color & 0x03);
+                q[1] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 | (color & 0x0C);
+                q[0] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 | (color & 0x30);
+                break;
 
-                case VG_LITE_ABGR2222:
-                    color = *(vg_lite_uint8_t*)p;
-                    p += 1;
-                    q[2] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 |(color & 0x0C);
-                    q[1] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 |(color & 0x30);
-                    q[0] = (color & 0xC0) << 2 | (color & 0xC0) << 4 | (color & 0xC0) << 6 |(color & 0xC0);
-                    break;
+            case VG_LITE_ARGB2222:
+                color = *(vg_lite_uint8_t*)p;
+                p += 1;
+                q[0] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 | (color & 0x0C);
+                q[1] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 | (color & 0x30);
+                q[2] = (color & 0xC0) << 2 | (color & 0xC0) << 4 | (color & 0xC0) << 6 | (color & 0xC0);
+                break;
 
-                case VG_LITE_A8:
-                case VG_LITE_L8:
-                    q[0] = q[1] = q[2] = p[0];
-                    p++;
-                    break;
+            case VG_LITE_ABGR2222:
+                color = *(vg_lite_uint8_t*)p;
+                p += 1;
+                q[2] = (color & 0x0C) << 2 | (color & 0x0C) << 4 | (color & 0x0C) << 6 | (color & 0x0C);
+                q[1] = (color & 0x30) << 2 | (color & 0x30) << 4 | (color & 0x30) << 6 | (color & 0x30);
+                q[0] = (color & 0xC0) << 2 | (color & 0xC0) << 4 | (color & 0xC0) << 6 | (color & 0xC0);
+                break;
 
-                case VG_LITE_YUYV:
-                    /* YUYV not supported yet. */
+            case VG_LITE_A8:
+            case VG_LITE_L8:
+                q[0] = q[1] = q[2] = p[0];
+                p++;
+                break;
 
-                default:
-                    break;
+            case VG_LITE_YUY2:
+            case VG_LITE_UYVY:
+                /* Packed YUV 422 is not expanded in the dump path. */
+
+            default:
+                break;
             }
         }
     }
@@ -1247,12 +1187,12 @@ vg_lite_error_t vg_lite_dump_png(const vg_lite_char *name, vg_lite_buffer_t *buf
     memset(&image, 0, (sizeof image));
 
     image.version = PNG_IMAGE_VERSION;
-    image.width   = buffer->width;
-    image.height  = buffer->height;
+    image.width   = GET_BUFFER_WIDTH(buffer);
+    image.height  = GET_BUFFER_HEIGHT(buffer);
     image.format  = PNG_FORMAT_RGB;
 
     /* Write the PNG image. */
-    status = png_image_write_to_file(&image, name, 0, memory, buffer->width * 3, NULL);
+    status = png_image_write_to_file(&image, name, 0, memory, GET_BUFFER_WIDTH(buffer) * 3, NULL);
 
     /* Free the RGB memory buffer.*/
     free(memory);
@@ -1261,5 +1201,7 @@ vg_lite_error_t vg_lite_dump_png(const vg_lite_char *name, vg_lite_buffer_t *buf
 
     /* Success. */
     return status;
+#else
+    return VG_LITE_NOT_SUPPORT;
+#endif /* DUMP_PNG */
 }
-

@@ -49,7 +49,7 @@
  */
 #define CONIC_ATAN_TEX_SIZE       256
 #define CONIC_ATAN_QUARTER_LUT    0
-/* Enable runtime tex-size / quarter-LUT switching via vg_lite_conic_grad_set_tex_config().
+/* Enable runtime tex-size / quarter-LUT switching via vg_lite_set_conic_grad_tex_config().
  * All 6 tables (3 sizes {64,128,256} x 2 layouts {full, quarter}) are compiled
  * in when enabled; ROM cost ~110 KB total.  Default: off. */
 #define CONIC_ATAN_RUNTIME_CONFIG 0
@@ -67,8 +67,9 @@
 #define CONIC_ATAN_LUT_HALF     (CONIC_ATAN_TEX_SIZE / 2)
 #endif
 
- /* ==== AUTO-GENERATED LUT BEGIN (do not edit) ==== */
+/* ==== AUTO-GENERATED LUT BEGIN (do not edit) ==== */
 
+// clang-format off
 /* ---- Quarter layout ref/qmap tables (per-size) ---- */
 #if (CONIC_ATAN_RUNTIME_CONFIG) || ((CONIC_ATAN_QUARTER_LUT) && (CONIC_ATAN_TEX_SIZE == 64))
 const uint8_t conic_atan_ref_64[33][33] = {
@@ -797,6 +798,7 @@ const uint8_t conic_atan_idx_256[256][256] = {
 };
 #endif
 
+// clang-format on
 /* ==== AUTO-GENERATED LUT END ==== */
 
 #endif /* CONIC_ATAN_CONFIG_H */

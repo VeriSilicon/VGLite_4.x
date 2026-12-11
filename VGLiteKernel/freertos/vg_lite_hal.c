@@ -43,15 +43,19 @@
 #if !_BAREMETAL
 static void sleep(uint32_t msec)
 {
-    vTaskDelay((configTICK_RATE_HZ * msec + 999)/ 1000);
+    vTaskDelay((configTICK_RATE_HZ * msec + 999) / 1000);
 }
 #endif
 
+#if gcdVG_VIV_M33_FREERTOS
+static uint32_t registerMemBase = 0xD0000000;
+#else
 #if _BAREMETAL
 /* The followings should be configured by FPGA. */
-static    uint32_t    registerMemBase    = 0x43c80000;
+static uint32_t registerMemBase = 0x43c80000;
 #else
-static    uint32_t    registerMemBase    = 0x40240000;
+static uint32_t registerMemBase = 0x40240000;
+#endif
 #endif
 
 /* If bit31 is activated this indicates a bus error */
@@ -59,30 +63,30 @@ static    uint32_t    registerMemBase    = 0x40240000;
 #define HEAP_NODE_USED  0xABBAF00D
 
 volatile void* contiguousMem[VG_SYSTEM_RESERVE_COUNT] = {
-    [0 ... VG_SYSTEM_RESERVE_COUNT - 1] = NULL
+    [0 ... VG_SYSTEM_RESERVE_COUNT - 1] = NULL,
 };
 
 uint32_t gpuMemBase[VG_SYSTEM_RESERVE_COUNT] = {
-    [0 ... VG_SYSTEM_RESERVE_COUNT - 1] = 0
+    [0 ... VG_SYSTEM_RESERVE_COUNT - 1] = 0,
 };
 
 /* Default heap size is 16MB. */
 static uint32_t heap_size[VG_SYSTEM_RESERVE_COUNT] = {
-    [0 ... VG_SYSTEM_RESERVE_COUNT - 1] = MAX_CONTIGUOUS_SIZE
+    [0 ... VG_SYSTEM_RESERVE_COUNT - 1] = MAX_CONTIGUOUS_SIZE,
 };
 
 void __attribute__((weak)) vg_lite_bus_error_handler();
 
-void vg_lite_init_mem(vg_module_parameters_t *param)
+void vg_lite_init_mem(vg_module_parameters_t* param)
 {
     uint32_t i;
 
     registerMemBase = param->register_mem_base;
 
-    for (i = 0; i< VG_SYSTEM_RESERVE_COUNT; i++) {
-        gpuMemBase[i]      = param->gpu_mem_base[i];
-        contiguousMem[i]   = param->contiguous_mem_base[i];
-        heap_size[i]       = param->contiguous_mem_size[i];
+    for (i = 0; i < VG_SYSTEM_RESERVE_COUNT; i++) {
+        gpuMemBase[i]    = param->gpu_mem_base[i];
+        contiguousMem[i] = param->contiguous_mem_base[i];
+        heap_size[i]     = param->contiguous_mem_size[i];
     }
 }
 
@@ -92,13 +96,13 @@ void vg_lite_init_mem(vg_module_parameters_t *param)
         (entry)->prev = (entry);
 
 /* Add the list item in front of "head". */
-static inline void add_list(list_head_t *to_add, list_head_t *head)
+static inline void add_list(list_head_t* to_add, list_head_t* head)
 {
     /* Link the new item. */
     to_add->next = head;
     to_add->prev = head->prev;
 
-  /* Modify the neighbor. */
+    /* Modify the neighbor. */
     head->prev = to_add;
     if (to_add->prev != NULL) {
         to_add->prev->next = to_add;
@@ -106,7 +110,7 @@ static inline void add_list(list_head_t *to_add, list_head_t *head)
 }
 
 /* Remove an entry out of the list. */
-static inline void delete_list(list_head_t *entry)
+static inline void delete_list(list_head_t* entry)
 {
     if (entry->prev != NULL) {
         entry->prev->next = entry->next;
@@ -117,39 +121,42 @@ static inline void delete_list(list_head_t *entry)
 }
 
 /* End of list implementation. ***********/
-static inline void _memset(void *mem, unsigned char value, int size)
+static inline void _memset(void* mem, unsigned char value, int size)
 {
     int i;
     for (i = 0; i < size; i++) {
-        ((unsigned char *)mem)[i] = value;
+        ((unsigned char*)mem)[i] = value;
     }
 }
 
-struct memory_heap {
-    uint32_t free;
+struct memory_heap
+{
+    uint32_t    free;
     list_head_t list;
 };
 
-struct mapped_memory {
-    void *logical;
-    uint32_t physical;
-    int page_count;
-    struct page **pages;
+struct mapped_memory
+{
+    void*         logical;
+    uint32_t      physical;
+    int           page_count;
+    struct page** pages;
 };
 
-struct vg_lite_device {
+struct vg_lite_device
+{
     /* void * gpu; */
-    uint32_t register_base;    /* Always use physical for register access in RTOS. */
+    uint32_t register_base; /* Always use physical for register access in RTOS. */
     /* struct page * pages; */
-    volatile void *contiguous[VG_SYSTEM_RESERVE_COUNT];
-    unsigned int order;
-    unsigned int heap_size[VG_SYSTEM_RESERVE_COUNT];
-    void *virtual[VG_SYSTEM_RESERVE_COUNT];
-    uint32_t physical[VG_SYSTEM_RESERVE_COUNT];
-    uint32_t size[VG_SYSTEM_RESERVE_COUNT];
+    volatile void* contiguous[VG_SYSTEM_RESERVE_COUNT];
+    unsigned int   order;
+    unsigned int   heap_size[VG_SYSTEM_RESERVE_COUNT];
+    void* virtual[VG_SYSTEM_RESERVE_COUNT];
+    uint32_t           physical[VG_SYSTEM_RESERVE_COUNT];
+    uint32_t           size[VG_SYSTEM_RESERVE_COUNT];
     struct memory_heap heap[VG_SYSTEM_RESERVE_COUNT];
-    int irq_enabled;
-    volatile uint32_t int_flags;
+    int                irq_enabled;
+    volatile uint32_t  int_flags;
 #if _BAREMETAL
     /* wait_queue_head_t int_queue; */
     xSemaphoreHandle int_queue;
@@ -157,21 +164,22 @@ struct vg_lite_device {
     /* wait_queue_head_t int_queue; */
     SemaphoreHandle_t int_queue;
 #endif
-    void *device;
-    int registered;
-    int major;
-    struct class *class;
-    int created;
+    void* device;
+    int   registered;
+    int   major;
+    struct class* class;
+    int                         created;
     vg_lite_gpu_execute_state_t gpu_execute_state;
 };
 
-struct client_data {
-    struct vg_lite_device *device;
-    struct vm_area_struct *vm;
-    void * contiguous_mapped;
+struct client_data
+{
+    struct vg_lite_device* device;
+    struct vm_area_struct* vm;
+    void*                  contiguous_mapped;
 };
 
-static struct vg_lite_device *device;
+static struct vg_lite_device* device;
 #if _BAREMETAL
 static struct vg_lite_device Device;
 #endif
@@ -181,14 +189,14 @@ void vg_lite_set_gpu_execute_state(vg_lite_gpu_execute_state_t state)
     device->gpu_execute_state = state;
 }
 
-vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void **memory)
+vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void** memory)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
 #if _BAREMETAL
     /* Alloc is not supported in BAREMETAL / DDRLESS. */
     *memory = NULL;
-    error  = VG_LITE_NOT_SUPPORT;
+    error   = VG_LITE_NOT_SUPPORT;
 #else
     /* TODO: Allocate some memory. No more kernel mode in RTOS. */
     *memory = pvPortMalloc(size);
@@ -199,10 +207,10 @@ vg_lite_error_t vg_lite_hal_allocate(uint32_t size, void **memory)
     return error;
 }
 
-vg_lite_error_t vg_lite_hal_free(void *memory)
+vg_lite_error_t vg_lite_hal_free(void* memory)
 {
     vg_lite_error_t error = VG_LITE_SUCCESS;
-    
+
 #if !_BAREMETAL
     /* TODO: Free some memory. No more kernel mode in RTOS. */
     vPortFree(memory);
@@ -218,15 +226,17 @@ void vg_lite_hal_delay(uint32_t ms)
 
 void vg_lite_hal_barrier(void)
 {
-     /*Memory barrier. */
+    /*Memory barrier. */
 #if _BAREMETAL
-     Xil_DCacheFlush();
+    Xil_DCacheFlush();
 #else
     __asm("DSB");
 #endif
 }
 
-static int vg_lite_init(void);
+static int  vg_lite_init(void);
+static void vg_lite_exit(void);
+
 void vg_lite_hal_initialize(void)
 {
     /* TODO: Turn on the power. */
@@ -234,7 +244,6 @@ void vg_lite_hal_initialize(void)
     /* TODO: Turn on the clock. */
 }
 
-static void vg_lite_exit(void);
 void vg_lite_hal_deinitialize(void)
 {
     /* TODO: Remove clock. */
@@ -244,20 +253,20 @@ void vg_lite_hal_deinitialize(void)
     vg_lite_exit();
 }
 
-static int split_node(heap_node_t *node, unsigned long size)
+static int split_node(heap_node_t* node, unsigned long size)
 {
     /* TODO: the original is linux specific list based, needs rewrite.
-    */
-    heap_node_t *split;
+     */
+    heap_node_t* split;
 
     /* Allocate a new node. */
-    vg_lite_hal_allocate(sizeof(heap_node_t), (void **)&split);
+    vg_lite_hal_allocate(sizeof(heap_node_t), (void**)&split);
     if (split == NULL)
         return -1;
 
     /* Fill in the data of this node of the remaning size. */
     split->offset = node->offset + size;
-    split->size = node->size - size;
+    split->size   = node->size - size;
     split->status = 0;
 
     /* Add the new node behind the current node. */
@@ -268,10 +277,10 @@ static int split_node(heap_node_t *node, unsigned long size)
     return 0;
 }
 
-void vg_lite_hal_print(char *format, ...)
+void vg_lite_hal_print(char* format, ...)
 {
     static char buffer[128];
-    va_list args;
+    va_list     args;
     va_start(args, format);
 
     vsnprintf(buffer, sizeof(buffer) - 1, format, args);
@@ -281,10 +290,10 @@ void vg_lite_hal_print(char *format, ...)
     va_end(args);
 }
 
-void vg_lite_hal_trace(char *format, ...)
+void vg_lite_hal_trace(char* format, ...)
 {
     static char buffer[128];
-    va_list args;
+    va_list     args;
     va_start(args, format);
 
     vsnprintf(buffer, sizeof(buffer) - 1, format, args);
@@ -328,14 +337,17 @@ const char* vg_lite_hal_Status2Name(vg_lite_error_t status)
     }
 }
 
-vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidmem_pool_t pool, void **logical, void **klogical, uint32_t *physical, void **node)
+vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidmem_pool_t pool, void** logical,
+                                                void** klogical, uint32_t* physical, void** node)
 {
     unsigned long aligned_size;
-    heap_node_t *pos;
+    heap_node_t*  pos;
 
     /* Judge if it exceeds the range of pool */
+#if VG_SYSTEM_RESERVE_COUNT <= 1
     if (pool >= VG_SYSTEM_RESERVE_COUNT)
         pool = (vg_lite_vidmem_pool_t)(VG_SYSTEM_RESERVE_COUNT - 1);
+#endif
 
     /* Align the size to 64 bytes. */
     aligned_size = (size + 63) & ~63;
@@ -346,24 +358,22 @@ vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidm
     }
 
     /* Walk the heap backwards. */
-    for (pos = (heap_node_t *)device->heap[pool].list.prev;
-                 &pos->list != &device->heap[pool].list;
-                 pos = (heap_node_t*) pos->list.prev) {
+    for (pos = (heap_node_t*)device->heap[pool].list.prev; &pos->list != &device->heap[pool].list;
+         pos = (heap_node_t*)pos->list.prev) {
         /* Check if the current node is free and is big enough. */
         if (pos->status == 0 && pos->size >= aligned_size) {
             /* See if we the current node is big enough to split. */
-                if (0 != split_node(pos, aligned_size))
-                {
-                    return VG_LITE_OUT_OF_RESOURCES;
-                }
+            if (0 != split_node(pos, aligned_size)) {
+                return VG_LITE_OUT_OF_RESOURCES;
+            }
             /* Mark the current node as used. */
             pos->status = 0xABBAF00D;
 
             /*  Return the logical/physical address. */
             /* *logical = (uint8_t *) private_data->contiguous_mapped + pos->offset; */
-            *logical = (uint8_t *)device->virtual[pool] + pos->offset;
+            *logical  = (uint8_t*)device->virtual[pool] + pos->offset;
             *klogical = *logical;
-            *physical = gpuMemBase[pool] + (uint32_t)(*logical);/* device->physical + pos->offset; */
+            *physical = gpuMemBase[pool] + (uint32_t)(*logical); /* device->physical + pos->offset; */
 
             /* Mark which pool the pos belong to */
             pos->pool = pool;
@@ -379,10 +389,10 @@ vg_lite_error_t vg_lite_hal_allocate_contiguous(unsigned long size, vg_lite_vidm
     return VG_LITE_OUT_OF_MEMORY;
 }
 
-void vg_lite_hal_free_contiguous(void *memory_handle)
+void vg_lite_hal_free_contiguous(void* memory_handle)
 {
     /* TODO: no list available in RTOS. */
-    heap_node_t *pos, *node;
+    heap_node_t *         pos, *node;
     vg_lite_vidmem_pool_t pool;
 
     /* Get pointer to node. */
@@ -403,9 +413,7 @@ void vg_lite_hal_free_contiguous(void *memory_handle)
 
     /* Check if next node is free. */
     pos = node;
-    for (pos = (heap_node_t *)pos->list.next;
-         &pos->list != &device->heap[pool].list;
-         pos = (heap_node_t *)pos->list.next) {
+    for (pos = (heap_node_t*)pos->list.next; &pos->list != &device->heap[pool].list; pos = (heap_node_t*)pos->list.next) {
         if (pos->status == 0) {
             /* Merge the nodes. */
             node->size += pos->size;
@@ -420,9 +428,7 @@ void vg_lite_hal_free_contiguous(void *memory_handle)
 
     /* Check if the previous node is free. */
     pos = node;
-    for (pos = (heap_node_t *)pos->list.prev;
-         &pos->list != &device->heap[pool].list;
-         pos = (heap_node_t *)pos->list.prev) {
+    for (pos = (heap_node_t*)pos->list.prev; &pos->list != &device->heap[pool].list; pos = (heap_node_t*)pos->list.prev) {
         if (pos->status == 0) {
             /* Merge the nodes. */
             pos->size += node->size;
@@ -445,16 +451,14 @@ void vg_lite_hal_free_contiguous(void *memory_handle)
 void vg_lite_hal_free_os_heap(void)
 {
     struct heap_node *pos, *n;
-    uint32_t i;
+    uint32_t          i;
 
     /* Check for valid device. */
     if (device != NULL) {
         /* Process each node. */
         for (i = 0; i < VG_SYSTEM_RESERVE_COUNT; i++) {
-            for (pos = (heap_node_t *)device->heap[i].list.next,
-                 n = (heap_node_t *)pos->list.next;
-                 &pos->list != &device->heap[i].list;
-                 pos = n, n = (heap_node_t *)n->list.next) {
+            for (pos = (heap_node_t*)device->heap[i].list.next, n = (heap_node_t*)pos->list.next;
+                 &pos->list != &device->heap[i].list; pos = n, n = (heap_node_t*)n->list.next) {
                 /* Remove it from the linked list. */
                 delete_list(&pos->list);
                 /* Free up the memory. */
@@ -468,34 +472,34 @@ void vg_lite_hal_free_os_heap(void)
 uint32_t vg_lite_hal_peek(uint32_t address)
 {
     /* Read data from the GPU register. */
-    return (uint32_t) (*(volatile uint32_t *) (device->register_base + address));
+    return (uint32_t)(*(volatile uint32_t*)(device->register_base + address));
 }
 
 /* Portable: write register. */
 void vg_lite_hal_poke(uint32_t address, uint32_t data)
 {
     /* Write data to the GPU register. */
-    uint32_t *LocalAddr = (uint32_t *)(device->register_base + address);
-    *LocalAddr = data;
+    uint32_t* LocalAddr = (uint32_t*)(device->register_base + address);
+    *LocalAddr          = data;
 }
 
-vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t *mem)
+vg_lite_error_t vg_lite_hal_query_mem(vg_lite_kernel_mem_t* mem)
 {
-    if(device != NULL){
-        mem->bytes  = device->heap[mem->pool].free;
+    if (device != NULL) {
+        mem->bytes = device->heap[mem->pool].free;
         return VG_LITE_SUCCESS;
     }
     mem->bytes = 0;
     return VG_LITE_NO_CONTEXT;
 }
 
-vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t *node)
+vg_lite_error_t vg_lite_hal_map_memory(vg_lite_kernel_map_memory_t* node)
 {
-    node->logical = (void *)node->physical;
+    node->logical = (void*)node->physical;
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t *node)
+vg_lite_error_t vg_lite_hal_unmap_memory(vg_lite_kernel_unmap_memory_t* node)
 {
     return VG_LITE_SUCCESS;
 }
@@ -507,30 +511,32 @@ void __attribute__((weak)) vg_lite_bus_error_handler()
      * should override this handler if it requires to be notified when a bus
      * error event occurs.
      */
-     return;
+    return;
 }
 
 void vg_lite_IRQHandler(void)
 {
-    uint32_t flags = vg_lite_hal_peek(VG_LITE_INTR_STATUS);
+    uint32_t      flags                    = vg_lite_hal_peek(VG_LITE_INTR_STATUS);
     portBASE_TYPE xHigherPriorityTaskWoken = pdFALSE;
 
     if (flags) {
         /* Combine with current interrupt flags. */
         device->int_flags |= flags;
 
+#if gcdVG_RECORD_HARDWARE_RUNNING_TIME
+        if (flags == 1 || flags == VGLITE_EVENT_FRAME_END)
+            record_running_time();
+#endif
+
         /* Wake up any waiters. */
-        if(device->int_queue){
+        if (device->int_queue) {
             xSemaphoreGiveFromISR(device->int_queue, &xHigherPriorityTaskWoken);
-            if(xHigherPriorityTaskWoken != pdFALSE )
-            {
+            if (xHigherPriorityTaskWoken != pdFALSE) {
                 portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
             }
         }
-#if gcdVG_RECORD_HARDWARE_RUNNING_TIME
-        record_running_time();
-#endif
     }
+
 #if 0
     if(flags = VGLITE_EVENT_FRAME_END){
     /* A callback function can be added here to inform that gpu is idle. */
@@ -539,33 +545,31 @@ void vg_lite_IRQHandler(void)
 #endif
 }
 
-int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t *value)
+int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t* value)
 {
 #if _BAREMETAL
-    uint32_t int_status=0;
-    int_status = vg_lite_hal_peek(VG_LITE_INTR_STATUS);
+    uint32_t int_status = 0;
+    int_status          = vg_lite_hal_peek(VG_LITE_INTR_STATUS);
     (void)value;
 
-    while (int_status==0){
+    while (int_status == 0) {
         int_status = vg_lite_hal_peek(VG_LITE_INTR_STATUS);
         usleep(1);
     }
 
-    if (value && IS_AXI_BUS_ERR(*value))
-    {
+    if (value && IS_AXI_BUS_ERR(*value)) {
         vg_lite_bus_error_handler();
     }
     return 1;
 #else /*for rt500*/
-    if(device->int_queue) {
+    if (device->int_queue) {
         if (xSemaphoreTake(device->int_queue, timeout / portTICK_PERIOD_MS) == pdTRUE) {
             if (value != NULL) {
-               *value = device->int_flags & mask;
+                *value = device->int_flags & mask;
             }
             device->int_flags = 0;
 
-            if (IS_AXI_BUS_ERR(*value))
-            {
+            if (IS_AXI_BUS_ERR(*value)) {
                 vg_lite_bus_error_handler();
             }
 
@@ -576,42 +580,61 @@ int32_t vg_lite_hal_wait_interrupt(uint32_t timeout, uint32_t mask, uint32_t *va
 #endif
 }
 
-vg_lite_error_t vg_lite_hal_memory_export(int32_t *fd)
+vg_lite_error_t vg_lite_hal_memory_export(int32_t* fd)
 {
     return VG_LITE_SUCCESS;
 }
 
-
-void * vg_lite_hal_map(uint32_t flags, uint32_t bytes, void *logical, uint32_t physical, int32_t dma_buf_fd, uint32_t *gpu)
+void* vg_lite_hal_map(uint32_t flags, uint32_t bytes, void* logical, uint32_t physical, int32_t dma_buf_fd,
+                      uint32_t* gpu)
 {
-    (void) flags;
-    (void) bytes;
-    (void) logical;
-    (void) physical;
-    (void) dma_buf_fd;
-    (void) gpu;
-    return (void *)0;
+    (void)flags;
+    (void)bytes;
+    (void)logical;
+    (void)physical;
+    (void)dma_buf_fd;
+    (void)gpu;
+    return (void*)0;
 }
 
-void vg_lite_hal_unmap(void *handle)
+void vg_lite_hal_unmap(void* handle)
 {
-
-    (void) handle;
+    (void)handle;
 }
 
-vg_lite_error_t vg_lite_hal_operation_cache(void *handle, vg_lite_cache_op_t cache_op)
+vg_lite_error_t vg_lite_hal_operation_cache(void* handle, vg_lite_cache_op_t cache_op)
 {
-    (void) handle;
-    (void) cache_op;
+    (void)handle;
+    (void)cache_op;
 
     return VG_LITE_SUCCESS;
 }
+#if gcdVG_VIV_M33_FREERTOS
+static vg_lite_error_t setup_isr(void)
+{
+#ifdef __XILINX_BSP__
+    vg_lite_error_t error = VG_LITE_SUCCESS;
+    TaskHandle_t    task_handle;
+    BaseType_t      ret;
 
+    ret = xPortInstallInterruptHandler(device->irq_line, (XInterruptHandler)isr_routine, (void*)device);
+    if (ret == pdPASS) {
+        vPortEnableInterrupt(device->irq_line);
+    }
+    else {
+        return VG_LITE_GENERIC_IO;
+    }
+
+#else
+    return VG_LITE_SUCCESS;
+#endif
+}
+#endif
 static void vg_lite_exit(void)
 {
-    heap_node_t *pos;
-    heap_node_t *n;
-    uint32_t i;
+    heap_node_t* pos;
+    heap_node_t* n;
+    uint32_t     i;
 
     /* Check for valid device. */
     if (device != NULL) {
@@ -620,9 +643,8 @@ static void vg_lite_exit(void)
 
         for (i = 0; i < VG_SYSTEM_RESERVE_COUNT; i++) {
             /* Process each node. */
-            for (pos = (heap_node_t *)device->heap[i].list.next, n = (heap_node_t *)pos->list.next;
-                 &pos->list != &device->heap[i].list;
-                 pos = n, n = (heap_node_t *)n->list.next) {
+            for (pos = (heap_node_t*)device->heap[i].list.next, n = (heap_node_t*)pos->list.next;
+                 &pos->list != &device->heap[i].list; pos = n, n = (heap_node_t*)n->list.next) {
                 /* Remove it from the linked list. */
                 delete_list(&pos->list);
 
@@ -632,44 +654,50 @@ static void vg_lite_exit(void)
         }
 
 #if !_BAREMETAL
-        if (device != NULL) 
-            /* Free up the device structure. */
-            vg_lite_hal_free(device);
+#if gcdVG_VIV_M33_FREERTOS
+        vSemaphoreDelete(device->int_queue);
+#endif
+        /* Free up the device structure. */
+        vg_lite_hal_free(device);
 #endif
     }
 }
 
 static int vg_lite_init(void)
 {
-    heap_node_t *node;
-    uint32_t i;
+    heap_node_t* node;
+    uint32_t     i;
 
     /* Initialize memory and objects ***************************************/
     /* Create device structure. */
 #if _BAREMETAL
     device = &Device;
 #else
-    vg_lite_hal_allocate(sizeof(struct vg_lite_device), (void **)&device);
+    vg_lite_hal_allocate(sizeof(struct vg_lite_device), (void**)&device);
     if (NULL == device)
         return -1;
 #endif
 
     /* Zero out the enture structure. */
     _memset(device, 0, sizeof(struct vg_lite_device));
-
+#if gcdVG_VIV_M33_FREERTOS
     /* Setup register memory. **********************************************/
+    for (i = 0; i < VG_SYSTEM_RESERVE_COUNT; i++) {
+        gpuMemBase[i]    = 0;
+        contiguousMem[i] = (i == 0) ? (void*)0x50000000 : (void*)0x54000000;
+        heap_size[i]     = 0x0fffffff;
+    }
+#endif
     device->register_base = registerMemBase;
 
-    
     /* Initialize contiguous memory. ***************************************/
     /* Allocate the contiguous memory. */
     for (i = 0; i < VG_SYSTEM_RESERVE_COUNT; i++) {
-        device->heap_size[i] = heap_size[i];
-        device->contiguous[i] = (volatile void *)contiguousMem[i];
+        device->heap_size[i]  = heap_size[i];
+        device->contiguous[i] = (volatile void*)contiguousMem[i];
         /* Make 64byte aligned. */
-        while ((((uint32_t)device->contiguous[i]) & 63) != 0)
-        {
-            device->contiguous[i] = ((unsigned char *)device->contiguous[i]) + 4;
+        while ((((uint32_t)device->contiguous[i]) & 63) != 0) {
+            device->contiguous[i] = ((unsigned char*)device->contiguous[i]) + 4;
             device->heap_size[i] -= 4;
         }
 
@@ -679,29 +707,41 @@ static int vg_lite_init(void)
             return -1;
         }
 
-        device->virtual[i] = (void *)device->contiguous[i];
+        device->virtual[i]  = (void*)device->contiguous[i];
         device->physical[i] = gpuMemBase[i] + (uint32_t)device->virtual[i];
-        device->size[i] = device->heap_size[i];
+        device->size[i]     = device->heap_size[i];
 
         /* Create the heap. */
         INIT_LIST_HEAD(&device->heap[i].list);
         device->heap[i].free = device->size[i];
 
-        vg_lite_hal_allocate(sizeof(heap_node_t), (void **)&node);
+        vg_lite_hal_allocate(sizeof(heap_node_t), (void**)&node);
         if (node == NULL) {
             vg_lite_exit();
             return -1;
         }
         node->offset = 0;
-        node->size = device->size[i];
+        node->size   = device->size[i];
         node->status = 0;
         add_list(&node->list, &device->heap[i].list);
     }
 
-#if !_BAREMETAL 
+#if !_BAREMETAL
     device->int_queue = xSemaphoreCreateBinary();
     device->int_flags = 0;
+
+#if gcdVG_VIV_M33_FREERTOS
+    setup_isr();
+#endif
 #endif
     /* Success. */
     return 0;
 }
+
+#if gcdVG_VIV_M33_FREERTOS
+__attribute__((used, noinline)) void GPU_IRQHandler(void)
+{
+    vg_lite_IRQHandler();
+    return;
+}
+#endif

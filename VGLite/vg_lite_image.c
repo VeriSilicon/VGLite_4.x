@@ -27,130 +27,85 @@
 #include "vg_lite_context.h"
 #include "vg_lite_chip.h"
 
+#if !VG_3D_ENABLE
+#include "vg_lite_interface.h"
+#else
+#include "vg3d_interface.h"
+#endif
+
 #define MATRIX_FP_ABS(x)            (((x) < 0) ? -(x) : (x))
-#define MATRIX_FP_EPS               2.2204460492503131e-14
+#define MATRIX_FP_EPS               2.2204460492503131e-14f
 
 extern vg_lite_matrix_t identity_mtx;
 
 /* Get the plane memory pointer and strides info. */
-static vg_lite_uint32_t get_buffer_planes(vg_lite_buffer_t *buffer,
-                              vg_lite_uint8_t **memory,
-                              vg_lite_uint32_t *strides)
+static vg_lite_uint32_t get_buffer_planes(vg_lite_buffer_t* buffer, vg_lite_uint8_t** memory, vg_lite_uint32_t* strides)
 {
-    vg_lite_uint32_t count = 1;
-    
-    switch (buffer->format) {
-        case VG_LITE_RGBA8888:
-        case VG_LITE_BGRA8888:
-        case VG_LITE_RGBX8888:
-        case VG_LITE_BGRX8888:
-        case VG_LITE_RGB565:
-        case VG_LITE_BGR565:
-        case VG_LITE_RGBA4444:
-        case VG_LITE_BGRA4444:
-        case VG_LITE_BGRA5551:
-        case VG_LITE_A1:
-        case VG_LITE_A2:
-        case VG_LITE_A4:
-        case VG_LITE_A8:
-        case VG_LITE_L4:
-        case VG_LITE_L8:
-        case VG_LITE_A8L8:
-        case VG_LITE_INDEX_1:
-        case VG_LITE_INDEX_2:
-        case VG_LITE_INDEX_4:
-        case VG_LITE_INDEX_8:
-        case VG_LITE_YUYV:
-        case VG_LITE_YUY2:
-        case VG_LITE_RGBA2222:
-            count = 1;
-            memory[0] = (vg_lite_uint8_t *)buffer->memory;
-            memory[1] = memory[2] = ((vg_lite_uint8_t*)0);
-            strides[0] = buffer->stride;
-            strides[1] = strides[2] = 0;
-            break;
+    vg_lite_uint32_t count = query_format_plane_num(buffer->format);
 
-        case VG_LITE_NV12:
-        case VG_LITE_NV16:
-        case VG_LITE_NV24:
-        case VG_LITE_NV24_TILED:
-            count = 2;
-            memory[0] = (vg_lite_uint8_t *)buffer->memory;
-            memory[1] = (vg_lite_uint8_t *)buffer->yuv.uv_memory;
-            memory[2] = 0;
-            strides[0] = buffer->stride;
-            strides[1] = buffer->yuv.uv_stride;
-            strides[2] = 0;
-            break;
-            
-        case VG_LITE_AYUY2:
-            count = 2;
-            memory[0] = (vg_lite_uint8_t *)buffer->memory;
-            memory[1] = 0;
-            memory[2] = (vg_lite_uint8_t *)buffer->yuv.v_memory;
-            strides[0] = buffer->stride;
-            strides[1] = 0;
-            strides[2] = buffer->yuv.alpha_stride;
-            break;
+    memory[0]  = (vg_lite_uint8_t*)buffer->memory;
+    strides[0] = buffer->stride;
 
-        case VG_LITE_ANV12:
-            count = 3;
-            memory[0] = (vg_lite_uint8_t *)buffer->memory;
-            memory[1] = (vg_lite_uint8_t *)buffer->yuv.uv_memory;
-            memory[2] = (vg_lite_uint8_t *)buffer->yuv.v_memory;
-            strides[0] = buffer->stride;
-            strides[1] = buffer->yuv.uv_stride;
+    switch (count) {
+    case 1: {
+        memory[1] = memory[2] = ((vg_lite_uint8_t*)0);
+        strides[1] = strides[2] = 0U;
+        if (buffer->format == VG_LITE_AYUY2) {
+            memory[2]  = (vg_lite_uint8_t*)buffer->yuv.v_memory;
             strides[2] = buffer->yuv.alpha_stride;
-            break;
-            
-        case VG_LITE_YV12:
-        case VG_LITE_YV24:
-        case VG_LITE_YV16:
-            count = 3;
-            memory[0] = (vg_lite_uint8_t *)buffer->memory;
-            memory[1] = (vg_lite_uint8_t *)buffer->yuv.uv_memory;
-            memory[2] = (vg_lite_uint8_t *)buffer->yuv.v_memory;
-            strides[0] = buffer->stride;
-            strides[1] = buffer->yuv.uv_stride;
-            strides[2] = buffer->yuv.v_stride;
-            break;
-            
-        case VG_LITE_YUY2_TILED:
-        case VG_LITE_NV12_TILED:
-        case VG_LITE_ANV12_TILED:
-        case VG_LITE_AYUY2_TILED:
-        default:
-            count = 0;
-            
-            break;
+            count++;
+        }
+        break;
     }
+    case 2: {
+        memory[1]  = (vg_lite_uint8_t*)buffer->yuv.uv_memory;
+        memory[2]  = 0;
+        strides[1] = buffer->yuv.uv_stride;
+        strides[2] = 0U;
+
+        if (buffer->format == VG_LITE_ANV12) {
+            memory[2]  = (vg_lite_uint8_t*)buffer->yuv.v_memory;
+            strides[2] = buffer->yuv.alpha_stride;
+            count++;
+        }
+        break;
+    }
+    case 3: {
+        memory[1]  = (vg_lite_uint8_t*)buffer->yuv.uv_memory;
+        memory[2]  = (vg_lite_uint8_t*)buffer->yuv.v_memory;
+        strides[1] = buffer->yuv.uv_stride;
+        strides[2] = buffer->yuv.v_stride;
+        break;
+    }
+    default:
+        count = 0;
+        break;
+    }
+
     return count;
 }
 
-vg_lite_error_t vg_lite_upload_buffer(vg_lite_buffer_t  *buffer,
-                                      vg_lite_uint8_t *data[3],
-                                      vg_lite_uint32_t stride[3])
+vg_lite_error_t vg_lite_upload_buffer(vg_lite_buffer_t* buffer, vg_lite_uint8_t* data[3], vg_lite_uint32_t stride[3])
 {
     DUMP_LAST_FRAME_CAPTURE(VG_LITE_UPLOAD_BUFFER_API);
     DUMP_API_CALL(vg_lite_upload_buffer, buffer, data, stride);
     VG_LITE_TRACE_API("vg_lite_upload_buffer %p %p %p\n", buffer, data, stride);
 
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_int32_t plane_count;
-    vg_lite_uint8_t  *buffer_memory[3] = {((vg_lite_uint8_t*)0)};
-    vg_lite_uint32_t  buffer_strides[3] = {0};
-    vg_lite_uint8_t  *pdata;
-    vg_lite_int32_t i, j;
-
+    vg_lite_error_t  error = VG_LITE_SUCCESS;
+    vg_lite_int32_t  plane_count;
+    vg_lite_uint8_t* buffer_memory[3]  = { ((vg_lite_uint8_t*)0) };
+    vg_lite_uint32_t buffer_strides[3] = { 0 };
+    vg_lite_uint8_t* pdata;
+    vg_lite_int32_t  i, j;
 
     /* Get buffer memory info. */
     plane_count = get_buffer_planes(buffer, buffer_memory, buffer_strides);
 
     if (plane_count > 0) {
         /* Copy the data to buffer. */
-        for (i = 0; i < plane_count;  i++) {
+        for (i = 0; i < plane_count; i++) {
             pdata = data[i];
-            for (j = 0; j < buffer->height; j++) {
+            for (j = 0; j < GET_BUFFER_HEIGHT(buffer); j++) {
                 memcpy(buffer_memory[i], pdata, buffer_strides[i]);
                 buffer_memory[i] += buffer_strides[i];
                 pdata += stride[i];
@@ -169,12 +124,13 @@ static vg_lite_error_t swap(vg_lite_float_t* a, vg_lite_float_t* b)
     vg_lite_float_t temp;
     VG_LITE_CHECK_NULL_POINTER2(a, b);
     temp = *a;
-    *a = *b;
-    *b = temp;
+    *a   = *b;
+    *b   = temp;
     return VG_LITE_SUCCESS;
 }
 
-vg_lite_error_t vg_lite_get_transform_matrix(vg_lite_float_point4_t src, vg_lite_float_point4_t dst, vg_lite_matrix_t* mat)
+vg_lite_error_t vg_lite_get_transform_matrix(vg_lite_float_point4_t src, vg_lite_float_point4_t dst,
+                                             vg_lite_matrix_t* mat)
 {
     DUMP_LAST_FRAME_CAPTURE(VG_LITE_GET_TRANSFORM_MATRIX_API);
     VG_LITE_TRACE_API("vg_lite_get_transform_matrix %p %p %p\n", src, dst, mat);
@@ -184,72 +140,66 @@ vg_lite_error_t vg_lite_get_transform_matrix(vg_lite_float_point4_t src, vg_lite
     vg_lite_int32_t astep = 8, bstep = 1;
     vg_lite_float_t d;
 
-
     VG_LITE_CHECK_NULL_POINTER3(src, dst, mat);
 
-    for (i = 0; i < 4; ++i)
-    {
+    for (i = 0; i < 4; ++i) {
         a[i][0] = a[i + 4][3] = (vg_lite_float_t)src[i].x;
         a[i][1] = a[i + 4][4] = (vg_lite_float_t)src[i].y;
         a[i][2] = a[i + 4][5] = 1.0f;
-        a[i][3] = a[i][4] = a[i][5] =
-            a[i + 4][0] = a[i + 4][1] = a[i + 4][2] = 0.0f;
-        a[i][6] = (vg_lite_float_t)(-src[i].x * dst[i].x);
-        a[i][7] = (vg_lite_float_t)(-src[i].y * dst[i].x);
-        a[i + 4][6] = (vg_lite_float_t)(-src[i].x * dst[i].y);
-        a[i + 4][7] = (vg_lite_float_t)(-src[i].y * dst[i].y);
-        b[i] = (vg_lite_float_t)dst[i].x;
-        b[i + 4] = (vg_lite_float_t)dst[i].y;
+        a[i][3] = a[i][4] = a[i][5] = a[i + 4][0] = a[i + 4][1] = a[i + 4][2] = 0.0f;
+        a[i][6]                                                               = (vg_lite_float_t)(-src[i].x * dst[i].x);
+        a[i][7]                                                               = (vg_lite_float_t)(-src[i].y * dst[i].x);
+        a[i + 4][6]                                                           = (vg_lite_float_t)(-src[i].x * dst[i].y);
+        a[i + 4][7]                                                           = (vg_lite_float_t)(-src[i].y * dst[i].y);
+        b[i]                                                                  = (vg_lite_float_t)dst[i].x;
+        b[i + 4]                                                              = (vg_lite_float_t)dst[i].y;
     }
-    for (i = 0; i < 8; ++i)
-    {
-        for (j = 0; j < 8; ++j)
-        {
+    for (i = 0; i < 8; ++i) {
+        for (j = 0; j < 8; ++j) {
             A[8 * i + j] = a[i][j];
         }
     }
 
-    for (i = 0; i < m; i++)
-    {
+    for (i = 0; i < m; i++) {
         k = i;
         for (j = i + 1; j < m; j++)
             if (MATRIX_FP_ABS(A[j * astep + i]) > MATRIX_FP_ABS(A[k * astep + i]))
                 k = j;
         if (MATRIX_FP_ABS(A[k * astep + i]) < MATRIX_FP_EPS)
             return VG_LITE_INVALID_ARGUMENT;
-        if (k != i)
-        {
-            for (j = i; j < m; j++)
+        if (k != i) {
+            for (j = i; j < m; j++) {
                 swap(&A[i * astep + j], &A[k * astep + j]);
-            for (j = 0; j < n; j++)
+            }
+            for (j = 0; j < n; j++) {
                 swap(&b[i * bstep + j], &b[k * bstep + j]);
+            }
         }
         d = -1 / A[i * astep + i];
-        for (j = i + 1; j < m; j++)
-        {
+        for (j = i + 1; j < m; j++) {
             vg_lite_float_t alpha = A[j * astep + i] * d;
-            for (k = i + 1; k < m; k++)
+            for (k = i + 1; k < m; k++) {
                 A[j * astep + k] += alpha * A[i * astep + k];
-            for (k = 0; k < n; k++)
+            }
+            for (k = 0; k < n; k++) {
                 b[j * bstep + k] += alpha * b[i * bstep + k];
+            }
         }
     }
 
     for (i = m - 1; i >= 0; i--)
-        for (j = 0; j < n; j++)
-        {
+        for (j = 0; j < n; j++) {
             vg_lite_float_t s = b[i * bstep + j];
-            for (k = i + 1; k < m; k++)
+            for (k = i + 1; k < m; k++) {
                 s -= A[i * astep + k] * b[k * bstep + j];
+            }
             b[i * bstep + j] = s / A[i * astep + i];
         }
 
     b[8] = 1;
 
-    for (i = 0; i < 3; ++i)
-    {
-        for (j = 0; j < 3; ++j)
-        {
+    for (i = 0; i < 3; ++i) {
+        for (j = 0; j < 3; ++j) {
             mat->m[i][j] = b[i * 3 + j];
         }
     }
@@ -266,7 +216,6 @@ vg_lite_error_t vg_lite_set_scissor(vg_lite_int32_t x, vg_lite_int32_t y, vg_lit
 #if gcFEATURE_VG_SCISSOR
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     /* Save scissor Box States. */
     s_context.scissor[0] = x;
     s_context.scissor[1] = y;
@@ -275,7 +224,7 @@ vg_lite_error_t vg_lite_set_scissor(vg_lite_int32_t x, vg_lite_int32_t y, vg_lit
 
     /* Scissor dirty. */
     s_context.scissor_dirty = 1;
-    s_context.scissor_set = (x == -1 && y == -1 && right == -1 && bottom == -1) ? 0 : 1;
+    s_context.scissor_set   = (x == -1 && y == -1 && right == -1 && bottom == -1) ? 0 : 1;
 
     return error;
 #else
@@ -291,11 +240,10 @@ vg_lite_error_t vg_lite_enable_scissor()
 
 #if gcFEATURE_VG_MASK
 
-
     /* Enable scissor Mode. */
     if (!s_context.scissor_enable) {
         s_context.scissor_enable = 1 << 4;
-        s_context.scissor_dirty = 1;
+        s_context.scissor_dirty  = 1;
     }
 
     return VG_LITE_SUCCESS;
@@ -313,11 +261,10 @@ vg_lite_error_t vg_lite_disable_scissor()
 
 #if gcFEATURE_VG_MASK
 
-
     /* Disable scissor Mode. */
     if (s_context.scissor_enable) {
         s_context.scissor_enable = 0;
-        s_context.scissor_dirty = 1;
+        s_context.scissor_dirty  = 1;
     }
 
     return VG_LITE_SUCCESS;
@@ -333,9 +280,8 @@ vg_lite_error_t vg_lite_set_CLUT(vg_lite_uint32_t count, vg_lite_uint32_t* color
     VG_LITE_TRACE_API("vg_lite_set_CLUT %d %p\n", count, colors);
 
 #if gcFEATURE_VG_IM_INDEX_FORMAT
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_uint32_t addr = 0x0B00;
-
+    vg_lite_error_t  error = VG_LITE_SUCCESS;
+    vg_lite_uint32_t addr  = 0x0B00;
 
 #if gcFEATURE_VG_NEW_IMAGE_INDEX
     {
@@ -349,7 +295,6 @@ vg_lite_error_t vg_lite_set_CLUT(vg_lite_uint32_t count, vg_lite_uint32_t* color
         default:
             error = VG_LITE_INVALID_ARGUMENT;
             return error;
-            break;
         }
     }
 #else
@@ -370,7 +315,6 @@ vg_lite_error_t vg_lite_set_CLUT(vg_lite_uint32_t count, vg_lite_uint32_t* color
         default:
             error = VG_LITE_INVALID_ARGUMENT;
             return error;
-            break;
         }
     }
 #endif
@@ -408,30 +352,28 @@ vg_lite_error_t vg_lite_set_color_key(vg_lite_color_key4_t colorkey)
     VG_LITE_TRACE_API("vg_lite_set_color_key %p\n", colorkey);
 
 #if gcFEATURE_VG_COLOR_KEY
-    vg_lite_uint8_t i;
-    vg_lite_uint32_t value_low = 0;
+    vg_lite_uint8_t  i;
+    vg_lite_uint32_t value_low  = 0;
     vg_lite_uint32_t value_high = 0;
-    vg_lite_uint8_t r, g, b, a, e;
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-
+    vg_lite_uint8_t  r, g, b, a, e;
+    vg_lite_error_t  error = VG_LITE_SUCCESS;
 
     /* Set color key states. */
-    for (i = 0; i < 4; i++)
-    {
-        if(colorkey[i].enable == 1) {   
+    for (i = 0; i < 4; i++) {
+        if (colorkey[i].enable == 1) {
             /* Set gcregVGPEColorKeyLow. Layout "E/R/G/B". */
-            r = colorkey[i].low_r;
-            g = colorkey[i].low_g;
-            b = colorkey[i].low_b;
-            e = colorkey[i].enable;
+            r         = colorkey[i].low_r;
+            g         = colorkey[i].low_g;
+            b         = colorkey[i].low_b;
+            e         = colorkey[i].enable;
             value_low = (e << 24) | (r << 16) | (g << 8) | b;
             VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A90 + i, value_low));
 
             /* Set gcregVGPEColorKeyHigh. Layout "A/R/G/B". */
-            r = colorkey[i].high_r;
-            g = colorkey[i].high_g;
-            b = colorkey[i].high_b;
-            a = colorkey[i].alpha;
+            r          = colorkey[i].high_r;
+            g          = colorkey[i].high_g;
+            b          = colorkey[i].high_b;
+            a          = colorkey[i].alpha;
             value_high = (a << 24) | (r << 16) | (g << 8) | b;
             VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A94 + i, value_high));
         }
@@ -454,10 +396,9 @@ vg_lite_error_t vg_lite_enable_dither()
     VG_LITE_TRACE_API("vg_lite_enable_dither\n");
 
 #if gcFEATURE_VG_DITHER
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_uint32_t table_low = 0x7B48F3C0;
+    vg_lite_error_t  error      = VG_LITE_SUCCESS;
+    vg_lite_uint32_t table_low  = 0x7B48F3C0;
     vg_lite_uint32_t table_high = 0x596AD1E2;
-
 
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A5A, table_low));
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A5B, table_high));
@@ -477,7 +418,6 @@ vg_lite_error_t vg_lite_disable_dither()
 #if gcFEATURE_VG_DITHER
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A5A, 0xFFFFFFFF));
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A5B, 0xFFFFFFFF));
 
@@ -496,7 +436,6 @@ vg_lite_error_t vg_lite_enable_masklayer()
 #if gcFEATURE_VG_MASK
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     s_context.enable_mask = (1 << 20);
 
     return error;
@@ -514,7 +453,6 @@ vg_lite_error_t vg_lite_disable_masklayer()
 #if gcFEATURE_VG_MASK
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     s_context.enable_mask = 0;
 
     return error;
@@ -530,13 +468,37 @@ vg_lite_error_t vg_lite_create_masklayer(vg_lite_buffer_t* masklayer, vg_lite_ui
     VG_LITE_TRACE_API("vg_lite_create_masklayer %p %d %d\n", masklayer, width, height);
 
 #if gcFEATURE_VG_MASK
+
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
+    VG_LITE_CHECK_NULL_POINTER(masklayer);
 
-    memset(masklayer, 0, sizeof(vg_lite_buffer_t));
-    masklayer->width = width;
-    masklayer->height = height;
+    if (width) {
+        masklayer->width = width;
+    }
+    if (height) {
+        masklayer->height = height;
+    }
+
+#if gcFEATURE_VG_A24_MASK || gcFEATURE_VG_A1_MASK
+    if (
+#if gcFEATURE_VG_A1_MASK
+        masklayer->format == VG_LITE_A1 ||
+#endif
+#if gcFEATURE_VG_A24_MASK
+        masklayer->format == VG_LITE_A2 || masklayer->format == VG_LITE_A4 ||
+#endif
+        masklayer->format == VG_LITE_A8) {
+        s_context.mask_format = masklayer->format;
+    }
+    else {
+        masklayer->format     = VG_LITE_A8;
+        s_context.mask_format = VG_LITE_A8;
+    }
+#else
     masklayer->format = VG_LITE_A8;
+#endif
+
     VG_LITE_RETURN_ERROR(vg_lite_allocate(masklayer));
 
     VG_LITE_RETURN_ERROR(vg_lite_clear(masklayer, NULL, (vg_lite_color_t)(0xFF << 24)));
@@ -556,7 +518,6 @@ vg_lite_error_t vg_lite_fill_masklayer(vg_lite_buffer_t* masklayer, vg_lite_rect
 #if gcFEATURE_VG_MASK
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     error = vg_lite_clear(masklayer, rect, value << 24);
 
     return error;
@@ -565,29 +526,23 @@ vg_lite_error_t vg_lite_fill_masklayer(vg_lite_buffer_t* masklayer, vg_lite_rect
 #endif
 }
 
-vg_lite_error_t vg_lite_blend_masklayer(
-    vg_lite_buffer_t* dst_masklayer,
-    vg_lite_buffer_t* src_masklayer,
-    vg_lite_mask_operation_t operation,
-    vg_lite_rectangle_t* rect
-)
+vg_lite_error_t vg_lite_blend_masklayer(vg_lite_buffer_t* dst_masklayer, vg_lite_buffer_t* src_masklayer,
+                                        vg_lite_mask_operation_t operation, vg_lite_rectangle_t* rect)
 {
     DUMP_LAST_FRAME_CAPTURE(VG_LITE_BLEND_MASKLAYER_API);
     DUMP_API_CALL(vg_lite_blend_masklayer, dst_masklayer, src_masklayer, operation, rect);
     VG_LITE_TRACE_API("vg_lite_blend_masklayer %p %p %d %p\n", dst_masklayer, src_masklayer, operation, rect);
 
 #if gcFEATURE_VG_MASK
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_matrix_t matrix;
-    vg_lite_filter_t filter = VG_LITE_FILTER_POINT;
-    vg_lite_rectangle_t area = *rect;
-
+    vg_lite_error_t     error = VG_LITE_SUCCESS;
+    vg_lite_matrix_t    matrix;
+    vg_lite_filter_t    filter = VG_LITE_FILTER_POINT;
+    vg_lite_rectangle_t area   = *rect;
 
     vg_lite_identity(&matrix);
     vg_lite_translate((vg_lite_float_t)rect->x, (vg_lite_float_t)rect->y, &matrix);
 
-    switch (operation)
-    {
+    switch (operation) {
     case VG_LITE_CLEAR_MASK:
         VG_LITE_RETURN_ERROR(vg_lite_clear(dst_masklayer, &area, 0x0));
         break;
@@ -597,22 +552,26 @@ vg_lite_error_t vg_lite_blend_masklayer(
     case VG_LITE_SET_MASK:
         area.x = 0;
         area.y = 0;
-        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_NONE, 0, filter));
+        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_NONE, 0,
+                                               filter));
         break;
     case VG_LITE_UNION_MASK:
         area.x = 0;
         area.y = 0;
-        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_SCREEN, 0, filter));
+        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_SCREEN, 0,
+                                               filter));
         break;
     case VG_LITE_INTERSECT_MASK:
         area.x = 0;
         area.y = 0;
-        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_DST_IN, 0, filter));
+        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_DST_IN, 0,
+                                               filter));
         break;
     case VG_LITE_SUBTRACT_MASK:
         area.x = 0;
         area.y = 0;
-        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_SUBTRACT, 0, filter));
+        VG_LITE_RETURN_ERROR(vg_lite_blit_rect(dst_masklayer, src_masklayer, &area, &matrix, VG_LITE_BLEND_SUBTRACT, 0,
+                                               filter));
         break;
     default:
         break;
@@ -633,13 +592,13 @@ vg_lite_error_t vg_lite_set_masklayer(vg_lite_buffer_t* masklayer, vg_lite_int32
 #if gcFEATURE_VG_MASK
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
 #if gcFEATURE_VG_NEW_ROI_MASK
     if (x < 0 || y < 0)
         return VG_LITE_INVALID_ARGUMENT;
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AF2, y << 16 | x));
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AF3, masklayer->height << 16 | masklayer->width));
-#endif  
+    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AF3,
+                                    GET_BUFFER_HEIGHT(masklayer) << 16 | GET_BUFFER_WIDTH(masklayer)));
+#endif
 
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A14, masklayer->address));
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A15, masklayer->stride));
@@ -651,34 +610,29 @@ vg_lite_error_t vg_lite_set_masklayer(vg_lite_buffer_t* masklayer, vg_lite_int32
 #endif
 }
 
-vg_lite_error_t vg_lite_render_masklayer(
-    vg_lite_buffer_t* masklayer,
-    vg_lite_mask_operation_t operation,
-    vg_lite_path_t* path,
-    vg_lite_fill_t fill_rule,
-    vg_lite_color_t color,
-    vg_lite_matrix_t* matrix
-)
+vg_lite_error_t vg_lite_render_masklayer(vg_lite_buffer_t* masklayer, vg_lite_mask_operation_t operation,
+                                         vg_lite_path_t* path, vg_lite_fill_t fill_rule, vg_lite_color_t color,
+                                         vg_lite_matrix_t* matrix)
 {
     DUMP_LAST_FRAME_CAPTURE(VG_LITE_RENDER_MASKLAYER_API);
     DUMP_API_CALL(vg_lite_render_masklayer, masklayer, operation, path, fill_rule, color, matrix);
-    VG_LITE_TRACE_API("vg_lite_render_masklayer %p %d %p %d %d %p\n", masklayer, operation, path, fill_rule, color, matrix);
+    VG_LITE_TRACE_API("vg_lite_render_masklayer %p %d %p %d %d %p\n", masklayer, operation, path, fill_rule, color,
+                      matrix);
 
 #if gcFEATURE_VG_MASK
     vg_lite_error_t error = VG_LITE_SUCCESS;
-
 
     if (!matrix) {
         matrix = &identity_mtx;
     }
 
-    switch (operation)
-    {
+    switch (operation) {
     case VG_LITE_CLEAR_MASK:
         VG_LITE_RETURN_ERROR(vg_lite_draw(masklayer, path, fill_rule, matrix, VG_LITE_BLEND_NONE, 0));
         break;
     case VG_LITE_FILL_MASK:
-        VG_LITE_RETURN_ERROR(vg_lite_draw(masklayer, path, fill_rule, matrix, VG_LITE_BLEND_NONE, (vg_lite_color_t)(0xFF << 24)));
+        VG_LITE_RETURN_ERROR(vg_lite_draw(masklayer, path, fill_rule, matrix, VG_LITE_BLEND_NONE,
+                                          (vg_lite_color_t)(0xFF << 24)));
         break;
     case VG_LITE_SET_MASK:
         VG_LITE_RETURN_ERROR(vg_lite_draw(masklayer, path, fill_rule, matrix, VG_LITE_BLEND_NONE, color << 24));
@@ -711,9 +665,9 @@ vg_lite_error_t vg_lite_destroy_masklayer(vg_lite_buffer_t* masklayer)
 #if gcFEATURE_VG_MASK
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
 #if DUMP_CAPTURE
-    vglitemDUMP_BUFFER("masklayer", (size_t)masklayer->address, masklayer->memory, 0, (masklayer->stride) * (masklayer->height));
+    vglitemDUMP_BUFFER("masklayer", (size_t)masklayer->address, masklayer->memory, 0,
+                       (masklayer->stride) * (GET_BUFFER_HEIGHT(masklayer)));
 #endif
 
     VG_LITE_RETURN_ERROR(vg_lite_free(masklayer));
@@ -728,21 +682,18 @@ vg_lite_error_t vg_lite_set_pixel_matrix(vg_lite_pixel_matrix_t matrix, vg_lite_
 {
     DUMP_LAST_FRAME_CAPTURE(VG_LITE_SET_PIXEL_MATRIX_API);
     DUMP_API_CALL(vg_lite_set_pixel_matrix, matrix, channel);
-    VG_LITE_TRACE_API("vg_lite_set_pixel_matrix %p (%d %d %d %d)\n", matrix, channel->enable_a, channel->enable_b, channel->enable_g, channel->enable_r);
+    VG_LITE_TRACE_API("vg_lite_set_pixel_matrix %p (%d %d %d %d)\n", matrix, channel->enable_a, channel->enable_b,
+                      channel->enable_g, channel->enable_r);
 
 #if gcFEATURE_VG_PIXEL_MATRIX
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_error_t error          = VG_LITE_SUCCESS;
     vg_lite_int16_t pix_matrix[20] = { 0 };
-    vg_lite_int32_t i = 0;
+    vg_lite_int32_t i              = 0;
 
+    s_context.matrix_enable = (channel->enable_a ? (1 << 7) : 0) | (channel->enable_r ? (1 << 23) : 0)
+                              | (channel->enable_g ? (1 << 22) : 0) | (channel->enable_b ? (1 << 21) : 0);
 
-    s_context.matrix_enable = (channel->enable_a ? (1 << 7) : 0) |
-        (channel->enable_r ? (1 << 23) : 0) |
-        (channel->enable_g ? (1 << 22) : 0) |
-        (channel->enable_b ? (1 << 21) : 0);
-
-    if (s_context.matrix_enable)
-    {
+    if (s_context.matrix_enable) {
         for (i = 0; i < 20; i++) {
             if (matrix[i] > 127.0f || matrix[i] < -128.0f) {
                 return VG_LITE_INVALID_ARGUMENT;
@@ -767,17 +718,18 @@ vg_lite_error_t vg_lite_gaussian_filter(vg_lite_float_t w0, vg_lite_float_t w1, 
 #if gcFEATURE_VG_GAUSSIAN_BLUR
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
-    if (fabs(w0 + 4 * w1 + 4 * w2 - 1.0) > 0.000001 || w0 < 0 || w1 < 0 || w2 < 0)
+    if (fabsf(w0 + 4 * w1 + 4 * w2 - 1.0f) > 0.000001f || w0 < 0 || w1 < 0 || w2 < 0)
         return VG_LITE_INVALID_ARGUMENT;
 #if (CHIPID == 0X555)
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD4 + 1, (vg_lite_uint32_t)(w1 * 1024)));
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD6 + 1, (vg_lite_uint32_t)(w2 * 1024)));
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD2 + 1, (vg_lite_uint32_t)(1024 - floor(w1 * 1024) * 4 - floor(w2 * 1024) * 4)));
+    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD2 + 1,
+                                    (vg_lite_uint32_t)(1024 - floor(w1 * 1024) * 4 - floor(w2 * 1024) * 4)));
 #else
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD4 + 1, (vg_lite_uint32_t)(w1 * 256)));
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD6 + 1, (vg_lite_uint32_t)(w2 * 256)));
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD2 + 1, (vg_lite_uint32_t)(256 - floor(w1 * 256) * 4 - floor(w2 * 256) * 4)));
+    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0AD2 + 1,
+                                    (vg_lite_uint32_t)(256 - floor(w1 * 256) * 4 - floor(w2 * 256) * 4)));
 #endif
 
     return error;
@@ -786,17 +738,18 @@ vg_lite_error_t vg_lite_gaussian_filter(vg_lite_float_t w0, vg_lite_float_t w1, 
 #endif
 }
 
-#if gcFEATURE_VG_NEW_ROI_MASK
-static vg_lite_error_t findMinBoundingRect(vg_lite_rectangle_t* rects, vg_lite_buffer_t* target, vg_lite_uint32_t nums, vg_lite_rectangle_t* boundingRect) {
-    if (nums == 0 || rects == NULL || target == NULL || boundingRect == NULL)
-    {
+#if gcFEATURE_VG_NEW_ROI_MASK && gcFEATURE_VG_ROI_SCISSOR_LAYER
+static vg_lite_error_t findMinBoundingRect(vg_lite_rectangle_t* rects, vg_lite_buffer_t* target, vg_lite_uint32_t nums,
+                                           vg_lite_rectangle_t* boundingRect)
+{
+    if (nums == 0 || rects == NULL || target == NULL || boundingRect == NULL) {
         return VG_LITE_INVALID_ARGUMENT;
     }
 
-    vg_lite_int32_t minX = 0x7fffffff;
-    vg_lite_int32_t minY = 0x7fffffff;
-    vg_lite_int32_t maxX = 0;
-    vg_lite_int32_t maxY = 0;
+    vg_lite_int32_t minX  = 0x7fffffff;
+    vg_lite_int32_t minY  = 0x7fffffff;
+    vg_lite_int32_t maxX  = 0;
+    vg_lite_int32_t maxY  = 0;
     vg_lite_int32_t found = 0;
 
     for (vg_lite_int32_t i = 0; i < (vg_lite_int32_t)nums; i++) {
@@ -807,46 +760,53 @@ static vg_lite_error_t findMinBoundingRect(vg_lite_rectangle_t* rects, vg_lite_b
         int64_t y0 = (int64_t)rects[i].y;
         int64_t x1 = x0 + (int64_t)rects[i].width;
         int64_t y1 = y0 + (int64_t)rects[i].height;
-        
-         /* Clamp to target bounds. */
-        if (x0 < 0) x0 = 0;
-        if (y0 < 0) y0 = 0;
-        if (x1 > (int64_t)target->width)  x1 = (int64_t)target->width;
-        if (y1 > (int64_t)target->height) y1 = (int64_t)target->height;
-        
-            if (x1 <= x0 || y1 <= y0) {
+
+        /* Clamp to target bounds. */
+        if (x0 < 0)
+            x0 = 0;
+        if (y0 < 0)
+            y0 = 0;
+        if (x1 > (int64_t)GET_BUFFER_WIDTH(target))
+            x1 = (int64_t)GET_BUFFER_WIDTH(target);
+        if (y1 > (int64_t)GET_BUFFER_HEIGHT(target))
+            y1 = (int64_t)GET_BUFFER_HEIGHT(target);
+
+        if (x1 <= x0 || y1 <= y0) {
             continue;
-            
         }
-        
-        if ((vg_lite_int32_t)x0 < minX) minX = (vg_lite_int32_t)x0;
-        if ((vg_lite_int32_t)y0 < minY) minY = (vg_lite_int32_t)y0;
-        if ((vg_lite_int32_t)x1 > maxX) maxX = (vg_lite_int32_t)x1;
-        if ((vg_lite_int32_t)y1 > maxY) maxY = (vg_lite_int32_t)y1;
+
+        if ((vg_lite_int32_t)x0 < minX)
+            minX = (vg_lite_int32_t)x0;
+        if ((vg_lite_int32_t)y0 < minY)
+            minY = (vg_lite_int32_t)y0;
+        if ((vg_lite_int32_t)x1 > maxX)
+            maxX = (vg_lite_int32_t)x1;
+        if ((vg_lite_int32_t)y1 > maxY)
+            maxY = (vg_lite_int32_t)y1;
         found = 1;
     }
-        if (!found) {
+    if (!found) {
         return VG_LITE_INVALID_ARGUMENT;
     }
-    boundingRect->x = minX;
-    boundingRect->y = minY;
-    boundingRect->width = maxX - minX;
+    boundingRect->x      = minX;
+    boundingRect->y      = minY;
+    boundingRect->width  = maxX - minX;
     boundingRect->height = maxY - minY;
     return VG_LITE_SUCCESS;
 }
 #endif
 
-vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t nums, vg_lite_rectangle_t rect[])
+vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t* target, vg_lite_uint32_t nums, vg_lite_rectangle_t rect[])
 {
     DUMP_LAST_FRAME_CAPTURE(VG_LITE_SCISSOR_RECTS_API);
     DUMP_API_CALL(vg_lite_scissor_rects, target, nums, rect);
 
 #if gcFEATURE_VG_MASK
-    vg_lite_error_t error = VG_LITE_SUCCESS;
+    vg_lite_error_t     error = VG_LITE_SUCCESS;
     vg_lite_rectangle_t rect_clamp, rect_draw;
-    vg_lite_int32_t left_x, right_x, left_len, middle_len, right_len, stride, j, max_x, max_y;
-    vg_lite_uint8_t alpha;
-    vg_lite_uint32_t i;
+    vg_lite_int32_t     left_x, right_x, left_len, middle_len, right_len, stride, j, max_x, max_y;
+    vg_lite_uint8_t     alpha;
+    vg_lite_uint32_t    i;
 #if gcFEATURE_VG_NEW_ROI_MASK && gcFEATURE_VG_ROI_SCISSOR_LAYER
     vg_lite_rectangle_t rect_scissor_layer;
 #endif
@@ -856,7 +816,7 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
         VG_LITE_TRACE_API("    Rect(%d, %d, %d, %d)\n", rect[i].x, rect[i].y, rect[i].width, rect[i].height);
     }
 
-    //initial range
+    // initial range
     if (nums == 0 && rect != NULL) {
         s_context.scissor_layer_range[0] = 0;
         s_context.scissor_layer_range[1] = 0;
@@ -873,26 +833,28 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
         return VG_LITE_INVALID_ARGUMENT;
 
     /* Record scissor enable flag and disable scissor. */
-    vg_lite_uint8_t enable = (vg_lite_uint8_t)s_context.scissor_enable;
+    vg_lite_uint8_t enable   = (vg_lite_uint8_t)s_context.scissor_enable;
     s_context.scissor_enable = 0;
 
 #if gcFEATURE_VG_NEW_ROI_MASK && gcFEATURE_VG_ROI_SCISSOR_LAYER
     vg_lite_error_t br_err = findMinBoundingRect(rect, target, nums, &rect_scissor_layer);
     if (br_err != VG_LITE_SUCCESS) {
-        rect_scissor_layer.x = 0;
-        rect_scissor_layer.y = 0;
-        rect_scissor_layer.width = target->width;
-        rect_scissor_layer.height = target->height;
+        rect_scissor_layer.x      = 0;
+        rect_scissor_layer.y      = 0;
+        rect_scissor_layer.width  = GET_BUFFER_WIDTH(target);
+        rect_scissor_layer.height = GET_BUFFER_HEIGHT(target);
     }
-    vg_lite_int32_t req_w  = (rect_scissor_layer.width + 7) / 8;
+    vg_lite_int32_t req_w = (rect_scissor_layer.width + 7) / 8;
     vg_lite_int32_t req_h = rect_scissor_layer.height;
 #else
-    vg_lite_int32_t req_w = (target->width + 7) / 8;
-    vg_lite_int32_t req_h = target->height;
+    vg_lite_int32_t req_w = (GET_BUFFER_WIDTH(target) + 7) / 8;
+    vg_lite_int32_t req_h = GET_BUFFER_HEIGHT(target);
 #endif
 
     /* Free the old scissor layer if its size is too small for target */
-    if (s_context.scissor_layer && ((s_context.scissor_layer->width < req_w) || (s_context.scissor_layer->height < req_h))) {
+    if (s_context.scissor_layer
+        && ((GET_BUFFER_WIDTH(s_context.scissor_layer) < req_w)
+            || (GET_BUFFER_HEIGHT(s_context.scissor_layer) < req_h))) {
         vg_lite_free(s_context.scissor_layer);
         vg_lite_os_free(s_context.scissor_layer);
         s_context.scissor_layer = NULL;
@@ -900,7 +862,7 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
 
     /* Allocate if scissor layer is NULL */
     if (s_context.scissor_layer == NULL) {
-        s_context.scissor_layer = (vg_lite_buffer_t *)vg_lite_os_malloc(sizeof(vg_lite_buffer_t));
+        s_context.scissor_layer = (vg_lite_buffer_t*)vg_lite_os_malloc(sizeof(vg_lite_buffer_t));
         if (!s_context.scissor_layer) {
             return VG_LITE_OUT_OF_RESOURCES;
         }
@@ -908,7 +870,7 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
         memset(s_context.scissor_layer, 0, sizeof(vg_lite_buffer_t));
         s_context.scissor_layer->scissor_buffer = 1;
 
-        s_context.scissor_layer->width = req_w;
+        s_context.scissor_layer->width  = req_w;
         s_context.scissor_layer->height = req_h;
         s_context.scissor_layer->format = VG_LITE_A8;
         VG_LITE_RETURN_ERROR(vg_lite_allocate(s_context.scissor_layer));
@@ -923,13 +885,12 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
     max_x = rect_scissor_layer.width;
     max_y = rect_scissor_layer.height;
 #else
-    max_x = s_context.scissor_layer->width * 8;
-    max_y = s_context.scissor_layer->height;
+    max_x = GET_BUFFER_WIDTH(s_context.scissor_layer) * 8;
+    max_y = GET_BUFFER_HEIGHT(s_context.scissor_layer);
 #endif
     /* Draw rectangle to scissor layer, one bit data of scissor layer corresponds to one pixel. */
     /* Clear at first. */
     for (i = 0; i < nums; ++i) {
-
 #if gcFEATURE_VG_NEW_ROI_MASK && gcFEATURE_VG_ROI_SCISSOR_LAYER
         /* Clamp the rect relative to the scissor_layer coordinates. */
         int64_t rx0 = (int64_t)rect[i].x;
@@ -952,9 +913,9 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
         }
         else {
             /* Convert to coordinates relative to the scissor layer origin. */
-            rect_clamp.x = (vg_lite_int32_t)(ix0 - sx0);
-            rect_clamp.y = (vg_lite_int32_t)(iy0 - sy0);
-            rect_clamp.width = (vg_lite_int32_t)(ix1 - ix0);
+            rect_clamp.x      = (vg_lite_int32_t)(ix0 - sx0);
+            rect_clamp.y      = (vg_lite_int32_t)(iy0 - sy0);
+            rect_clamp.width  = (vg_lite_int32_t)(ix1 - ix0);
             rect_clamp.height = (vg_lite_int32_t)(iy1 - iy0);
         }
 #else
@@ -988,34 +949,32 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
 
         if (((rect_clamp.x + rect_clamp.width) >> 3) != (rect_clamp.x >> 3)) {
             /* Split the rect */
-            left_x = (rect_clamp.x % 8 == 0) ? rect_clamp.x : ((rect_clamp.x + 7) & 0xFFFFFFF8);
-            right_x = (rect_clamp.x + rect_clamp.width) & 0xFFFFFFF8;
+            left_x     = (rect_clamp.x % 8 == 0) ? rect_clamp.x : ((rect_clamp.x + 7) & 0xFFFFFFF8);
+            right_x    = (rect_clamp.x + rect_clamp.width) & 0xFFFFFFF8;
             middle_len = right_x - left_x;
 
             /* Draw middle rect */
             if (middle_len) {
-                rect_draw.x = left_x / 8;
-                rect_draw.y = rect_clamp.y;
-                rect_draw.width = middle_len / 8;
+                rect_draw.x      = left_x / 8;
+                rect_draw.y      = rect_clamp.y;
+                rect_draw.width  = middle_len / 8;
                 rect_draw.height = rect_clamp.height;
                 VG_LITE_RETURN_ERROR(vg_lite_clear(s_context.scissor_layer, &rect_draw, 0xFFFFFFFF));
             }
         }
 
-        //update scissor_layer_range
+        // update scissor_layer_range
         if (i != 0) {
             s_context.scissor_layer_range[0] = MIN(rect[i].x, s_context.scissor_layer_range[0]);
             s_context.scissor_layer_range[1] = MIN(rect[i].y, s_context.scissor_layer_range[1]);
             s_context.scissor_layer_range[2] = MAX(rect[i].x + rect[i].width, s_context.scissor_layer_range[2]);
             s_context.scissor_layer_range[3] = MAX(rect[i].y + rect[i].height, s_context.scissor_layer_range[3]);
         }
-
     }
     VG_LITE_RETURN_ERROR(vg_lite_frame_delimiter(VG_LITE_FRAME_END_FLAG, 1));
 
     /* write */
     for (i = 0; i < nums; ++i) {
-
 #if gcFEATURE_VG_NEW_ROI_MASK && gcFEATURE_VG_ROI_SCISSOR_LAYER
         /* Clamp the rect relative to the scissor_layer coordinates. */
         int64_t rx0 = (int64_t)rect[i].x;
@@ -1038,9 +997,9 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
         }
         else {
             /* Convert to coordinates relative to the scissor layer origin. */
-            rect_clamp.x = (vg_lite_int32_t)(ix0 - sx0);
-            rect_clamp.y = (vg_lite_int32_t)(iy0 - sy0);
-            rect_clamp.width = (vg_lite_int32_t)(ix1 - ix0);
+            rect_clamp.x      = (vg_lite_int32_t)(ix0 - sx0);
+            rect_clamp.y      = (vg_lite_int32_t)(iy0 - sy0);
+            rect_clamp.width  = (vg_lite_int32_t)(ix1 - ix0);
             rect_clamp.height = (vg_lite_int32_t)(iy1 - iy0);
         }
 #else
@@ -1072,11 +1031,11 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
             continue;
 
         if (((rect_clamp.x + rect_clamp.width) >> 3) == (rect_clamp.x >> 3)) {
-            rect_draw.x = rect_clamp.x / 8;
-            rect_draw.y = rect_clamp.y;
-            rect_draw.width = 1;
+            rect_draw.x      = rect_clamp.x / 8;
+            rect_draw.y      = rect_clamp.y;
+            rect_draw.width  = 1;
             rect_draw.height = rect_clamp.height;
-            alpha = (vg_lite_uint8_t)(((vg_lite_uint8_t)(0xff >> (8 - rect_clamp.width))) << (rect_clamp.x % 8));
+            alpha  = (vg_lite_uint8_t)(((vg_lite_uint8_t)(0xff >> (8 - rect_clamp.width))) << (rect_clamp.x % 8));
             stride = s_context.scissor_layer->stride;
             for (j = rect_draw.y; j < rect_draw.height + rect_draw.y; ++j) {
                 ((vg_lite_uint8_t*)s_context.scissor_layer->memory)[j * stride + rect_draw.x] |= alpha;
@@ -1084,19 +1043,19 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
         }
         else {
             /* Split the rect */
-            left_x = (rect_clamp.x % 8 == 0) ? rect_clamp.x : ((rect_clamp.x + 7) & 0xFFFFFFF8);
-            right_x = (rect_clamp.x + rect_clamp.width) & 0xFFFFFFF8;
-            left_len = left_x - rect_clamp.x;
+            left_x    = (rect_clamp.x % 8 == 0) ? rect_clamp.x : ((rect_clamp.x + 7) & 0xFFFFFFF8);
+            right_x   = (rect_clamp.x + rect_clamp.width) & 0xFFFFFFF8;
+            left_len  = left_x - rect_clamp.x;
             right_len = rect_clamp.x + rect_clamp.width - right_x;
 
             /* Draw left rect */
             if (left_len) {
-                rect_draw.x = rect_clamp.x / 8;
-                rect_draw.y = rect_clamp.y;
-                rect_draw.width = 1;
+                rect_draw.x      = rect_clamp.x / 8;
+                rect_draw.y      = rect_clamp.y;
+                rect_draw.width  = 1;
                 rect_draw.height = rect_clamp.height;
-                alpha = (vg_lite_uint8_t)(0xff << (8 - left_len));
-                stride = s_context.scissor_layer->stride;
+                alpha            = (vg_lite_uint8_t)(0xff << (8 - left_len));
+                stride           = s_context.scissor_layer->stride;
                 for (j = rect_draw.y; j < rect_draw.height + rect_draw.y; ++j) {
                     ((vg_lite_uint8_t*)s_context.scissor_layer->memory)[j * stride + rect_draw.x] |= alpha;
                 }
@@ -1104,12 +1063,12 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
 
             /* Draw right rect */
             if (right_len) {
-                rect_draw.x = (rect_clamp.x + rect_clamp.width - right_len) / 8;
-                rect_draw.y = rect_clamp.y;
-                rect_draw.width = 1;
+                rect_draw.x      = (rect_clamp.x + rect_clamp.width - right_len) / 8;
+                rect_draw.y      = rect_clamp.y;
+                rect_draw.width  = 1;
                 rect_draw.height = rect_clamp.height;
-                alpha = (vg_lite_uint8_t)(0xff >> (8 - right_len));
-                stride = s_context.scissor_layer->stride;
+                alpha            = (vg_lite_uint8_t)(0xff >> (8 - right_len));
+                stride           = s_context.scissor_layer->stride;
                 for (j = rect_draw.y; j < rect_draw.height + rect_draw.y; ++j) {
                     ((vg_lite_uint8_t*)s_context.scissor_layer->memory)[j * stride + rect_draw.x] |= alpha;
                 }
@@ -1131,7 +1090,7 @@ vg_lite_error_t vg_lite_scissor_rects(vg_lite_buffer_t *target, vg_lite_uint32_t
     VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A1B, 0x00000100));
     VG_LITE_RETURN_ERROR(vg_lite_finish());
     s_context.scissor_enable = enable;
-    s_context.scissor_dirty = 1;
+    s_context.scissor_dirty  = 1;
 
     return error;
 #else
@@ -1148,9 +1107,8 @@ vg_lite_error_t vg_lite_set_mirror(vg_lite_orientation_t orientation)
 #if gcFEATURE_VG_MIRROR
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     s_context.mirror_orient = orientation;
-    s_context.mirror_dirty = 1;
+    s_context.mirror_dirty  = 1;
 
     return error;
 #else
@@ -1167,7 +1125,6 @@ vg_lite_error_t vg_lite_set_gamma(vg_lite_gamma_conversion_t gamma_value)
 #if gcFEATURE_VG_GAMMA
     vg_lite_error_t error = VG_LITE_SUCCESS;
 
-
     s_context.gamma_value = gamma_value << 12;
     s_context.gamma_dirty = 1;
 
@@ -1177,8 +1134,23 @@ vg_lite_error_t vg_lite_set_gamma(vg_lite_gamma_conversion_t gamma_value)
 #endif
 }
 
+static vg_lite_uint32_t gamma_value_from_src_dest(void)
+{
+    return (s_context.gamma_src == 0 && s_context.gamma_dst == 1)   ? 0x00002000
+           : (s_context.gamma_src == 1 && s_context.gamma_dst == 0) ? 0x00001000
+                                                                    : 0x00000000;
+}
+
+static vg_lite_void gamma_apply_if_needed(vg_lite_uint32_t gamma_value)
+{
+    if (s_context.gamma_dirty == 0 && gamma_value != s_context.gamma_value) {
+        s_context.gamma_value = gamma_value;
+        s_context.gamma_dirty = 1;
+    }
+}
+
 /* Set s_context.gamma_value base on target buffer */
-vg_lite_void set_gamma_dest_only(vg_lite_buffer_t *target, vg_lite_int32_t stencil)
+vg_lite_void set_gamma_dest_only(vg_lite_buffer_t* target, vg_lite_int32_t stencil)
 {
     vg_lite_uint32_t gamma_value = 0;
 
@@ -1187,94 +1159,28 @@ vg_lite_void set_gamma_dest_only(vg_lite_buffer_t *target, vg_lite_int32_t stenc
     s_context.gamma_src = 1;
 
     /* Set gamma configuration of dst buffer */
-    if ((target->format >= OPENVG_lRGBX_8888 && target->format <= OPENVG_A_4) ||
-        (target->format >= OPENVG_lXRGB_8888 && target->format <= OPENVG_lARGB_8888_PRE) ||
-        (target->format >= OPENVG_lBGRX_8888 && target->format <= OPENVG_lBGRA_8888_PRE) ||
-        (target->format >= OPENVG_lXBGR_8888 && target->format <= OPENVG_lABGR_8888_PRE) ||
-        (target->format >= OPENVG_lRGBX_8888_PRE && target->format <= OPENVG_lRGBA_4444_PRE))
-    {
-        s_context.gamma_dst = 0;
-    } 
-    else
-    {
-        s_context.gamma_dst = 1;
-    }
+    s_context.gamma_dst = query_format_has_gamma(target->format);
+    gamma_value         = gamma_value_from_src_dest();
 
-    if (s_context.gamma_src == 0 && s_context.gamma_dst == 1)
-    {
-        gamma_value = 0x00002000;
-    }
-    else if (s_context.gamma_src == 1 && s_context.gamma_dst == 0)
-    {
-        gamma_value = 0x00001000;
-    }
-    else
-    {
-        gamma_value = 0x00000000;
-    }
-
-    if (stencil && target->image_mode == VG_LITE_STENCIL_MODE)
-    {
+    if (stencil && target->image_mode == VG_LITE_STENCIL_MODE) {
         s_context.gamma_stencil = gamma_value;
-        gamma_value = 0x00000000;
+        gamma_value             = 0x00000000;
     }
 
-    if (s_context.gamma_dirty == 0 && gamma_value != s_context.gamma_value)
-    {
-        s_context.gamma_value = gamma_value;
-        s_context.gamma_dirty = 1;
-    }
+    gamma_apply_if_needed(gamma_value);
 }
 
 /* Set s_context.gamma_value base on source and target buffers */
-vg_lite_void get_st_gamma_src_dest(vg_lite_buffer_t *source, vg_lite_buffer_t *target)
+vg_lite_void get_st_gamma_src_dest(vg_lite_buffer_t* source, vg_lite_buffer_t* target)
 {
-    vg_lite_uint32_t gamma_value = 0;
+    vg_lite_uint32_t gamma_value;
 
-    /* Set gamma configuration of source buffer */
-    if ((source->format >= OPENVG_lRGBX_8888 && source->format <= OPENVG_A_4) ||
-        (source->format >= OPENVG_lXRGB_8888 && source->format <= OPENVG_lARGB_8888_PRE) ||
-        (source->format >= OPENVG_lBGRX_8888 && source->format <= OPENVG_lBGRA_8888_PRE) ||
-        (source->format >= OPENVG_lXBGR_8888 && source->format <= OPENVG_lABGR_8888_PRE) ||
-        (source->format >= OPENVG_lRGBX_8888_PRE && source->format <= OPENVG_lRGBA_4444_PRE))
-    {
-        s_context.gamma_src = 0;
-    }
-    else
-    {
-        s_context.gamma_src = 1;
-    }
-    /* Set gamma configuration of dst buffer */
-    if ((target->format >= OPENVG_lRGBX_8888 && target->format <= OPENVG_A_4) ||
-        (target->format >= OPENVG_lXRGB_8888 && target->format <= OPENVG_lARGB_8888_PRE) ||
-        (target->format >= OPENVG_lBGRX_8888 && target->format <= OPENVG_lBGRA_8888_PRE) ||
-        (target->format >= OPENVG_lXBGR_8888 && target->format <= OPENVG_lABGR_8888_PRE) ||
-        (target->format >= OPENVG_lRGBX_8888_PRE && target->format <= OPENVG_lRGBA_4444_PRE))
-    {
-        s_context.gamma_dst = 0;
-    }
-    else
-    {
-        s_context.gamma_dst = 1;
-    }
+    s_context.gamma_src = query_format_has_gamma(source->format);
+    s_context.gamma_dst = query_format_has_gamma(target->format);
+    gamma_value         = gamma_value_from_src_dest();
 
-    if (s_context.gamma_src == 0 && s_context.gamma_dst == 1)
-    {
-        gamma_value = 0x00002000;
-    }
-    else if (s_context.gamma_src == 1 && s_context.gamma_dst == 0)
-    {
-        gamma_value = 0x00001000;
-    }
-    else
-    {
-        gamma_value = 0x00000000;
-    }
-
-    if (source->image_mode == VG_LITE_STENCIL_MODE)
-    {
-        if (source->paintType == VG_LITE_PAINT_PATTERN
-            || source->paintType == VG_LITE_PAINT_RADIAL_GRADIENT
+    if (source->image_mode == VG_LITE_STENCIL_MODE) {
+        if (source->paintType == VG_LITE_PAINT_PATTERN || source->paintType == VG_LITE_PAINT_RADIAL_GRADIENT
             || source->paintType == VG_LITE_PAINT_LINEAR_GRADIENT) {
             gamma_value = s_context.gamma_stencil;
         }
@@ -1286,69 +1192,24 @@ vg_lite_void get_st_gamma_src_dest(vg_lite_buffer_t *source, vg_lite_buffer_t *t
         }
     }
 
-    if (s_context.gamma_dirty == 0 && gamma_value != s_context.gamma_value)
-    {
-        s_context.gamma_value = gamma_value;
-        s_context.gamma_dirty = 1;
-    }
+    gamma_apply_if_needed(gamma_value);
 }
 
 /* Set s_context.gamma_value base on source and target buffers */
-vg_lite_void save_st_gamma_src_dest(vg_lite_buffer_t *source, vg_lite_buffer_t *target)
+vg_lite_void save_st_gamma_src_dest(vg_lite_buffer_t* source, vg_lite_buffer_t* target)
 {
-    vg_lite_uint32_t gamma_value = 0;
+    vg_lite_uint32_t gamma_value;
 
-    /* Set gamma configuration of source buffer */
-    if ((source->format >= OPENVG_lRGBX_8888 && source->format <= OPENVG_A_4) ||
-        (source->format >= OPENVG_lXRGB_8888 && source->format <= OPENVG_lARGB_8888_PRE) ||
-        (source->format >= OPENVG_lBGRX_8888 && source->format <= OPENVG_lBGRA_8888_PRE) ||
-        (source->format >= OPENVG_lXBGR_8888 && source->format <= OPENVG_lABGR_8888_PRE) ||
-        (source->format >= OPENVG_lRGBX_8888_PRE && source->format <= OPENVG_lRGBA_4444_PRE))
-    {
-        s_context.gamma_src = 0;
-    }
-    else
-    {
-        s_context.gamma_src = 1;
-    }
-    /* Set gamma configuration of dst buffer */
-    if ((target->format >= OPENVG_lRGBX_8888 && target->format <= OPENVG_A_4) ||
-        (target->format >= OPENVG_lXRGB_8888 && target->format <= OPENVG_lARGB_8888_PRE) ||
-        (target->format >= OPENVG_lBGRX_8888 && target->format <= OPENVG_lBGRA_8888_PRE) ||
-        (target->format >= OPENVG_lXBGR_8888 && target->format <= OPENVG_lABGR_8888_PRE) ||
-        (target->format >= OPENVG_lRGBX_8888_PRE && target->format <= OPENVG_lRGBA_4444_PRE))
-    {
-        s_context.gamma_dst = 0;
-    }
-    else
-    {
-        s_context.gamma_dst = 1;
-    }
+    s_context.gamma_src = query_format_has_gamma(source->format);
+    s_context.gamma_dst = query_format_has_gamma(target->format);
+    gamma_value         = gamma_value_from_src_dest();
 
-    if (s_context.gamma_src == 0 && s_context.gamma_dst == 1)
-    {
-        gamma_value = 0x00002000;
-    }
-    else if (s_context.gamma_src == 1 && s_context.gamma_dst == 0)
-    {
-        gamma_value = 0x00001000;
-    }
-    else
-    {
-        gamma_value = 0x00000000;
-    }
-
-    if (target->image_mode == VG_LITE_STENCIL_MODE)
-    {
+    if (target->image_mode == VG_LITE_STENCIL_MODE) {
         s_context.gamma_stencil = gamma_value;
-        gamma_value = 0x00000000;
+        gamma_value             = 0x00000000;
     }
 
-    if (s_context.gamma_dirty == 0 && gamma_value != s_context.gamma_value)
-    {
-        s_context.gamma_value = gamma_value;
-        s_context.gamma_dirty = 1;
-    }
+    gamma_apply_if_needed(gamma_value);
 }
 
 vg_lite_error_t vg_lite_enable_color_transform()
@@ -1357,23 +1218,7 @@ vg_lite_error_t vg_lite_enable_color_transform()
     DUMP_API_CALL(vg_lite_enable_color_transform);
     VG_LITE_TRACE_API("vg_lite_enable_color_transform\n");
 
-#if gcFEATURE_VG_PIXEL_MATRIX
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-
-
-    s_context.matrix_enable = (1 << 7) | (1 << 23) | (1 << 22) | (1 << 21);
-    return error;
-
-#elif gcFEATURE_VG_COLOR_TRANSFORMATION
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-
-
-    s_context.color_transform = (1 << 16);
-
-    return error;
-#else
-    return VG_LITE_NOT_SUPPORT;
-#endif
+    return feature_enable_color_transform(&s_context);
 }
 
 vg_lite_error_t vg_lite_disable_color_transform()
@@ -1382,22 +1227,7 @@ vg_lite_error_t vg_lite_disable_color_transform()
     DUMP_API_CALL(vg_lite_disable_color_transform);
     VG_LITE_TRACE_API("vg_lite_disable_color_transform\n");
 
-#if gcFEATURE_VG_PIXEL_MATRIX
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-
-
-    s_context.matrix_enable = 0;
-    return error;
-#elif gcFEATURE_VG_COLOR_TRANSFORMATION
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-
-
-    s_context.color_transform = 0;
-
-    return error;
-#else
-    return VG_LITE_NOT_SUPPORT;
-#endif
+    return feature_disable_color_transform(&s_context);
 }
 
 vg_lite_error_t vg_lite_set_color_transform(vg_lite_color_transform_t* values)
@@ -1406,811 +1236,33 @@ vg_lite_error_t vg_lite_set_color_transform(vg_lite_color_transform_t* values)
     DUMP_API_CALL(vg_lite_enable_color_transform);
     VG_LITE_TRACE_API("vg_lite_set_color_transform %p\n", values);
 
-#if gcFEATURE_VG_PIXEL_MATRIX
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_pixel_matrix_t matrix = { 0 };
-    vg_lite_int16_t pix_matrix[20] = { 0 };
-    matrix[0] = values->a_scale;
-    matrix[4] = values->a_bias;
-    matrix[6] = values->r_scale;
-    matrix[9] = values->r_bias;
-    matrix[12] = values->g_scale;
-    matrix[14] = values->g_bias;
-    matrix[18] = values->b_scale;
-    matrix[19] = values->b_bias;
-    vg_lite_int32_t i = 0;
-
-    if (s_context.matrix_enable)
-    {
-        for (i = 0; i < 20; i++) {
-            if (i % 6 == 0)
-            {
-
-                matrix[i] = CLAMP(matrix[i], -127.0f, 127.0f);
-            }
-            if (i % 5 == 4)
-            {
-                matrix[i] = CLAMP(matrix[i], -1.0f, 1.0f);
-            }
-            pix_matrix[i] = (vg_lite_int16_t)(matrix[i] * 256);
-            VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0ADE + i, pix_matrix[i]));
-        }
-    }
-
-    return error;
-#elif gcFEATURE_VG_COLOR_TRANSFORMATION
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_float_t* color_transformations = (vg_lite_float_t*)values;
-    vg_lite_int32_t color_elements = 0;
-    vg_lite_int16_t temp_transform[8] = { 0 };
-    vg_lite_uint32_t final_transform[8] = { 0 };
-
-
-    for (color_elements = 0; color_elements < 8; color_elements++) {
-        if (color_elements % 2) {
-            color_transformations[color_elements] = CLAMP(color_transformations[color_elements], -1.0f, 1.0f);
-        }
-        else {
-            color_transformations[color_elements] = CLAMP(color_transformations[color_elements], -127.0f, 127.0f);
-        }
-        temp_transform[color_elements] = (vg_lite_int16_t)(color_transformations[color_elements] * 256);
-        final_transform[color_elements] = (vg_lite_uint32_t)temp_transform[color_elements] & 0x0000FFFF;
-    }
-
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A0C, final_transform[2] | final_transform[3] << 16));
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A0D, final_transform[4] | final_transform[5] << 16));
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A0E, final_transform[6] | final_transform[7] << 16));
-    VG_LITE_RETURN_ERROR(push_state(&s_context, 0x0A0F, final_transform[0] | final_transform[1] << 16));
-
-    return error;
-#else
-    return VG_LITE_NOT_SUPPORT;
-#endif
+    return feature_set_color_transform(&s_context, values);
 }
-
-#if !gcFEATURE_VG_LVGL_SUPPORT
-
-typedef struct {
-    vg_lite_float_t                 r;
-    vg_lite_float_t                 g;
-    vg_lite_float_t                 b;
-    vg_lite_float_t                 a;
-} Color;
-
-vg_lite_int32_t colorToInt(vg_lite_float_t c, vg_lite_int32_t maxc)
-{
-    return MIN(MAX((vg_lite_int32_t)floor((vg_lite_double_t)(c * (vg_lite_float_t)maxc + 0.5f)), 0), maxc);
-}
-
-vg_lite_float_t intToColor(vg_lite_uint32_t i, vg_lite_uint32_t maxi)
-{
-    return (vg_lite_float_t)(i & maxi) / (vg_lite_float_t)maxi;
-}
-
-Color readPixel(vg_lite_buffer_t* src, vg_lite_int32_t x, vg_lite_int32_t y)
-{
-    vg_lite_uint32_t p = 0;
-    Color c;
-    vg_lite_uint8_t* scanline = (vg_lite_uint8_t*)src->memory + y * src->stride;
-
-    vg_lite_uint8_t bitsPerPixel = 0;
-    vg_lite_int32_t rb = 0;
-    vg_lite_int32_t gb = 0;
-    vg_lite_int32_t bb = 0;
-    vg_lite_int32_t ab = 0;
-    vg_lite_int32_t rs = 0;
-    vg_lite_int32_t gs = 0;
-    vg_lite_int32_t bs = 0;
-    vg_lite_int32_t as = 0;
-    switch (src->format) {
-    case VG_LITE_A8:
-    case VG_LITE_L8:
-        ab = 8;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_ABGR4444:
-        rs = 12;
-        gs = 8;
-        bs = 4;
-        as = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_ARGB4444:
-        bs = 12;
-        gs = 8;
-        rs = 4;
-        as = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_RGBA4444:
-        as = 12;
-        bs = 8;
-        gs = 4;
-        rs = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGRA4444:
-        as = 12;
-        rs = 8;
-        gs = 4;
-        bs = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_RGB565:
-        rs = 0;
-        gs = 5;
-        bs = 11;
-        as = 0;
-        rb = 5;
-        gb = 6;
-        bb = 5;
-        ab = 0;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGR565:
-        rs = 11;
-        gs = 5;
-        bs = 0;
-        as = 0;
-        rb = 5;
-        gb = 6;
-        bb = 5;
-        ab = 0;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_ABGR8888:
-    case VG_LITE_XBGR8888:
-        rs = 24;
-        gs = 16;
-        bs = 8;
-        as = 0;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_ARGB8888:
-    case VG_LITE_XRGB8888:
-        rs = 8;
-        gs = 16;
-        bs = 24;
-        as = 0;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_RGBA8888:
-    case VG_LITE_RGBX8888:
-        rs = 0;
-        gs = 8;
-        bs = 16;
-        as = 24;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_BGRA8888:
-    case VG_LITE_BGRX8888:
-        rs = 16;
-        gs = 8;
-        bs = 0;
-        as = 24;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_ABGR1555:
-        rs = 11;
-        gs = 6;
-        bs = 1;
-        as = 0;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_RGBA5551:
-        rs = 0;
-        gs = 5;
-        bs = 10;
-        as = 15;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_ARGB1555:
-        rs = 1;
-        gs = 6;
-        bs = 11;
-        as = 0;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGRA5551:
-        rs = 10;
-        gs = 5;
-        bs = 0;
-        as = 15;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGRA2222:
-        rs = 4;
-        gs = 2;
-        bs = 0;
-        as = 6;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_RGBA2222:
-        rs = 0;
-        gs = 2;
-        bs = 4;
-        as = 6;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_ABGR2222:
-        rs = 6;
-        gs = 4;
-        bs = 2;
-        as = 0;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_ARGB2222:
-        rs = 2;
-        gs = 4;
-        bs = 6;
-        as = 0;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    default:
-        break;
-    }
-
-    switch (bitsPerPixel)
-    {
-    case 32:
-    {
-        vg_lite_uint32_t* s = (((vg_lite_uint32_t*)scanline) + x);
-        p = (vg_lite_uint32_t)*s;
-        break;
-    }
-
-    case 16:
-    {
-        uint16_t* s = ((uint16_t*)scanline) + x;
-        p = (vg_lite_uint32_t)*s;
-        break;
-    }
-
-    case 8:
-    {
-        vg_lite_uint8_t* s = ((vg_lite_uint8_t*)scanline) + x;
-        p = (vg_lite_uint32_t)*s;
-        break;
-    }
-    case 4:
-    {
-        vg_lite_uint8_t* s = ((vg_lite_uint8_t*)scanline) + (x >> 1);
-        p = (vg_lite_uint32_t)(*s >> ((x & 1) << 2)) & 0xf;
-        break;
-    }
-    case 2:
-    {
-        vg_lite_uint8_t* s = ((vg_lite_uint8_t*)scanline) + (x >> 2);
-        p = (vg_lite_uint32_t)(*s >> ((x & 3) << 1)) & 0x3;
-        break;
-    }
-    default:
-    {
-        vg_lite_uint8_t* s = ((vg_lite_uint8_t*)scanline) + (x >> 3);
-        p = (vg_lite_uint32_t)(*s >> (x & 7)) & 0x1;
-        break;
-    }
-    }
-
-    //rgba
-    c.r = rb ? intToColor(p >> rs, (1 << rb) - 1) : (vg_lite_float_t)1.0f;
-    c.g = gb ? intToColor(p >> gs, (1 << gb) - 1) : (vg_lite_float_t)1.0f;
-    c.b = bb ? intToColor(p >> bs, (1 << bb) - 1) : (vg_lite_float_t)1.0f;
-    c.a = ab ? intToColor(p >> as, (1 << ab) - 1) : (vg_lite_float_t)1.0f;
-
-    return c;
-}
-
-vg_lite_void writePixel(vg_lite_buffer_t* temp, vg_lite_int32_t x, vg_lite_int32_t y, Color* c)
-{
-    vg_lite_uint8_t bitsPerPixel = 0;
-    vg_lite_int32_t rb = 0;
-    vg_lite_int32_t gb = 0;
-    vg_lite_int32_t bb = 0;
-    vg_lite_int32_t ab = 0;
-    vg_lite_int32_t rs = 0;
-    vg_lite_int32_t gs = 0;
-    vg_lite_int32_t bs = 0;
-    vg_lite_int32_t as = 0;
-    switch (temp->format) {
-    case VG_LITE_A8:
-    case VG_LITE_L8:
-        ab = 8;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_ABGR4444:
-        rs = 12;
-        gs = 8;
-        bs = 4;
-        as = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_ARGB4444:
-        bs = 12;
-        gs = 8;
-        rs = 4;
-        as = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_RGBA4444:
-        as = 12;
-        bs = 8;
-        gs = 4;
-        rs = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGRA4444:
-        as = 12;
-        rs = 8;
-        gs = 4;
-        bs = 0;
-        rb = 4;
-        gb = 4;
-        bb = 4;
-        ab = 4;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_RGB565:
-        rs = 0;
-        gs = 5;
-        bs = 11;
-        as = 0;
-        rb = 5;
-        gb = 6;
-        bb = 5;
-        ab = 0;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGR565:
-        rs = 11;
-        gs = 5;
-        bs = 0;
-        as = 0;
-        rb = 5;
-        gb = 6;
-        bb = 5;
-        ab = 0;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_ABGR8888:
-    case VG_LITE_XBGR8888:
-        rs = 24;
-        gs = 16;
-        bs = 8;
-        as = 0;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_ARGB8888:
-    case VG_LITE_XRGB8888:
-        rs = 8;
-        gs = 16;
-        bs = 24;
-        as = 0;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_RGBA8888:
-    case VG_LITE_RGBX8888:
-        rs = 0;
-        gs = 8;
-        bs = 16;
-        as = 24;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_BGRA8888:
-    case VG_LITE_BGRX8888:
-        rs = 16;
-        gs = 8;
-        bs = 0;
-        as = 24;
-        rb = 8;
-        gb = 8;
-        bb = 8;
-        ab = 8;
-        bitsPerPixel = 32;
-        break;
-    case VG_LITE_ABGR1555:
-        rs = 11;
-        gs = 6;
-        bs = 1;
-        as = 0;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_RGBA5551:
-        rs = 0;
-        gs = 5;
-        bs = 10;
-        as = 15;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_ARGB1555:
-        rs = 1;
-        gs = 6;
-        bs = 11;
-        as = 0;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGRA5551:
-        rs = 10;
-        gs = 5;
-        bs = 0;
-        as = 15;
-        rb = 5;
-        gb = 5;
-        bb = 5;
-        ab = 1;
-        bitsPerPixel = 16;
-        break;
-    case VG_LITE_BGRA2222:
-        rs = 4;
-        gs = 2;
-        bs = 0;
-        as = 6;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_RGBA2222:
-        rs = 0;
-        gs = 2;
-        bs = 4;
-        as = 6;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_ABGR2222:
-        rs = 6;
-        gs = 4;
-        bs = 2;
-        as = 0;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    case VG_LITE_ARGB2222:
-        rs = 2;
-        gs = 4;
-        bs = 6;
-        as = 0;
-        rb = 2;
-        gb = 2;
-        bb = 2;
-        ab = 2;
-        bitsPerPixel = 8;
-        break;
-    default:
-        break;
-    }
-
-    vg_lite_uint32_t cr = rb ? colorToInt(c->r, (1 << rb) - 1) : 0;
-    vg_lite_uint32_t cg = gb ? colorToInt(c->g, (1 << gb) - 1) : 0;
-    vg_lite_uint32_t cb = bb ? colorToInt(c->b, (1 << bb) - 1) : 0;
-    vg_lite_uint32_t ca = ab ? colorToInt(c->a, (1 << ab) - 1) : 0;
-
-    vg_lite_uint32_t p = (cr << rs) | (cg << gs) | (cb << bs) | (ca << as);
-    vg_lite_char* scanline = (vg_lite_char*)temp->memory + y * temp->stride;
-    switch (bitsPerPixel)
-    {
-    case 32:
-    {
-        vg_lite_uint32_t* s = ((vg_lite_uint32_t*)scanline) + x;
-        *s = (vg_lite_uint32_t)p;
-        break;
-    }
-
-    case 16:
-    {
-        uint16_t* s = ((uint16_t*)scanline) + x;
-        *s = (uint16_t)p;
-        break;
-    }
-
-    case 8:
-    {
-        vg_lite_char* s = ((vg_lite_char*)scanline) + x;
-        *s = (vg_lite_char)p;
-        break;
-    }
-    case 4:
-    {
-        vg_lite_char* s = ((vg_lite_char*)scanline) + (x >> 1);
-        *s = (vg_lite_char)((p << ((x & 1) << 2)) | ((vg_lite_uint32_t)*s & ~(0xf << ((x & 1) << 2))));
-        break;
-    }
-
-    case 2:
-    {
-        vg_lite_char* s = ((vg_lite_char*)scanline) + (x >> 2);
-        *s = (vg_lite_char)((p << ((x & 3) << 1)) | ((vg_lite_uint32_t)*s & ~(0x3 << ((x & 3) << 1))));
-        break;
-    }
-
-    default:
-    {
-        break;
-    }
-    }
-}
-
-vg_lite_void setup_lvgl_image(vg_lite_buffer_t* dst, vg_lite_buffer_t* src, vg_lite_buffer_t* lvgl_buf, vg_lite_blend_t operation)
-{
-    Color c_src = {0}, c_dst = {0}, c_temp = {0};
-    /* copy source region to tmp dst */
-    for (vg_lite_int32_t j = 0; j < src->height; j++)
-    {
-        for (vg_lite_int32_t i = 0; i < src->width; i++)
-        {
-            c_src = readPixel(src, i, j);
-            c_dst = readPixel(dst, i, j);
-
-            switch (operation)
-            {
-            case VG_LITE_BLEND_NORMAL_LVGL:
-                c_temp.a = c_src.a;
-                c_temp.r = c_src.a * c_src.r;
-                c_temp.g = c_src.a * c_src.g;
-                c_temp.b = c_src.a * c_src.b;
-                break;
-            case VG_LITE_BLEND_ADDITIVE_LVGL:
-                c_temp.a = c_src.a;
-                c_temp.r = (c_src.r + c_dst.r) * c_src.a;
-                c_temp.g = (c_src.g + c_dst.g) * c_src.a;
-                c_temp.b = (c_src.b + c_dst.b) * c_src.a;
-                break;
-            case VG_LITE_BLEND_SUBTRACT_LVGL:
-                c_temp.a = c_src.a;
-                c_temp.r = c_src.r < c_dst.r ? (c_dst.r - c_src.r) * c_src.a : 0;
-                c_temp.g = c_src.g < c_dst.g ? (c_dst.g - c_src.g) * c_src.a : 0;
-                c_temp.b = c_src.b < c_dst.b ? (c_dst.b - c_src.b) * c_src.a : 0;
-                break;
-            case VG_LITE_BLEND_MULTIPLY_LVGL:
-                c_temp.a = c_src.a;
-                c_temp.r = c_src.r * c_dst.r * c_src.a;
-                c_temp.g = c_src.g * c_dst.g * c_src.a;
-                c_temp.b = c_src.b * c_dst.b * c_src.a;
-                break;
-            case VG_LITE_BLEND_DIFFERENCE_LVGL:
-                c_temp.a = c_src.a;
-                c_temp.r = c_src.r < c_dst.r ? (c_dst.r - c_src.r) * c_src.a : (c_src.r - c_dst.r) * c_src.a;
-                c_temp.g = c_src.g < c_dst.g ? (c_dst.g - c_src.g) * c_src.a : (c_src.g - c_dst.g) * c_src.a;
-                c_temp.b = c_src.b < c_dst.b ? (c_dst.b - c_src.b) * c_src.a : (c_src.b - c_dst.b) * c_src.a;
-                break;
-            default:
-                break;
-            }
-            if (lvgl_buf) {
-                writePixel(lvgl_buf, i, j, &c_temp);
-            }
-#if !gcFEATURE_VG_GLOBAL_ALPHA
-            c_dst.a = 1.0;
-            writePixel(dst, i, j, &c_dst);
-#endif
-        }
-    }
-    return;
-}
-
-#endif  /* !gcFEATURE_VG_LVGL_SUPPORT */
 
 /****************** FLEXA Support ***************/
 
-vg_lite_error_t vg_lite_flexa_enable()
+vg_lite_error_t vg_lite_flexa_enable(vg_lite_bool_t enable)
 {
     DUMP_API_CALL(vg_lite_flexa_enable);
-    VG_LITE_TRACE_API("vg_lite_flexa_enable\n");
+    VG_LITE_TRACE_API("vg_lite_flexa_enable(%d)\n", enable);
 
 #if gcFEATURE_VG_FLEXA
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_kernel_flexa_info_t flexa_data;
+    vg_lite_error_t             error      = VG_LITE_SUCCESS;
+    vg_lite_kernel_flexa_info_t flexa_data = { 0 };
 
-    /*setting MULTI_HSYNC*/
-    flexa_data.sync_mode = s_context.sync_mode = BIT(1);
-    flexa_data.mesh_size = s_context.flexa_mesh_size;
-    VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_ENABLE, &flexa_data));
-
-    return error;
-#else
-    return VG_LITE_NOT_SUPPORT;
-#endif
-}
-
-vg_lite_error_t vg_lite_flexa_disable()
-{
-    DUMP_API_CALL(vg_lite_flexa_disable);
-    VG_LITE_TRACE_API("vg_lite_flexa_disable\n");
-
-#if gcFEATURE_VG_FLEXA
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_kernel_flexa_info_t flexa_data;
-
-    flexa_data.sync_mode = s_context.sync_mode = BIT(0);
-    flexa_data.stream_id = s_context.stream_id = 0;
-    flexa_data.sbi_mode = s_context.sbi_mode = 0x0;
-    flexa_data.start_flag = s_context.start_flag = 0x0;
-    flexa_data.stop_flag = s_context.stop_flag = 0x0;
-    flexa_data.reset_flag = s_context.reset_flag = 0x0;
-    VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_DISABLE, &flexa_data));
-
-    return error;
-#else
-    return VG_LITE_NOT_SUPPORT;
-#endif
-}
-
-vg_lite_error_t vg_lite_flexa_set_consumer(vg_lite_flexa_config_t* flexa_cfg, vg_lite_buffer_t* buffer)
-{
-    DUMP_API_CALL(vg_lite_flexa_set_consumer, stream_id, buffer, bg_seg_count, bg_seg_size);
-#if gcFEATURE_VG_FLEXA
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_kernel_flexa_info_t flexa_data;
-
-    DUMP_API_CALL(vg_lite_flexa_set_consumer, stream_id, buffer, bg_seg_count, bg_seg_size);
-
-    flexa_data.sbi_mode = s_context.sbi_mode = 0x1;
-    flexa_data.segment_address = s_context.segment_address = buffer->address;
-    flexa_data.segment_count = s_context.segment_count = flexa_cfg->seg_count;
-    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size;
-    flexa_data.mesh_size = s_context.flexa_mesh_size = flexa_cfg->mesh_size << 15;
-    flexa_data.plane1_stream_id = flexa_cfg->plane1_stream_id << 1;
-    flexa_data.plane2_stream_id = flexa_cfg->plane2_stream_id << 1;
-    flexa_data.start_flag = s_context.start_flag = BIT(9);
-    flexa_data.reset_flag = s_context.reset_flag = flexa_cfg->offset_reset_mode << 10;
-    flexa_data.segment_offset = s_context.segment_offset = flexa_cfg->seg_offset;
-    flexa_data.consumer1_start_timeout_mode = s_context.consumer1_start_timeout_mode = flexa_cfg->start_timeout_mode << 12;
-    flexa_data.consumer1_request_timeout_mode = s_context.consumer1_request_timeout_mode = flexa_cfg->request_timeout_mode << 14;
-    flexa_data.consumer1_consumer_id = s_context.consumer1_consumer_id = flexa_cfg->consumer_id << 16;
-
-    flexa_data.consumer0_start_timeout_mode = s_context.consumer0_start_timeout_mode = flexa_cfg->start_timeout_mode << 12;
-    flexa_data.consumer0_request_timeout_mode = s_context.consumer0_request_timeout_mode = flexa_cfg->request_timeout_mode << 14;
-    flexa_data.consumer0_consumer_id = s_context.consumer0_consumer_id = flexa_cfg->consumer_id << 16;
-
-    switch (buffer->format)
-    {
-    case VG_LITE_NV12:
-    case VG_LITE_ANV12:
-    case VG_LITE_NV12_TILED:
-    case VG_LITE_ANV12_TILED:
-    case VG_LITE_NV16:
-    case VG_LITE_NV24:
-    case VG_LITE_NV24_TILED:
-        flexa_data.consumer0_set = 1;
-        flexa_data.consumer1_set = 0 << 1;
-        VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_SET_DISTRIBUTE_CONSUMER1, &flexa_data));
-        flexa_data.segment_address = s_context.segment_address = buffer->yuv.uv_planar;
-        if (buffer->format == VG_LITE_NV16)
-            flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size;
-        else if (buffer->format == VG_LITE_NV24)
-            flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size * 2;
-        else
-            flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size / 2;
-        VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_SET_DISTRIBUTE_CONSUMER0, &flexa_data));
-        break;
-    case VG_LITE_AYUY2:
-    case VG_LITE_AYUY2_TILED:
-    case VG_LITE_ABGR8565_PLANAR:
-    case VG_LITE_BGRA5658_PLANAR:
-    case VG_LITE_ARGB8565_PLANAR:
-    case VG_LITE_RGBA5658_PLANAR:
-        flexa_data.consumer0_set = 1;
-        flexa_data.consumer1_set = 0 << 1;
-        VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_SET_DISTRIBUTE_CONSUMER1, &flexa_data));
-        flexa_data.segment_address = s_context.segment_address = buffer->yuv.alpha_planar;
-        flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size / 2;
-        VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_SET_DISTRIBUTE_CONSUMER0, &flexa_data));
-        break;
-    case VG_LITE_YV12:
-    case VG_LITE_YV16:
-    case VG_LITE_YV24:
-        return VG_LITE_NOT_SUPPORT;
-    default:
-        VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_SET_CONSUMER1_ADDRESS, &flexa_data));
-        break;
+    if (enable) {
+        flexa_data.sync_mode = s_context.sync_mode = BIT(1);
+        flexa_data.mesh_size                       = 0;
+        VG_LITE_RETURN_ERROR(vglite_kernel_flexa_enable(&flexa_data));
+    }
+    else {
+        flexa_data.sync_mode = s_context.sync_mode = BIT(0);
+        flexa_data.stream_id = s_context.stream_id = 0;
+        flexa_data.sbi_mode = s_context.sbi_mode = 0x0;
+        flexa_data.start_flag = s_context.start_flag = 0x0;
+        flexa_data.stop_flag = s_context.stop_flag = 0x0;
+        flexa_data.reset_flag = s_context.reset_flag = 0x0;
+        VG_LITE_RETURN_ERROR(vglite_kernel_flexa_disable(&flexa_data));
     }
 
     return error;
@@ -2219,68 +1271,175 @@ vg_lite_error_t vg_lite_flexa_set_consumer(vg_lite_flexa_config_t* flexa_cfg, vg
 #endif
 }
 
-vg_lite_error_t vg_lite_flexa_set_producer(vg_lite_flexa_config_t* flexa_cfg, vg_lite_buffer_t* buffer)
+vg_lite_error_t vg_lite_flexa_set_stream(vg_lite_flexa_role_t role, vg_lite_flexa_config_t* flexa_cfg,
+                                         vg_lite_buffer_t* buffer)
 {
-    DUMP_API_CALL(vg_lite_flexa_set_producer, stream_id, buffer, bg_seg_count, bg_seg_size);
+    DUMP_API_CALL(vg_lite_flexa_set_stream);
 #if gcFEATURE_VG_FLEXA
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_kernel_flexa_info_t flexa_data;
-
-    DUMP_API_CALL(vg_lite_flexa_set_consumer, stream_id, buffer, bg_seg_count, bg_seg_size);
+    vg_lite_error_t             error      = VG_LITE_SUCCESS;
+    vg_lite_kernel_flexa_info_t flexa_data = { 0 };
 
     flexa_data.sbi_mode = s_context.sbi_mode = 0x1;
     flexa_data.segment_address = s_context.segment_address = buffer->address;
     flexa_data.segment_count = s_context.segment_count = flexa_cfg->seg_count;
     flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size;
-    flexa_data.mesh_size = s_context.flexa_mesh_size = flexa_cfg->mesh_size << 15;
-    flexa_data.plane1_stream_id = flexa_cfg->plane1_stream_id << 1;
+    flexa_data.mesh_size                             = 0;
+    flexa_data.plane1_stream_id                      = flexa_cfg->plane1_stream_id << 1;
     flexa_data.start_flag = s_context.start_flag = BIT(9);
-
     flexa_data.reset_flag = s_context.reset_flag = flexa_cfg->offset_reset_mode << 10;
     flexa_data.segment_offset = s_context.segment_offset = flexa_cfg->seg_offset;
-    flexa_data.producer0_start_timeout_mode = s_context.producer0_start_timeout_mode = flexa_cfg->start_timeout_mode << 12;
-    flexa_data.producer0_request_timeout_mode = s_context.producer0_request_timeout_mode = flexa_cfg->request_timeout_mode << 14;
-    flexa_data.producer0_consumer_id = s_context.producer0_consumer_id = flexa_cfg->consumer_id << 16;
 
-    VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_SET_PRODUCER_ADDRESS, &flexa_data));
+    if (role == VG_LITE_FLEXA_ROLE_PRODUCER) {
+        flexa_data.producer0_start_timeout_mode = s_context.producer0_init_timeout_mode =
+            flexa_cfg->init_timeout_mode << 12;
+        flexa_data.producer0_request_timeout_mode = s_context.producer0_runtime_timeout_mode =
+            flexa_cfg->runtime_timeout_mode << 14;
+        flexa_data.producer0_consumer_id = s_context.producer0_consumer_id = flexa_cfg->consumer_id << 16;
+
+        switch (buffer->format) {
+        case VG_LITE_NV12:
+        case VG_LITE_ANV12:
+        case VG_LITE_NV16:
+        case VG_LITE_NV24:
+            if (!flexa_cfg->coupled_seg0_enable) {
+                VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_producer_address(&flexa_data));
+                /* Dual-stream mode: P1 = UV plane (independent stream), skipped in coupled mode */
+                flexa_data.stream_id                    = flexa_cfg->plane2_stream_id << 1;
+                flexa_data.producer1_start_timeout_mode = s_context.producer1_init_timeout_mode =
+                    flexa_cfg->init_timeout_mode << 12;
+                flexa_data.producer1_request_timeout_mode = s_context.producer1_runtime_timeout_mode =
+                    flexa_cfg->runtime_timeout_mode << 14;
+                flexa_data.producer1_consumer_id = s_context.producer1_consumer_id = flexa_cfg->consumer_id << 16;
+                flexa_data.segment_address = s_context.segment_address = buffer->yuv.uv_planar;
+                if (buffer->format == VG_LITE_NV16)
+                    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size;
+                else if (buffer->format == VG_LITE_NV24)
+                    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size * 2;
+                else
+                    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size / 2;
+                VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_producer1_address(&flexa_data));
+            }
+            break;
+
+        default:
+            VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_producer_address(&flexa_data));
+            break;
+        }
+
+        /* Coupled mode: plane 2 bound to producer0 stream.
+         * Plane 2 address is derived from the main buffer: buffer->yuv.uv_planar */
+        if (flexa_cfg->coupled_seg0_enable) {
+            flexa_data.coupled_seg0_address = s_context.segment_address = buffer->yuv.uv_planar;
+            flexa_data.coupled_seg0_size = s_context.segment_size = flexa_cfg->coupled_seg0.seg_size;
+            flexa_data.coupled_seg0_offset = s_context.segment_offset = flexa_cfg->coupled_seg0.seg_offset;
+            flexa_data.coupled_seg0_enable                            = 1;
+            VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_producer0_coupled_segment(&flexa_data));
+        }
+    }
+    else { /* VG_LITE_FLEXA_ROLE_CONSUMER */
+        flexa_data.plane2_stream_id             = flexa_cfg->plane2_stream_id << 1;
+        flexa_data.consumer1_start_timeout_mode = s_context.consumer1_init_timeout_mode =
+            flexa_cfg->init_timeout_mode << 12;
+        flexa_data.consumer1_request_timeout_mode = s_context.consumer1_runtime_timeout_mode =
+            flexa_cfg->runtime_timeout_mode << 14;
+        flexa_data.consumer1_consumer_id = s_context.consumer1_consumer_id = flexa_cfg->consumer_id << 16;
+        flexa_data.consumer0_start_timeout_mode                            = s_context.consumer0_init_timeout_mode =
+            flexa_cfg->init_timeout_mode << 12;
+        flexa_data.consumer0_request_timeout_mode = s_context.consumer0_runtime_timeout_mode =
+            flexa_cfg->runtime_timeout_mode << 14;
+        flexa_data.consumer0_consumer_id = s_context.consumer0_consumer_id = flexa_cfg->consumer_id << 16;
+
+        switch (buffer->format) {
+        case VG_LITE_NV12:
+        case VG_LITE_ANV12:
+        case VG_LITE_NV16:
+        case VG_LITE_NV24:
+            flexa_data.consumer0_set = 1;
+            flexa_data.consumer1_set = 0 << 1;
+            if (!flexa_cfg->coupled_seg0_enable) {
+                /* Dual-consumer mode: C1 = Y plane, C0 = UV plane (independent streams) */
+                VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_distribute_consumer1(&flexa_data));
+                flexa_data.segment_address = s_context.segment_address = buffer->yuv.uv_planar;
+                if (buffer->format == VG_LITE_NV16)
+                    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size;
+                else if (buffer->format == VG_LITE_NV24)
+                    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size * 2;
+                else
+                    flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size / 2;
+                VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_distribute_consumer0(&flexa_data));
+            }
+            break;
+        case VG_LITE_AYUY2:
+        case VG_LITE_ABGR8565_PLANAR:
+        case VG_LITE_BGRA5658_PLANAR:
+        case VG_LITE_ARGB8565_PLANAR:
+        case VG_LITE_RGBA5658_PLANAR:
+            flexa_data.consumer0_set = 1;
+            flexa_data.consumer1_set = 0 << 1;
+            VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_distribute_consumer1(&flexa_data));
+            flexa_data.segment_address = s_context.segment_address = buffer->yuv.alpha_planar;
+            flexa_data.segment_size = s_context.segment_size = flexa_cfg->seg_size / 2;
+            VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_distribute_consumer0(&flexa_data));
+            break;
+        case VG_LITE_YV12:
+        case VG_LITE_YV16:
+        case VG_LITE_YV24:
+            flexa_data.consumer0_set = 1;
+            flexa_data.consumer1_set = 0 << 1;
+            if (!(flexa_cfg->coupled_seg0_enable && flexa_cfg->coupled_seg1_enable)) {
+                /* Coupled 3-planar: C1 主段 = Y; U -> coupled seg0(uv_planar), V -> coupled seg1(v_planar)
+                 * Dual-stream(C0+C1) has  only 2 plane slots, 3 planes must be coupled */
+                return VG_LITE_NOT_SUPPORT;
+            }
+            break;
+        default:
+            VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_consumer1_address(&flexa_data));
+            break;
+        }
+
+        /* Coupled segments: seg0 = plane 2, seg1 = plane 3.
+         * Addresses derived from the main buffer:
+         *   seg0 = buffer->yuv.uv_planar, seg1 = buffer->yuv.v_planar */
+        if (flexa_cfg->coupled_seg0_enable) {
+            flexa_data.coupled_seg0_address = s_context.segment_address = buffer->yuv.uv_planar;
+            flexa_data.coupled_seg0_size = s_context.segment_size = flexa_cfg->coupled_seg0.seg_size;
+            flexa_data.coupled_seg0_offset = s_context.segment_offset = flexa_cfg->coupled_seg0.seg_offset;
+            flexa_data.coupled_seg0_enable                            = 1;
+        }
+        if (flexa_cfg->coupled_seg1_enable) {
+            flexa_data.coupled_seg1_address = s_context.segment_address = buffer->yuv.v_planar;
+            flexa_data.coupled_seg1_size = s_context.segment_size = flexa_cfg->coupled_seg1.seg_size;
+            flexa_data.coupled_seg1_offset = s_context.segment_offset = flexa_cfg->coupled_seg1.seg_offset;
+            flexa_data.coupled_seg1_enable                            = 1;
+        }
+        if (flexa_data.coupled_seg0_enable || flexa_data.coupled_seg1_enable) {
+            VG_LITE_RETURN_ERROR(vglite_kernel_flexa_set_consumer1_coupled_segment(&flexa_data));
+        }
+    }
 
     return error;
-
 #else
     return VG_LITE_NOT_SUPPORT;
 #endif
-
 }
 
-vg_lite_error_t vg_lite_flexa_stop_consumer(vg_lite_flexa_config_t* flexa_cfg)
+vg_lite_error_t vg_lite_flexa_stop(vg_lite_flexa_role_t role, vg_lite_flexa_config_t* flexa_cfg)
 {
-    DUMP_API_CALL(vg_lite_flexa_stop_consumer);
-    VG_LITE_TRACE_API("vg_lite_flexa_stop_consumer\n");
+    DUMP_API_CALL(vg_lite_flexa_stop);
+    VG_LITE_TRACE_API("vg_lite_flexa_stop(%d)\n", role);
 
 #if gcFEATURE_VG_FLEXA
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_kernel_flexa_info_t flexa_data;
+    vg_lite_error_t             error      = VG_LITE_SUCCESS;
+    vg_lite_kernel_flexa_info_t flexa_data = { 0 };
 
     flexa_data.stop_flag = s_context.stop_flag = BIT(11);
-    VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_STOP_CONSUMER, &flexa_data));
 
-    return error;
-#else
-    return VG_LITE_NOT_SUPPORT;
-#endif
-}
-
-vg_lite_error_t vg_lite_flexa_stop_producer(vg_lite_flexa_config_t* flexa_cfg)
-{
-    DUMP_API_CALL(vg_lite_flexa_stop_produer);
-    VG_LITE_TRACE_API("vg_lite_flexa_stop_produer\n");
-
-#if gcFEATURE_VG_FLEXA
-    vg_lite_error_t error = VG_LITE_SUCCESS;
-    vg_lite_kernel_flexa_info_t flexa_data;
-
-    flexa_data.stop_flag = s_context.stop_flag = BIT(11);
-    VG_LITE_RETURN_ERROR(vg_lite_kernel(VG_LITE_FLEXA_STOP_PRODUCER, &flexa_data));
+    if (role == VG_LITE_FLEXA_ROLE_PRODUCER) {
+        VG_LITE_RETURN_ERROR(vglite_kernel_flexa_stop_producer(&flexa_data));
+    }
+    else {
+        VG_LITE_RETURN_ERROR(vglite_kernel_flexa_stop_consumer(&flexa_data));
+    }
 
     return error;
 #else

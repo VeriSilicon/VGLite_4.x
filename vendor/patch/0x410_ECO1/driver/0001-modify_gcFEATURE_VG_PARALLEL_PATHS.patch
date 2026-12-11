@@ -1,0 +1,29 @@
+From 5395c2c36ec60b99dcf47fba8ac4ff9a6940a335 Mon Sep 17 00:00:00 2001
+From: IPD_SCM_CN <IPD_SCM_CN@verisilicon.com>
+Date: Tue, 14 Jan 2025 09:57:48 +0800
+Subject: [PATCH] shelved patch 1070242
+
+---
+ SW/VGLite/Hubi.dev/VGLite/Series/gc265/0x410_ECO1/vg_lite_options.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/SW/VGLite/Hubi.dev/VGLite/Series/gc265/0x410_ECO1/vg_lite_options.h b/SW/VGLite/Hubi.dev/VGLite/Series/gc265/0x410_ECO1/vg_lite_options.h
+index 889e9a5..ca22bcf 100644
+--- a/SW/VGLite/Hubi.dev/VGLite/Series/gc265/0x410_ECO1/vg_lite_options.h
++++ b/SW/VGLite/Hubi.dev/VGLite/Series/gc265/0x410_ECO1/vg_lite_options.h
+@@ -64,11 +64,11 @@
+ #define gcFEATURE_VG_LVGL_SUPPORT    0
+ #define gcFEATURE_VG_INDEX_ENDIAN    0
+ #define gcFEATURE_VG_24BIT_PLANAR    0
+ #define gcFEATURE_VG_PIXEL_MATRIX    0
+ #define gcFEATURE_VG_NEW_IMAGE_INDEX    0
+-#define gcFEATURE_VG_PARALLEL_PATHS_DISABLE    0
++#define gcFEATURE_VG_PARALLEL_PATHS_DISABLE    1
+ #define gcFEATURE_VG_STRIPE_MODE    1
+ #define gcFEATURE_VG_IM_DEC_INPUT    0
+ #define gcFEATURE_VG_GAUSSIAN_BLUR    0
+ #define gcFEATURE_VG_RECTANGLE_TILED_OUT    0
+ #define gcFEATURE_VG_TESSELLATION_TILED_OUT    0
+-- 
+2.7.4
+

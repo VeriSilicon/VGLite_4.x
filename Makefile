@@ -43,6 +43,7 @@ endif
 install: all $(SDK_DIR)
 	@cp -rf bin/* $(SDK_DIR)/drivers
 	@cp -f inc/* $(SDK_DIR)/inc
+	@cp -f VGLite/vg_lite_options.h $(SDK_DIR)/inc
 ifeq ($(dumpAPI), 1)
 	@cp -f ../Dump_api/bin/* $(SDK_DIR)/drivers
 endif
