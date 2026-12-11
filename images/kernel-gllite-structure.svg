@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="416" viewBox="0 0 640 416" role="img" aria-labelledby="title">
+    <title id="title">GLLite 整体结构图：顶层是 Wearable Devices，其下 Applications 层包含 OpenGL ES 2.0 APP 以及 glTF、3D effect，user driver 是并列的 GLLite 与 GLTiny，中间是 GLLite kernel driver，下层是 3D GPU 硬件</title>
+    <g text-anchor="middle">
+    <rect x="12" y="12" width="616" height="40" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="320" y="37.1" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e40af">Wearable Devices</text>
+    <path d="M 156 92 V 62" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 156 54 L 150.5 63 L 161.5 63 Z" fill="#64748b"/>
+    <rect x="16" y="92" width="280" height="56" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="156" y="124.8" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#92400e">OpenGL ES 2.0 APP</text>
+    <path d="M 484 70 V 62" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 484 54 L 478.5 63 L 489.5 63 Z" fill="#64748b"/>
+    <rect x="344" y="70" width="280" height="100" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <rect x="354" y="80" width="260" height="36" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="484" y="102.8" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#92400e">glTF</text>
+    <rect x="354" y="124" width="260" height="36" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="484" y="146.8" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#92400e">3D effect</text>
+    <path d="M 156 192 V 158" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 156 150 L 150.5 159 L 161.5 159 Z" fill="#64748b"/>
+    <path d="M 484 192 V 180" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 484 172 L 478.5 181 L 489.5 181 Z" fill="#64748b"/>
+    <rect x="16" y="192" width="280" height="54" rx="10" fill="#eaf1ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="156" y="216" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#0b47a5">GLLite</text>
+    <text x="156" y="234.2" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">user driver</text>
+    <rect x="344" y="192" width="280" height="54" rx="10" fill="#eaf1ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="484" y="216" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#0b47a5">GLTiny</text>
+    <text x="484" y="234.2" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">user driver</text>
+    <path d="M 156 270 V 256" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 156 248 L 150.5 257 L 161.5 257 Z" fill="#64748b"/>
+    <path d="M 484 270 V 256" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 484 248 L 478.5 257 L 489.5 257 Z" fill="#64748b"/>
+    <rect x="16" y="270" width="608" height="54" rx="10" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="320" y="294" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#6d28d9">GLLite</text>
+    <text x="320" y="312.2" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">kernel driver</text>
+    <path d="M 320 348 V 334" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 320 326 L 314.5 335 L 325.5 335 Z" fill="#64748b"/>
+    <rect x="16" y="348" width="608" height="54" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="320" y="380.4" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#475569">3D GPU</text>
+    </g>
+</svg>

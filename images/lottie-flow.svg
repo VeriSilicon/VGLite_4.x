@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="356" viewBox="0 0 400 356" role="img" aria-labelledby="title">
+    <title id="title">渲染 Lottie 的流程</title>
+    <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#6a737d"/>
+        </marker>
+        <marker id="arrow-return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 Z" fill="#9aa1a9"/>
+        </marker>
+        <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+            <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#1f2328" flood-opacity="0.08"/>
+        </filter>
+    </defs>
+    <rect width="400" height="356" rx="8" fill="#ffffff"/>
+    <g font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" text-anchor="middle">
+        <!-- The preparation, done once -->
+        <rect x="12" y="30" width="376" height="98" rx="12" fill="#f6f8fa"/>
+        <rect x="24" y="19" width="100" height="22" rx="11" fill="#e4e8ee"/>
+        <text x="74" y="34" font-size="12.5" fill="#3f4753">一次性的准备</text>
+        <rect x="28" y="63" width="84" height="32" rx="16" fill="#e9edf2"/>
+        <text x="70" y="83" font-size="12.5" fill="#3b4250">Lottie 文件</text>
+        <path d="M 112 79 H 157" stroke="#6a737d" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+        <rect x="164" y="52" width="108" height="54" rx="9" fill="#ffffff" stroke="#c7d0dd" stroke-width="1.25" filter="url(#shadow)"/>
+        <text x="218" y="76" font-size="14.5" font-weight="600" fill="#1f2328">解析</text>
+        <text x="218" y="93" font-size="11.5" fill="#57606a">读取 JSON</text>
+        <circle cx="164" cy="52" r="8" fill="#4b5b78" stroke="#f6f8fa" stroke-width="2"/>
+        <text x="164" y="55.5" font-size="10.5" font-weight="600" fill="#ffffff">1</text>
+        <path d="M 272 79 H 299" stroke="#6a737d" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+        <rect x="304" y="63" width="72" height="32" rx="16" fill="#e9edf2"/>
+        <text x="340" y="83" font-size="12.5" fill="#3b4250">动画对象</text>
+        <path d="M 340 97 V 142 H 72 V 178" stroke="#6a737d" stroke-width="1.5" fill="none" marker-end="url(#arrow)" stroke-linejoin="round"/>
+
+        <!-- Every frame -->
+        <rect x="12" y="158" width="376" height="186" rx="12" fill="#f6f8fa"/>
+        <rect x="300" y="147" width="76" height="22" rx="11" fill="#e4e8ee"/>
+        <text x="338" y="162" font-size="12.5" fill="#3f4753">每一帧</text>
+        <rect x="18" y="182" width="108" height="54" rx="9" fill="#ffffff" stroke="#c7d0dd" stroke-width="1.25" filter="url(#shadow)"/>
+        <text x="72" y="206" font-size="14.5" font-weight="600" fill="#1f2328">求值</text>
+        <text x="72" y="223" font-size="11.5" fill="#57606a">关键帧插值</text>
+        <circle cx="18" cy="182" r="8" fill="#4b5b78" stroke="#f6f8fa" stroke-width="2"/>
+        <text x="18" y="185.5" font-size="10.5" font-weight="600" fill="#ffffff">2</text>
+        <path d="M 131 204 L 137 209 L 131 214 Z" fill="#8b949e"/>
+        <rect x="142" y="182" width="108" height="54" rx="9" fill="#ffffff" stroke="#c7d0dd" stroke-width="1.25" filter="url(#shadow)"/>
+        <text x="196" y="206" font-size="14.5" font-weight="600" fill="#1f2328">路径生成</text>
+        <text x="196" y="223" font-size="11.5" fill="#57606a">形状转为路径</text>
+        <circle cx="142" cy="182" r="8" fill="#4b5b78" stroke="#f6f8fa" stroke-width="2"/>
+        <text x="142" y="185.5" font-size="10.5" font-weight="600" fill="#ffffff">3</text>
+        <path d="M 255 204 L 261 209 L 255 214 Z" fill="#8b949e"/>
+        <rect x="266" y="182" width="108" height="54" rx="9" fill="#fff6f6" stroke="#d9a0a3" stroke-width="1.25" filter="url(#shadow)"/>
+        <text x="320" y="206" font-size="14.5" font-weight="600" fill="#1f2328">绘制</text>
+        <text x="320" y="223" font-size="11.5" fill="#57606a">填充与描边</text>
+        <circle cx="266" cy="182" r="8" fill="#a70e13" stroke="#f6f8fa" stroke-width="2"/>
+        <text x="266" y="185.5" font-size="10.5" font-weight="600" fill="#ffffff">4</text>
+        <path d="M 320 236 V 251" stroke="#6a737d" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+        <rect x="278" y="256" width="84" height="30" rx="15" fill="#e9edf2"/>
+        <text x="320" y="275" font-size="12.5" fill="#3b4250">目标缓冲区</text>
+        <path d="M 278 271 H 72 V 241" stroke="#9aa1a9" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-return)"/>
+        <rect x="146" y="262" width="52" height="18" fill="#f6f8fa"/>
+        <text x="172" y="275" font-size="11.5" fill="#57606a">下一帧</text>
+        <rect x="92" y="317" width="12" height="12" rx="3" fill="#ffffff" stroke="#c7d0dd" stroke-width="1.25"/>
+        <text x="110" y="327" font-size="11.5" fill="#57606a" text-anchor="start">在 CPU 上完成</text>
+        <rect x="212" y="317" width="12" height="12" rx="3" fill="#fff6f6" stroke="#d9a0a3" stroke-width="1.25"/>
+        <text x="230" y="327" font-size="11.5" fill="#57606a" text-anchor="start">由 VGLite 完成</text>
+    </g>
+</svg>

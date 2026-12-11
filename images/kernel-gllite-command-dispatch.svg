@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="316" viewBox="0 0 640 316" role="img" aria-labelledby="title">
+    <title id="title">命令分发示意图：请求从 OS 入口进入 kernel 侧统一入口，再分发到 Command commit、Memory allocation、Event commit、cache operation 及其他能力</title>
+    <g text-anchor="middle">
+    <rect x="10" y="128" width="156" height="60" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="88" y="155" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">OS entry</text>
+    <text x="88" y="171.6" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#64748b">Linux/FreeRTOS/Nuttx/…</text>
+    <path d="M 166 158 L 188 158" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 196 158 L 187 152.5 L 187 163.5 Z" fill="#64748b"/>
+    <rect x="196" y="128" width="236" height="60" rx="10" fill="#eef1ff" stroke="#7c5cff" stroke-width="2"/>
+    <text x="314" y="162.8" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#4538c8">Common kernel-side entry</text>
+    <path d="M 432 158 H 446" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 446 38 V 278" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 446 38 L 452 38" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 460 38 L 451 32.5 L 451 43.5 Z" fill="#94a3b8"/>
+    <rect x="460" y="18" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="543" y="42.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">Command commit</text>
+    <path d="M 446 98 L 452 98" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 460 98 L 451 92.5 L 451 103.5 Z" fill="#94a3b8"/>
+    <rect x="460" y="78" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="543" y="102.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">Memory allocation</text>
+    <path d="M 446 158 L 452 158" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 460 158 L 451 152.5 L 451 163.5 Z" fill="#94a3b8"/>
+    <rect x="460" y="138" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="543" y="162.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">Event commit</text>
+    <path d="M 446 218 L 452 218" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 460 218 L 451 212.5 L 451 223.5 Z" fill="#94a3b8"/>
+    <rect x="460" y="198" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="543" y="222.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">cache operation</text>
+    <path d="M 446 278 L 452 278" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 460 278 L 451 272.5 L 451 283.5 Z" fill="#94a3b8"/>
+    <rect x="460" y="258" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="543" y="274.4" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#b45309">…</text>
+    <text x="543" y="290.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12" fill="#b45309">Other capabilities</text>
+    </g>
+</svg>

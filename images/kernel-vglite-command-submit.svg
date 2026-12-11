@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="624" viewBox="0 0 560 624" role="img" aria-labelledby="title">
+    <title id="title">命令提交流程图：Draw Finish（Yes）先在 command 末尾 append end，再提交给 kernel；指令由 kernel 提交给 GPU 执行，执行到 end command 时产生中断，处理中断、解除 stall 后返回。Draw Flush（No）直接提交 command，指令照样由 kernel 提交给 GPU 执行，但没有 end command、不产生中断，提交后不 stall、直接返回。</title>
+    <g text-anchor="middle">
+    <rect x="180" y="12" width="140" height="36" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="34.6" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#334155">Start</text>
+    <rect x="80" y="66" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="91.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">Draw Finish / Draw Flush</text>
+    <path d="M 250 48 V 57" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 66 L 244.5 57 L 255.5 57 Z" fill="#94a3b8"/>
+    <path d="M 250 126 L 360 162 L 250 198 L 140 162 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="167" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">Finish?</text>
+    <path d="M 250 108 V 117" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 126 L 244.5 117 L 255.5 117 Z" fill="#94a3b8"/>
+    <rect x="80" y="216" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="241.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">append end to the command</text>
+    <path d="M 250 198 V 207" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 216 L 244.5 207 L 255.5 207 Z" fill="#94a3b8"/>
+    <rect x="80" y="276" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="301.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">submit command to kernel</text>
+    <path d="M 250 258 V 267" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 276 L 244.5 267 L 255.5 267 Z" fill="#94a3b8"/>
+    <rect x="80" y="336" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="361.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">kernel submits commands to GPU</text>
+    <path d="M 250 318 V 327" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 336 L 244.5 327 L 255.5 327 Z" fill="#94a3b8"/>
+    <rect x="80" y="396" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="421.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">stall until GPU completes</text>
+    <path d="M 250 378 V 387" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 396 L 244.5 387 L 255.5 387 Z" fill="#94a3b8"/>
+    <rect x="80" y="456" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="481.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">process interrupt and release stall</text>
+    <path d="M 250 438 V 447" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 456 L 244.5 447 L 255.5 447 Z" fill="#94a3b8"/>
+    <rect x="80" y="516" width="340" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="541.5" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#334155">return to the caller</text>
+    <path d="M 250 498 V 507" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 516 L 244.5 507 L 255.5 507 Z" fill="#94a3b8"/>
+    <rect x="180" y="576" width="140" height="36" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="250" y="598.6" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#334155">End</text>
+    <path d="M 250 558 V 567" stroke="#94a3b8" stroke-width="2" fill="none"/>
+    <path d="M 250 576 L 244.5 567 L 255.5 567 Z" fill="#94a3b8"/>
+    <text x="362" y="154" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">No</text>
+    <path d="M 360 162 L 470 162 L 470 297 L 428 297" stroke="#b45309" stroke-width="2" fill="none"/>
+    <path d="M 420 297 L 429 302.5 L 429 291.5 Z" fill="#b45309"/>
+    <text x="362" y="409" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">No (Flush)</text>
+    <path d="M 420 417 L 470 417 L 470 537 L 428 537" stroke="#b45309" stroke-width="2" fill="none"/>
+    <path d="M 420 537 L 429 542.5 L 429 531.5 Z" fill="#b45309"/>
+    <text x="260" y="210" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748b">Yes</text>
+    </g>
+</svg>

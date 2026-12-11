@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="432" viewBox="0 0 640 432" role="img" aria-labelledby="title">
+    <title id="title">3DVG 整体结构图：顶层是 Wearable Devices，其下 Applications 层包含 LVGL、effect、SVG 等与 OpenGL ES 2.0 APP、glTF、3D effect，user driver 层是并列的 VGLite、GLLite、GLTiny，中间是 3DVG kernel driver，下层是 3DVG GPU 硬件</title>
+    <g text-anchor="middle">
+    <rect x="12" y="12" width="616" height="40" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="320" y="37.1" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1e40af">Wearable Devices</text>
+    <path d="M 110 70 V 62" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 110 54 L 104.5 63 L 115.5 63 Z" fill="#64748b"/>
+    <rect x="12" y="70" width="196" height="108" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <rect x="22" y="80" width="84" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="64" y="104.5" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="14" font-weight="700" fill="#92400e">LVGL</text>
+    <rect x="114" y="80" width="84" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="156" y="104.5" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="14" font-weight="700" fill="#92400e">effect</text>
+    <rect x="22" y="128" width="84" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="64" y="152.5" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="14" font-weight="700" fill="#92400e">SVG</text>
+    <rect x="114" y="128" width="84" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="156" y="152.8" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#92400e">…</text>
+    <path d="M 320 96 V 62" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 320 54 L 314.5 63 L 325.5 63 Z" fill="#64748b"/>
+    <rect x="224" y="96" width="192" height="56" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="320" y="128.5" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="14" font-weight="700" fill="#92400e">OpenGL ES 2.0 APP</text>
+    <path d="M 530 70 V 62" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 530 54 L 524.5 63 L 535.5 63 Z" fill="#64748b"/>
+    <rect x="432" y="70" width="196" height="108" rx="12" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="7 5"/>
+    <rect x="442" y="80" width="176" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="530" y="104.8" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#92400e">glTF</text>
+    <rect x="442" y="128" width="176" height="40" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="530" y="152.8" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="15" font-weight="700" fill="#92400e">3D effect</text>
+    <path d="M 110 202 V 188" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 110 180 L 104.5 189 L 115.5 189 Z" fill="#64748b"/>
+    <path d="M 320 202 V 162" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 320 154 L 314.5 163 L 325.5 163 Z" fill="#64748b"/>
+    <path d="M 530 202 V 188" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 530 180 L 524.5 189 L 535.5 189 Z" fill="#64748b"/>
+    <rect x="12" y="202" width="196" height="56" rx="10" fill="#eaf1ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="110" y="227" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#0b47a5">VGLite</text>
+    <text x="110" y="244.4" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748b">user driver</text>
+    <rect x="224" y="202" width="192" height="56" rx="10" fill="#eaf1ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="320" y="227" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#0b47a5">GLLite</text>
+    <text x="320" y="244.4" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748b">user driver</text>
+    <rect x="432" y="202" width="196" height="56" rx="10" fill="#eaf1ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="530" y="227" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="16" font-weight="700" fill="#0b47a5">GLTiny</text>
+    <text x="530" y="244.4" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#64748b">user driver</text>
+    <path d="M 110 286 V 268" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 110 260 L 104.5 269 L 115.5 269 Z" fill="#64748b"/>
+    <path d="M 320 286 V 268" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 320 260 L 314.5 269 L 325.5 269 Z" fill="#64748b"/>
+    <path d="M 530 286 V 268" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 530 260 L 524.5 269 L 535.5 269 Z" fill="#64748b"/>
+    <rect x="12" y="286" width="616" height="54" rx="10" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="320" y="310" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#6d28d9">3DVG</text>
+    <text x="320" y="328.2" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">kernel driver</text>
+    <path d="M 320 364 V 350" stroke="#64748b" stroke-width="2" fill="none"/>
+    <path d="M 320 342 L 314.5 351 L 325.5 351 Z" fill="#64748b"/>
+    <rect x="12" y="364" width="616" height="54" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="320" y="388" font-family="Consolas, 'Cascadia Mono', 'SF Mono', Menlo, monospace" font-size="17" font-weight="700" fill="#475569">3DVG</text>
+    <text x="320" y="406.2" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13" fill="#64748b">VG/3D hybrid GPU</text>
+    </g>
+</svg>
