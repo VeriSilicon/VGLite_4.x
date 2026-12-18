@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="316" viewBox="0 0 640 316" role="img" aria-labelledby="title">
-    <title id="title">命令分发示意图：请求从 OS 入口进入 kernel 侧统一入口，再分发到 Command commit、Memory allocation、Event commit、Check register 及其他能力</title>
+    <title id="title">命令分发示意图：请求从 OS 入口进入 kernel 侧统一入口，再分发到 Command commit、Memory allocation、wait GPU finish、Check register 及其他能力</title>
     <g text-anchor="middle">
     <rect x="10" y="128" width="156" height="60" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
     <text x="88" y="155" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">OS entry</text>
@@ -21,7 +21,7 @@
     <path d="M 446 158 L 452 158" stroke="#94a3b8" stroke-width="2" fill="none"/>
     <path d="M 460 158 L 451 152.5 L 451 163.5 Z" fill="#94a3b8"/>
     <rect x="460" y="138" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
-    <text x="543" y="162.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">Event commit</text>
+    <text x="543" y="162.3" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">wait GPU finish</text>
     <path d="M 446 218 L 452 218" stroke="#94a3b8" stroke-width="2" fill="none"/>
     <path d="M 460 218 L 451 212.5 L 451 223.5 Z" fill="#94a3b8"/>
     <rect x="460" y="198" width="166" height="40" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>

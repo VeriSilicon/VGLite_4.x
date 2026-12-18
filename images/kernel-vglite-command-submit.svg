@@ -42,8 +42,8 @@
     <text x="362" y="154" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">No</text>
     <path d="M 360 162 L 470 162 L 470 297 L 428 297" stroke="#b45309" stroke-width="2" fill="none"/>
     <path d="M 420 297 L 429 302.5 L 429 291.5 Z" fill="#b45309"/>
-    <text x="362" y="409" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">No (Flush)</text>
-    <path d="M 420 417 L 470 417 L 470 537 L 428 537" stroke="#b45309" stroke-width="2" fill="none"/>
+    <text x="477" y="466" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#b45309">No (Flush)</text>
+    <path d="M 420 357 L 470 357 L 470 537 L 428 537" stroke="#b45309" stroke-width="2" fill="none"/>
     <path d="M 420 537 L 429 542.5 L 429 531.5 Z" fill="#b45309"/>
     <text x="260" y="210" text-anchor="start" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#64748b">Yes</text>
     </g>
