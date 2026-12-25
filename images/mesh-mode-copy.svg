@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 612" width="688" height="612" font-family="'Segoe UI','Microsoft YaHei',sans-serif">
+<rect x="0" y="0" width="688" height="612" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7688"/></marker><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs>
+<text x="423" y="24" font-size="16" fill="#22304a" font-weight="600">目标缓冲区</text>
+<rect x="423" y="40" width="249" height="50" fill="#8fb0ee" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="70" font-size="14" fill="#22304a" class="inbox">mesh 1</text>
+<text x="662" y="70" font-size="13" fill="#22304a" text-anchor="end" class="inbox">已搬运</text>
+<rect x="423" y="90" width="249" height="50" fill="#b9cdf3" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="120" font-size="14" fill="#22304a" class="inbox">mesh 2</text>
+<text x="662" y="120" font-size="13" fill="#22304a" text-anchor="end" class="inbox">搬运中</text>
+<rect x="423" y="140" width="249" height="50" fill="#eef2fa" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="170" font-size="14" fill="#22304a" class="inbox">mesh 3</text>
+<text x="662" y="170" font-size="13" fill="#6b7688" text-anchor="end" class="inbox">还没搬运</text>
+<rect x="423" y="190" width="249" height="50" fill="#eef2fa" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="220" font-size="14" fill="#22304a" class="inbox">mesh 4</text>
+<text x="662" y="220" font-size="13" fill="#6b7688" text-anchor="end" class="inbox">还没搬运</text>
+<rect x="423" y="240" width="249" height="50" fill="#eef2fa" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="270" font-size="14" fill="#22304a" class="inbox">mesh 5</text>
+<text x="662" y="270" font-size="13" fill="#6b7688" text-anchor="end" class="inbox">还没搬运</text>
+<rect x="423" y="290" width="249" height="50" fill="#eef2fa" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="320" font-size="14" fill="#22304a" class="inbox">mesh 6</text>
+<text x="662" y="320" font-size="13" fill="#6b7688" text-anchor="end" class="inbox">还没搬运</text>
+<rect x="423" y="340" width="249" height="50" fill="#eef2fa" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="435" y="370" font-size="14" fill="#22304a" class="inbox">mesh 7</text>
+<text x="662" y="370" font-size="13" fill="#6b7688" text-anchor="end" class="inbox">还没搬运</text>
+<rect x="423" y="40" width="249" height="350" fill="none" stroke="#22304a" stroke-width="1.5" class="frame"/>
+<line x1="220" y1="138" x2="220" y2="196" stroke="#6b7688" stroke-width="2" marker-end="url(#a)"/>
+<text x="232" y="170" font-size="14" fill="#6b7688">GPU 绘制</text>
+<text x="64" y="180" font-size="16" fill="#22304a" font-weight="600">mesh 缓冲区</text>
+<rect x="64" y="200" width="249" height="50" fill="#8fb0ee" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="76" y="230" font-size="14" fill="#22304a" class="inbox">mesh 1</text>
+<text x="303" y="230" font-size="13" fill="#22304a" text-anchor="end" class="inbox">已绘制完，已搬运</text>
+<rect x="64" y="250" width="249" height="50" fill="#b9cdf3" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="76" y="280" font-size="14" fill="#22304a" class="inbox">mesh 2</text>
+<text x="303" y="280" font-size="13" fill="#22304a" text-anchor="end" class="inbox">已绘制完，搬运中</text>
+<rect x="64" y="300" width="249" height="50" fill="#f6cf7d" stroke="#ffffff" stroke-width="2" class="box"/>
+<text x="76" y="330" font-size="14" fill="#22304a" class="inbox">mesh 3</text>
+<text x="303" y="330" font-size="13" fill="#22304a" text-anchor="end" class="inbox">绘制中</text>
+<rect x="64" y="200" width="249" height="150" fill="none" stroke="#22304a" stroke-width="1.5" class="frame"/>
+<path d="M313,225 C370,225 362,65 419,65" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#c)"/>
+<path d="M313,275 C370,275 362,115 419,115" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#c)" stroke-dasharray="7 6"/>
+<path d="M54,200 q-8,0 -8,8 L46,217 q0,8 -8,8 q8,0 8,8 L46,233 q0,8 8,8" fill="none" stroke="#9aa6ba" stroke-width="1.5"/>
+<g transform="translate(26,277) rotate(-90)"><text x="0" y="0" font-size="14" fill="#22304a" text-anchor="middle" font-weight="600">mesh_height</text></g>
+<text x="64" y="374" font-size="15" fill="#22304a" font-weight="600">mesh_count = 3（mesh 缓冲区里有 3 个 mesh）</text>
+<text x="64" y="395" font-size="13" fill="#6b7688">宽与目标缓冲区相同</text>
+<text x="64" y="415" font-size="13" fill="#6b7688">高 ≥ mesh_count × mesh_height</text>
+<text x="368" y="424" font-size="15" fill="#c0392b" text-anchor="middle" font-weight="600">搬到目标缓冲区</text>
+<text x="423" y="448" font-size="13" fill="#6b7688" text-anchor="middle">最后一个 mesh 可以不足 mesh_height</text>
+<text x="24" y="544" font-size="15" fill="#22304a" font-weight="600">VG_LITE_MESH_COPY_INTERNAL / COPY_EXTERNAL：</text>
+<text x="24" y="566" font-size="15" fill="#22304a" font-weight="600">先绘制到 mesh 缓冲区，再搬到目标缓冲区</text>
+<text x="24" y="588" font-size="13" fill="#6b7688">COPY_INTERNAL：GPU 的拷贝引擎；COPY_EXTERNAL：外部 DMA</text>
+</svg>

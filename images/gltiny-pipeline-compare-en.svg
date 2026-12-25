@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 431" font-family="system-ui, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="688" height="431" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/></marker></defs>
+<text x="24" y="38" font-size="21" fill="#1f2328" font-weight="700">Runtime Assembly versus Offline Programming</text>
+<text x="24" y="72" font-size="15" fill="#cf222e" font-weight="700">OpenGL ES: assembled at run time</text>
+<rect x="24" y="84" width="151" height="119" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="99.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">① Application</text>
+<text x="99.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">sets states,</text>
+<text x="99.5" y="147.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">binds resources</text>
+<text x="99.5" y="170.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">one call at a time</text>
+<line x1="176" y1="143.5" x2="186" y2="143.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="187" y="84" width="151" height="119" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="262.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">② Driver</text>
+<text x="262.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">validates states,</text>
+<text x="262.5" y="147.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">generates commands</text>
+<text x="262.5" y="170.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">shader compilation</text>
+<text x="262.5" y="187.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">included</text>
+<line x1="339" y1="143.5" x2="349" y2="143.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="350" y="84" width="151" height="119" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="425.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">③ Commands</text>
+<text x="425.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">accumulate in</text>
+<text x="425.5" y="147.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">the command buffer</text>
+<text x="425.5" y="170.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">the CPU assembles</text>
+<text x="425.5" y="187.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">throughout</text>
+<line x1="502" y1="143.5" x2="512" y2="143.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="513" y="84" width="151" height="119" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="588.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">④ Submitted to</text>
+<text x="588.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">the GPU once</text>
+<text x="588.5" y="147.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">at frame end</text>
+<text x="588.5" y="170.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">the whole frame</text>
+<text x="588.5" y="187.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">at once</text>
+<path d="M588.5,203 V219 H99.5 V208" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="344" y="243" font-size="12" fill="#57606a" text-anchor="middle">repeated in every draw of every frame</text>
+<text x="24" y="271" font-size="15" fill="#1a7f37" font-weight="700">GLTiny: programmed offline</text>
+<rect x="24" y="283" width="197" height="100" fill="#eefbf3" stroke="#1a7f37" rx="10" stroke-dasharray="6 4" class="box"/>
+<text x="122.5" y="308.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">Pre-programming: generate</text>
+<text x="122.5" y="327.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">the command sequence</text>
+<text x="122.5" y="350.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">done once offline,</text>
+<text x="122.5" y="367.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">whole pipeline</text>
+<line x1="222" y1="333" x2="244" y2="333" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="245" y="283" width="197" height="100" fill="#eefbf3" stroke="#1a7f37" rx="10" class="box"/>
+<text x="343.5" y="308.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">Run time: the fields</text>
+<text x="343.5" y="327.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">that change are updated</text>
+<text x="343.5" y="350.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">matrices, animations,</text>
+<text x="343.5" y="367.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">target state</text>
+<line x1="443" y1="333" x2="465" y2="333" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="466" y="283" width="197" height="100" fill="#eefbf3" stroke="#1a7f37" rx="10" class="box"/>
+<text x="564.5" y="308.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">The commands are submitted</text>
+<text x="564.5" y="327.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">through the kernel driver</text>
+<text x="564.5" y="350.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">the GPU executes</text>
+<text x="564.5" y="367.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">the stream</text>
+<text x="344" y="413" font-size="13" fill="#1a7f37" text-anchor="middle" font-weight="600">The pipeline is no longer assembled at run time</text>
+</svg>

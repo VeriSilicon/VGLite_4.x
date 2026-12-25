@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 700" font-family="system-ui, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="688" height="700" fill="#ffffff"/>
+<text x="24" y="40" font-size="21" fill="#1f2328" font-weight="700">Improvements in the Overall Frame Rate on glTF Models</text>
+<text x="24" y="66" font-size="13" fill="#57606a">Measured improvements relative to the GLLite user driver</text>
+<rect x="464" y="58" width="12" height="12" fill="#1a7f37" rx="3" class="swatch"/>
+<text x="482" y="68" font-size="13" fill="#1f2328">Improvement</text>
+<rect x="589" y="58" width="12" height="12" fill="#cf222e" rx="3" class="swatch"/>
+<text x="607" y="68" font-size="13" fill="#1f2328">Decrease</text>
+<line x1="256" y1="98" x2="256" y2="612" stroke="#8c959f" stroke-width="1.5"/>
+<line x1="471" y1="98" x2="471" y2="612" stroke="#d1d9e0" stroke-width="1"/>
+<text x="256" y="632" font-size="12" fill="#57606a" text-anchor="middle">0%</text>
+<text x="471" y="632" font-size="12" fill="#57606a" text-anchor="middle">20%</text>
+<text x="244" y="132" font-size="13" fill="#1f2328" text-anchor="end">a_windy_day</text>
+<rect x="256" y="116" width="358" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="622" y="132" font-size="13" fill="#1f2328" font-weight="700">33.33%</text>
+<text x="244" y="174" font-size="13" fill="#1f2328" text-anchor="end">red_20th_century_fox_2006_request</text>
+<rect x="256" y="158" width="185" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="449" y="174" font-size="13" fill="#1f2328" font-weight="700">17.24%</text>
+<text x="244" y="216" font-size="13" fill="#1f2328" text-anchor="end">FlightHelmet</text>
+<rect x="256" y="200" width="127" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="391" y="216" font-size="13" fill="#1f2328" font-weight="700">11.82%</text>
+<text x="244" y="258" font-size="13" fill="#1f2328" text-anchor="end">AnimatedMorphSphere</text>
+<rect x="256" y="242" width="95" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="359" y="258" font-size="13" fill="#1f2328" font-weight="700">8.84%</text>
+<text x="244" y="300" font-size="13" fill="#1f2328" text-anchor="end">ABeautifulGame</text>
+<rect x="256" y="284" width="76" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="340" y="300" font-size="13" fill="#1f2328" font-weight="700">7.14%</text>
+<text x="244" y="342" font-size="13" fill="#1f2328" text-anchor="end">BoomBoxWithAxes</text>
+<rect x="256" y="326" width="63" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="327" y="342" font-size="13" fill="#1f2328" font-weight="700">5.88%</text>
+<text x="244" y="384" font-size="13" fill="#1f2328" text-anchor="end">BrainStem</text>
+<rect x="256" y="368" width="40" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="304" y="384" font-size="13" fill="#1f2328" font-weight="700">3.70%</text>
+<text x="244" y="426" font-size="13" fill="#1f2328" text-anchor="end">AnisotropyDiscTest</text>
+<rect x="256" y="410" width="25" height="22" fill="#1a7f37" rx="4" class="bar"/>
+<text x="289" y="426" font-size="13" fill="#1f2328" font-weight="700">2.29%</text>
+<text x="244" y="468" font-size="13" fill="#1f2328" text-anchor="end">AnisotropyStrengthTest</text>
+<rect x="256" y="452" width="6" height="22" fill="#1a7f37" rx="2" class="bar"/>
+<text x="270" y="468" font-size="13" fill="#1f2328" font-weight="700">0.50%</text>
+<text x="244" y="510" font-size="13" fill="#1f2328" text-anchor="end">NormalTangentTest</text>
+<rect x="256" y="494" width="4" height="22" fill="#1a7f37" rx="2" class="bar"/>
+<text x="268" y="510" font-size="13" fill="#1f2328" font-weight="700">0.33%</text>
+<text x="244" y="552" font-size="13" fill="#1f2328" text-anchor="end">GlassBrokenWindow</text>
+<rect x="250" y="536" width="6" height="22" fill="#cf222e" rx="2" class="bar"/>
+<text x="268" y="552" font-size="13" fill="#cf222e" font-weight="700">-0.56%</text>
+<text x="244" y="594" font-size="13" fill="#1f2328" text-anchor="end">MorphPrimitivesTest</text>
+<rect x="253" y="578" width="3" height="22" fill="#cf222e" rx="1" class="bar"/>
+<text x="268" y="594" font-size="13" fill="#cf222e" font-weight="700">-0.29%</text>
+<text x="24" y="658" font-size="12" fill="#57606a" text-anchor="start">To the right of the zero line is an improvement and to the left a decrease; the bars are on a linear scale.</text>
+<text x="24" y="680" font-size="12" fill="#57606a" text-anchor="start">Measured on Linux on an FPGA at 30 MHz.</text>
+</svg>

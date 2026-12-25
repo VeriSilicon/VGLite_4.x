@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 376" font-family="system-ui, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="688" height="376" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/></marker></defs>
+<text x="24" y="38" font-size="21" fill="#1f2328" font-weight="700">运行时组装与预编程的对比</text>
+<text x="24" y="72" font-size="15" fill="#cf222e" font-weight="700">OpenGL ES：运行时组装</text>
+<rect x="24" y="84" width="151" height="83" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="99.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">① 应用设置状态、</text>
+<text x="99.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">绑定资源</text>
+<text x="99.5" y="151.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">逐条调用接口</text>
+<line x1="176" y1="125.5" x2="186" y2="125.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="187" y="84" width="151" height="83" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="262.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">② 驱动校验状态、</text>
+<text x="262.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">生成命令</text>
+<text x="262.5" y="151.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">含着色器的编译与链接</text>
+<line x1="339" y1="125.5" x2="349" y2="125.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="350" y="84" width="151" height="83" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="425.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">③ 命令累积到</text>
+<text x="425.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">命令缓冲区</text>
+<text x="425.5" y="151.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">CPU 全程参与组装</text>
+<line x1="502" y1="125.5" x2="512" y2="125.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="513" y="84" width="151" height="83" fill="#fdf5f5" stroke="#cf222e" rx="10" class="box"/>
+<text x="588.5" y="109.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">④ 帧末一次</text>
+<text x="588.5" y="128.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">提交至 GPU</text>
+<text x="588.5" y="151.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">整帧命令一次提交</text>
+<path d="M588.5,167 V183 H99.5 V172" fill="none" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="344" y="207" font-size="12" fill="#57606a" text-anchor="middle">每一帧的每一次绘制都重复</text>
+<text x="24" y="235" font-size="15" fill="#1a7f37" font-weight="700">GLTiny：预编程</text>
+<rect x="24" y="247" width="197" height="81" fill="#eefbf3" stroke="#1a7f37" rx="10" stroke-dasharray="6 4" class="box"/>
+<text x="122.5" y="272.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">预编程：生成命令序列</text>
+<text x="122.5" y="295.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">离线一次完成，覆盖完整流水线</text>
+<line x1="222" y1="287.5" x2="244" y2="287.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="245" y="247" width="197" height="81" fill="#eefbf3" stroke="#1a7f37" rx="10" class="box"/>
+<text x="343.5" y="272.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">运行时：改写会变化的字段</text>
+<text x="343.5" y="295.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">矩阵、动画的结果、</text>
+<text x="343.5" y="312.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">渲染目标的状态</text>
+<line x1="443" y1="287.5" x2="465" y2="287.5" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="466" y="247" width="197" height="81" fill="#eefbf3" stroke="#1a7f37" rx="10" class="box"/>
+<text x="564.5" y="272.5" font-size="13" fill="#1f2328" text-anchor="middle" class="inbox">命令经内核驱动提交至 GPU</text>
+<text x="564.5" y="295.5" font-size="12" fill="#57606a" text-anchor="middle" class="inbox">GPU 执行完整的命令序列</text>
+<text x="344" y="358" font-size="13" fill="#1a7f37" text-anchor="middle" font-weight="600">运行时不再组装流水线</text>
+</svg>

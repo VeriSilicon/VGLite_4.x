@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 470" font-family="system-ui, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="688" height="470" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8c959f"/></marker></defs>
+<text x="24" y="38" font-size="21" fill="#1f2328" font-weight="700">驱动库分层的对比</text>
+<text x="164" y="78" font-size="15" fill="#cf222e" text-anchor="middle" font-weight="700">OpenGL ES 驱动</text>
+<text x="524" y="78" font-size="15" fill="#1a7f37" text-anchor="middle" font-weight="700">GLTiny</text>
+<rect x="24" y="96" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="164" y="127" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">应用接口</text>
+<line x1="164" y1="146" x2="164" y2="162" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="14" y="160" width="294" height="218" fill="none" stroke="#cf222e" stroke-width="1.5" rx="12" stroke-dasharray="5 4" class="frame"/>
+<rect x="24" y="170" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="164" y="201" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">核心层</text>
+<line x1="164" y1="220" x2="164" y2="236" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="24" y="244" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="164" y="275" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">芯片层</text>
+<line x1="164" y1="294" x2="164" y2="310" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="24" y="318" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="164" y="349" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">硬件抽象层</text>
+<line x1="164" y1="368" x2="164" y2="384" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="24" y="400" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="164" y="431" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">内核驱动</text>
+<rect x="384" y="170" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="524" y="201" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">应用接口</text>
+<line x1="524" y1="220" x2="524" y2="236" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="384" y="244" width="280" height="50" fill="#eefbf3" stroke="#1a7f37" stroke-width="2" rx="10" class="box"/>
+<text x="524" y="275" font-size="15" fill="#1a7f37" text-anchor="middle" font-weight="700" class="inbox">预编程的命令流</text>
+<line x1="524" y1="294" x2="524" y2="310" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="384" y="318" width="280" height="50" fill="#f6f8fa" stroke="#d1d9e0" rx="10" class="box"/>
+<text x="524" y="349" font-size="15" fill="#1f2328" text-anchor="middle" class="inbox">内核驱动</text>
+<line x1="312" y1="277" x2="380" y2="277" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<text x="346" y="268" font-size="12" fill="#57606a" text-anchor="middle">取代</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 380" font-family="system-ui, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="688" height="380" fill="#ffffff"/>
+<text x="24" y="38" font-size="21" fill="#1f2328" font-weight="700">功能、驱动性能与体积的取舍</text>
+<g transform="translate(144,62)">
+<polygon points="200,30 304,210 96,210" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="200,90 252,180 148,180" fill="none" stroke="#d1d9e0" stroke-width="1" stroke-dasharray="4 5"/>
+<g stroke="#d1d9e0" stroke-width="1" stroke-dasharray="4 5"><line x1="200" y1="150" x2="200" y2="30"/><line x1="200" y1="150" x2="304" y2="210"/><line x1="200" y1="150" x2="96" y2="210"/></g>
+<polygon points="200,30 228.1,166.2 194.8,153" fill="rgba(207,34,46,0.10)" stroke="#cf222e" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="200" cy="30" r="3.2" fill="#cf222e"/><circle cx="228.1" cy="166.2" r="3.2" fill="#cf222e"/><circle cx="194.8" cy="153" r="3.2" fill="#cf222e"/>
+<polygon points="200,126 304,210 96,210" fill="rgba(26,127,55,0.12)" stroke="#1a7f37" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="200" cy="126" r="3.2" fill="#1a7f37"/><circle cx="304" cy="210" r="3.2" fill="#1a7f37"/><circle cx="96" cy="210" r="3.2" fill="#1a7f37"/>
+<text x="200" y="16" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">功能</text>
+<text x="314" y="232" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">驱动性能</text>
+<text x="86" y="232" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="600">小体积</text>
+<text x="218" y="52" font-size="13" fill="#cf222e" font-weight="700">OpenGL ES</text>
+<text x="200" y="197" font-size="13" fill="#1a7f37" text-anchor="middle" font-weight="700">GLTiny</text>
+</g>
+<rect x="224" y="326" width="12" height="12" fill="#cf222e" rx="3"/>
+<text x="244" y="336" font-size="13" fill="#1f2328">OpenGL ES：以完整的功能为先</text>
+<rect x="224" y="350" width="12" height="12" fill="#1a7f37" rx="3"/>
+<text x="244" y="360" font-size="13" fill="#1f2328">GLTiny：以小体积和驱动性能为先</text>
+</svg>

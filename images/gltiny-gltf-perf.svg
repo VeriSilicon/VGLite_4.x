@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 300" font-family="system-ui, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<rect x="0" y="0" width="688" height="300" fill="#ffffff"/>
+<text x="24" y="40" font-size="21" fill="#1f2328" font-weight="700">glTF 渲染软件总体性能的提升</text>
+<text x="24" y="66" font-size="13" fill="#57606a">相对 GLLite user driver 的实测提升</text>
+<text x="64" y="134" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="700">Bear</text>
+<rect x="104" y="112" width="508" height="24" fill="#1a7f37" rx="4" class="bar"/>
+<text x="620" y="129" font-size="13" fill="#1f2328" font-weight="700">85.54%</text>
+<text x="64" y="204" font-size="15" fill="#1f2328" text-anchor="middle" font-weight="700">Duck</text>
+<rect x="104" y="182" width="496" height="24" fill="#1a7f37" rx="4" class="bar"/>
+<text x="608" y="199" font-size="13" fill="#1f2328" font-weight="700">81.06%</text>
+<line x1="104" y1="234" x2="664" y2="234" stroke="#d1d9e0" stroke-width="1"/>
+<text x="24" y="260" font-size="12" fill="#57606a" text-anchor="start">实测于一块运行 RTOS 的板子，CPU 频率 200 MHz。</text>
+<text x="24" y="282" font-size="12" fill="#57606a" text-anchor="start">条形长度按对数比例映射（10%~100%），标注为实测提升百分比。</text>
+</svg>
